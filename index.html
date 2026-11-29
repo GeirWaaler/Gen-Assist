@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gen Assist</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🌳</span>
+      <h1>Gen Assist</h1>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="cases" role="tab">Cases</button>
+      <button class="tab" data-view="persons" role="tab">Persons</button>
+      <button class="tab" data-view="sources" role="tab">Sources</button>
+      <button class="tab" data-view="log" role="tab">Research log</button>
+    </nav>
+    <div class="actions">
+      <button id="btn-export" class="ghost" title="Download all data as JSON">Export</button>
+      <label class="ghost file-btn" title="Load data from a JSON file">
+        Import<input type="file" id="file-import" accept="application/json" hidden>
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <input type="search" id="search" placeholder="Search…" autocomplete="off">
+      <button id="btn-new" class="primary">+ New</button>
+    </section>
+    <section id="list" class="list" aria-live="polite"></section>
+  </main>
+
+  <dialog id="editor">
+    <form method="dialog" id="editor-form">
+      <h2 id="editor-title">New</h2>
+      <div id="editor-fields"></div>
+      <menu>
+        <button type="button" id="btn-delete" class="danger">Delete</button>
+        <span class="spacer"></span>
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="save" class="primary">Save</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <footer class="footer">
+    Data is stored in this browser only. Use <strong>Export</strong> regularly to keep a backup.
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/schema.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
