@@ -2,6 +2,8 @@
 
 A lightweight HTML app to support genealogy research (slektsforskning): keep track of research cases, the people involved, the sources consulted and a log of what has been searched.
 
+See **DESIGN.md** for the full plan. The current version is a starter placeholder.
+
 ## Running it
 
 No build step and no server needed — open `GenAssist.html` in a browser.
