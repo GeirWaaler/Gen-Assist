@@ -163,9 +163,11 @@ A separate Claude Project with standing instructions, so every chat knows how Ge
 
 ## 14. Agreed, waiting to be built
 
-(Nothing at the moment.)
+Only if performance becomes a problem with very large trees (agreed 29 Nov 2026):
+- **Focus setting:** the app works with the relevant people only (the main person's ancestors a chosen number of generations back, their descendants, the DNA matches and the loose segments); everyone else stays in the vault, untouched, but out of the lists and calculations.
+- **Lighter re-read:** a small index file, so the 5-minute check only reads notes that have changed (today a check of 17,000 notes takes about 5 seconds in the background).
 
-Built in 0.2: the vault check (§2) and the Start AI session button (§8).
+Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16.
 
 Decided, not to be built: view settings (generations, view mode and so on) stay in the app/browser, not in a settings note in the vault. Zip files are not imported; unzip and import the .ged file (29 Nov 2026).
 
@@ -174,3 +176,17 @@ Decided, not to be built: view settings (generations, view mode and so on) stay 
 - The exact format of the case brief, and whether the update file's v1 (JSON, see §8) is right before the import is built.
 - The exact property names in each note template.
 - Build order (suggestion: vault + person notes → tree → GEDCOM import → round trip → canvas).
+
+## 16. Tree and research tools (0.4, agreed 29 Nov 2026)
+
+- **Left-hand menu** as in Horizons: Tree (one item, with the Ancestors/Family toggle), People, Case, Loose segments, Missing information, Not yet on Ancestry, Settings. The vault name sits next to Open vault/Reconnect, top right.
+- **Right-click menu** on a person: View in tree (draws the tree around the person and stays in the current view), Open details, Find relationship (to the main person / to someone else), Set as main person, Ancestors from here, Family from here, hide/show siblings and descendants.
+- **Arrows on the cards** (Ancestry-style): top = ancestors, side = siblings, bottom = descendants (Family view); right = ancestors (Ancestors view).
+- **Panning like Obsidian:** wheel pans, Shift+wheel sideways, Ctrl+wheel zooms, space+drag, arrow keys (Shift+arrows always pan).
+- **Filters** with dim or hide: paternal, maternal, DNA matches + the line to them, connectors, loose threads, born in a place. **Colour by** side, birth parish or birth county (the places view of §5).
+- **Find relationship** with the isolated view of the link and the expected cM range; **cM checker** in the person panel (Shared cM Project ranges, approximate; endogamy and pedigree collapse noted).
+- **Loose segments** page: groups not connected to the main person, matches first, each drawable on its own.
+- **Missing information**, limited to the main person and three generations back, DNA matches and connectors.
+- **Statistics strip** on the Case page; **Recent** drop-down next to the search box; **Picture** (SVG) and **Print/PDF**; **Full screen**; **keyboard shortcuts** (list in Settings).
+- **Backups:** zip of the vault before every GEDCOM import and on request; reminder when the last is more than two weeks old; default folder `Backups` inside the vault, or another folder chosen in Settings (kept in the browser, like all settings).
+- The vault is re-read every **5 minutes** (Gen Assist has one user; Obsidian edits still show up).

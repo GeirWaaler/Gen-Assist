@@ -16,7 +16,15 @@ function resolve(target) {
 const resolveProp = (n, key) => n ? resolve(firstLink(n.props[key])) : null;
 const resolveList = (n, key) => n ? asList(n.props[key]).flatMap(linkTargets).map(resolve).filter(Boolean) : [];
 
+/* every change to the notes bumps vault.version, so work that depends on them is only redone when something changed */
+const memo = {};
+function cached(name, fn) {
+  const k = `${vault.version || 0}:${vault.syncVersion || 0}`;
+  if (memo[name] && memo[name].k === k) return memo[name].v;
+  const v = fn(); memo[name] = { k, v }; return v;
+}
 function indexNotes() {
+  vault.version = (vault.version || 0) + 1;
   vault.byName.clear(); vault.byAlias.clear();
   for (const n of allNotes()) vault.byName.set(n.name.toLowerCase(), n);
   for (const n of allNotes()) for (const a of asList(n.props.aliases)) { const k = String(a).toLowerCase(); if (!vault.byName.has(k) && !vault.byAlias.has(k)) vault.byAlias.set(k, n); }

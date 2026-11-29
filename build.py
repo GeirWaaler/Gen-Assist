@@ -4,11 +4,11 @@ Run:  python3 build.py
 """
 import os
 
-VERSION = "0.3"
+VERSION = "0.4"
 VERSION_DATE = "2026-11-29"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
-SCRIPTS = ["util.js", "vault.js", "gedcom.js", "tree.js", "sync.js", "ai.js", "app.js"]   # in this order
+SCRIPTS = ["util.js", "vault.js", "gedcom.js", "tree.js", "rel.js", "sync.js", "backup.js", "ai.js", "app.js"]   # in this order
 
 
 def build():

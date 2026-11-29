@@ -1,5 +1,32 @@
 # Changelog
 
+### Gen Assist 0.4 – menu, tree tools, relationships, loose segments, backups · 2026-11-29
+
+- **Left-hand menu** (as in Horizons): Tree, People, Case, Loose segments, Missing information, Not yet on Ancestry and Settings, with counts. The vault name now sits next to Open vault, top right.
+- **Right-click a person** for: View in tree (draws the tree around them and stays in the view you're in), Open details, Find relationship, Set as main person, Ancestors from here, Family from here, and hide/show siblings or descendants.
+- **Arrows on the cards**, as on Ancestry. In the Family view: ▴ on top shows the ancestors (lower down it starts the view from that person), the side arrow hides or shows the siblings, ▴ below hides or shows the descendants. In the Ancestors view, the arrow on the right hides or shows the ancestors.
+- **Panning like Obsidian:** the mouse wheel pans (Shift + wheel sideways), Ctrl + wheel zooms, space + drag pans even over the cards, and dragging the background still works.
+- **Filters** (Filter ▾): paternal side, maternal side, DNA matches and the line to them, connectors, loose threads, and born in a place. You can dim the rest or hide it.
+- **Colour by birth parish or county:** cards slim down to name, years and birth place, and people born in the same place share a colour.
+- **Find relationship:** how two people are related, through which common ancestors, and the expected shared cM. Show the link draws only the two of them and the line between. A married couple who were cousins is recognised too.
+- **cM checker** in the person panel: the relationships a shared cM value fits, with rough likelihoods, and whether the match's place in the tree fits. It updates as you type.
+- **Loose segments:** groups of people connected to each other but not to the main person. Groups with DNA matches come first, and each can be drawn on its own.
+- **Missing information:** gaps (birth date, birth place, parents) for the main person and three generations back, the DNA matches and the connectors. Everyone else is left out.
+- **Progress** at the top of the Case page: people, DNA matches placed, loose segments, open loose threads, how far back each side goes, missing information, and what's not yet on Ancestry.
+- **Recent ▾** next to the search box lists the people you've looked at lately. The search box shows matches as you type.
+- **Picture ▾:** save the tree as it looks now as an SVG picture, or print it / save as PDF.
+- **Full screen** (⛶ or Shift+F): only the tree. Esc leaves it.
+- **Keyboard shortcuts:** arrows follow the family lines, Enter = View in tree, M = main person, R = relationship, A/F = views, 1–5 = filters, H = dim/hide, P = colour, 0 = fit, / = search. The full list is in Settings.
+- **Backups:** a zip of the whole vault before every GEDCOM import, and Back up now in Settings. The app suggests a backup when the last one is more than 14 days old. Backups go to the vault's Backups folder, or to another folder chosen in Settings (e.g. a USB stick).
+- **Faster with big trees:** the vault is re-read every 5 minutes instead of every 30 seconds, and family links are only worked out again when something has changed. With 17,000 people a click now redraws in about 5–30 ms.
+
+**Try:**
+- [ ] Right-click a cousin in the Family view and choose View in tree – the tree is redrawn around them, still in the Family view
+- [ ] Right-click a DNA match and choose Find relationship to the main person, then Show the link – only the line between them is left
+- [ ] Open Filter ▾, tick DNA matches and choose Hide the rest – only the matches and the line to them remain
+- [ ] Choose Colour › by birth parish – people from the same parish share a colour
+- [ ] Open Settings and press Back up now – a zip appears in the vault's Backups folder
+
 ### Gen Assist 0.3 – Not yet on Ancestry · 2026-11-29
 
 - **Not yet on Ancestry**, on the Case page: Ancestry can't take a GEDCOM into an existing tree, so this lists what you have to enter there by hand. It shows people added in Gen Assist, and people from the GEDCOM that you've changed in Gen Assist with what changed (e.g. *Born: 1925-02-02 → 1924-02-02*, *Father: none → …*). Only what belongs in an Ancestry tree is compared: names, dates, places, emigration and family links. DNA data and research notes stay in Gen Assist.

@@ -16,60 +16,96 @@ html, body { margin: 0; height: 100%; }
 body { background: var(--bg); display: flex; flex-direction: column; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
+kbd { display: inline-block; min-width: 18px; padding: 0 4px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: #faf8f4; font: .75rem ui-monospace, Consolas, monospace; text-align: center; color: var(--muted); }
 .btn { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 6px 12px; }
 .btn:hover { border-color: var(--muted); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.small { padding: 3px 9px; font-size: .85rem; }
 .btn:disabled { opacity: .5; cursor: default; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .lnk { border: none; background: none; color: var(--accent); text-decoration: underline; padding: 0; }
-header { display: flex; align-items: center; gap: 14px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+header { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .brand { display: flex; align-items: baseline; gap: 8px; }
 .brand b { font-size: 1.15rem; }
 .brand small { color: var(--muted); font-size: .75rem; }
-#vaultChip { color: var(--muted); font-size: .9rem; }
-.tabs { display: flex; gap: 2px; }
-.tabs button { border: none; background: none; padding: 6px 12px; border-radius: var(--radius); color: var(--muted); }
-.tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.vaultbox { display: flex; align-items: center; gap: 8px; padding-left: 10px; border-left: 1px solid var(--border); }
+#vaultChip { color: var(--muted); font-size: .9rem; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .grow { flex: 1; }
+.searchbox { position: relative; display: flex; gap: 4px; }
 #search { padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); width: 220px; }
+.dropdown { position: absolute; top: 100%; left: 0; margin-top: 4px; min-width: 300px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.15); z-index: 30; max-height: 420px; overflow: auto; }
+.dropdown button { display: block; width: 100%; text-align: left; border: none; border-bottom: 1px solid var(--border); background: var(--surface); padding: 7px 10px; }
+.dropdown button:hover, .dropdown button.on { background: var(--accent-soft); }
+.dropdown .hd { padding: 6px 10px; font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .status { padding: 8px 16px; font-size: .9rem; border-bottom: 1px solid var(--border); background: var(--accent-soft); }
 .status.warn { background: var(--warn-soft); } .status.err { background: var(--err-soft); } .status.ok { background: var(--accent-soft); }
 main { flex: 1; display: flex; min-height: 0; }
+nav#menu { width: 196px; background: var(--surface); border-right: 1px solid var(--border); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+nav#menu[hidden] { display: none; }
+nav#menu button { display: flex; align-items: center; gap: 8px; border: none; background: none; text-align: left; padding: 7px 10px; border-radius: var(--radius); color: var(--text); font-size: .92rem; }
+nav#menu button:hover { background: var(--bg); }
+nav#menu button[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+nav#menu .ic { width: 18px; text-align: center; }
+nav#menu .cnt { margin-left: auto; font-size: .72rem; background: #ece8e0; color: var(--muted); border-radius: 999px; padding: 0 7px; }
+nav#menu .sep { flex: 1; }
 .view { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .view[hidden] { display: none; }
-.pad { padding: 20px 24px; overflow: auto; }
-.toolbar { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; font-size: .9rem; }
+.pad { padding: 20px 24px; overflow: auto; flex: 1; }
+.toolbar { display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; font-size: .88rem; position: relative; }
+.toolbar .bar-sep { width: 1px; height: 22px; background: var(--border); }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .seg button { border: none; background: var(--surface); padding: 5px 12px; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.toolbar select { padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); max-width: 260px; }
-#zoomPct { min-width: 44px; text-align: center; color: var(--muted); }
-#viewport { flex: 1; position: relative; overflow: hidden; cursor: grab; background-image: radial-gradient(circle, #d9d3c7 1px, transparent 1px); background-size: 22px 22px; }
-#viewport.grabbing { cursor: grabbing; }
+.toolbar select { padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); max-width: 240px; }
+#zoomPct { min-width: 40px; text-align: center; color: var(--muted); }
+.banner { padding: 6px 14px; background: var(--dna-soft); border-bottom: 1px solid var(--border); font-size: .9rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.banner[hidden] { display: none; }
+.popover { position: absolute; top: 100%; z-index: 25; margin-top: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.15); padding: 10px 12px; min-width: 260px; }
+.popover[hidden] { display: none; }
+.popover label { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+.popover input[type=text] { width: 100%; padding: 4px 7px; border: 1px solid var(--border); border-radius: 6px; }
+#viewport { flex: 1; position: relative; overflow: hidden; cursor: grab; background-image: radial-gradient(circle, #d9d3c7 1px, transparent 1px); background-size: 22px 22px; outline: none; }
+#viewport.grabbing, #viewport.space, #viewport.space .card { cursor: grabbing; }
 #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .lines path { fill: none; stroke: #a59d90; stroke-width: 1.5; }
 .lines path.partner { stroke: #c6bfb3; stroke-dasharray: 4 3; }
 .lines path.dashed { stroke-dasharray: 3 4; stroke: #c6bfb3; }
-.card { position: absolute; width: 210px; height: 74px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid #c9c2b6; border-radius: var(--radius); padding: 6px 9px; cursor: pointer; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.lines path.dim { opacity: .25; }
+.card { position: absolute; width: 210px; height: 74px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid #c9c2b6; border-radius: var(--radius); padding: 6px 9px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
 .card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.12); }
-.card.sel { outline: 2px solid var(--accent); }
+.card.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+.card.dim { opacity: .28; }
 .card.paternal { border-left-color: var(--pat); background: var(--pat-soft); }
 .card.maternal { border-left-color: var(--mat); background: var(--mat-soft); }
 .card.both { border-left-color: var(--both); background: var(--both-soft); }
 .card.is-main { border-left-color: var(--accent); background: var(--accent-soft); }
-.card .nm { font-weight: 600; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 16px; }
+.card.place { border-left: 1px solid var(--border); }
+.card.place.is-main { border: 2px solid var(--accent); }
+.card .nm { font-weight: 600; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .yrs { font-size: .76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .plc { font-size: .9rem; font-weight: 700; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .pills { margin-top: 4px; display: flex; gap: 3px; flex-wrap: nowrap; overflow: hidden; }
+.card .dupc { position: absolute; right: 6px; bottom: 6px; }
 .card.empty { border: 1px dashed #b9b1a4; border-left: 1px dashed #b9b1a4; background: rgba(255,255,255,.6); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: .85rem; }
 .card.empty:hover { color: var(--accent); border-color: var(--accent); }
-.fold { position: absolute; right: 4px; top: 4px; width: 18px; height: 18px; line-height: 14px; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); font-size: .8rem; color: var(--muted); }
+.arr { position: absolute; width: 20px; height: 20px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); font-size: .7rem; line-height: 17px; color: var(--muted); box-shadow: 0 1px 2px rgba(0,0,0,.1); opacity: .55; }
+.card:hover .arr, .arr:focus { opacity: 1; }
+.arr:hover { color: var(--accent); border-color: var(--accent); }
+.arr-u { top: -11px; left: 95px; } .arr-d { bottom: -11px; left: 95px; } .arr-s { left: -15px; top: 26px; } .arr-r { right: -11px; top: 26px; }
 .pill { display: inline-block; font-size: .68rem; line-height: 1.5; padding: 0 6px; border-radius: 999px; background: #ece8e0; color: var(--muted); white-space: nowrap; }
 .pill.main { background: var(--accent); color: #fff; }
 .pill.pat { background: var(--pat); color: #fff; } .pill.mat { background: var(--mat); color: #fff; } .pill.both { background: var(--both); color: #fff; }
 .pill.dna { background: var(--dna); color: #fff; } .pill.link { background: var(--dna-soft); color: var(--dna); }
 .pill.thread { background: var(--warn-soft); color: var(--warn); } .pill.emig { background: #e4e8ef; color: #44536b; } .pill.dup { background: #efe3c8; color: #7a5a12; }
-.legend { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 4px; flex-wrap: wrap; padding: 5px 8px; background: rgba(255,255,255,.85); border: 1px solid var(--border); border-radius: var(--radius); pointer-events: none; }
+.pill.gap { background: var(--err-soft); color: var(--err); }
+.legend { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 4px; flex-wrap: wrap; padding: 5px 8px; background: rgba(255,255,255,.85); border: 1px solid var(--border); border-radius: var(--radius); pointer-events: none; max-width: calc(100% - 24px); }
+#ctxMenu { position: fixed; z-index: 50; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 4px; min-width: 240px; }
+#ctxMenu[hidden] { display: none; }
+#ctxMenu .hd { padding: 6px 10px; font-weight: 600; font-size: .85rem; border-bottom: 1px solid var(--border); margin-bottom: 3px; }
+#ctxMenu button { display: flex; width: 100%; gap: 10px; align-items: center; text-align: left; border: none; background: none; padding: 6px 10px; border-radius: 6px; font-size: .9rem; }
+#ctxMenu button:hover { background: var(--accent-soft); }
+#ctxMenu button kbd { margin-left: auto; }
 aside#panel { width: 380px; border-left: 1px solid var(--border); background: var(--surface); overflow: auto; padding: 14px 18px 30px; }
 aside#panel[hidden] { display: none; }
 .panel-head { display: flex; align-items: flex-start; gap: 8px; }
@@ -82,48 +118,68 @@ legend { font-weight: 600; font-size: .85rem; color: var(--muted); text-transfor
 .f input, .f select, .f textarea, textarea.wide { width: 100%; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
 textarea.wide { min-height: 110px; resize: vertical; }
 .rel { font-size: .9rem; margin: 3px 0; }
+.cmbox { margin: 6px 0 8px; padding: 8px 10px; background: var(--dna-soft); border-radius: var(--radius); font-size: .85rem; }
+.cmbox.warn { background: var(--warn-soft); }
+.cmbox table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.cmbox td { padding: 1px 4px; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-dialog { border: none; border-radius: 12px; padding: 0; width: min(620px, 95vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+dialog { border: none; border-radius: 12px; padding: 0; width: min(640px, 95vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
 dialog::backdrop { background: rgba(0,0,0,.3); }
 dialog .dlg { padding: 18px 22px; }
 dialog h2 { margin: 0 0 10px; font-size: 1.15rem; }
-dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
 .picklist { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); margin-top: 8px; }
 .picklist button { display: block; width: 100%; text-align: left; border: none; border-bottom: 1px solid var(--border); background: var(--surface); padding: 7px 10px; }
 .picklist button:hover { background: var(--accent-soft); }
 table.list { border-collapse: collapse; width: 100%; background: var(--surface); font-size: .9rem; }
-table.list th, table.list td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+table.list th, table.list td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 table.list th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
 table.list tr.clk { cursor: pointer; } table.list tr.clk:hover td { background: var(--accent-soft); }
 .box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+.stat b { display: block; font-size: 1.5rem; line-height: 1.2; }
+.stat span { font-size: .8rem; color: var(--muted); }
 .start { max-width: 640px; margin: 40px auto; }
 .start h1 { margin-top: 0; }
 pre.body { white-space: pre-wrap; font-family: inherit; margin: 0; }
 .progress { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 10px; }
 .progress div { height: 100%; background: var(--accent); width: 0; }
 footer { font-size: .75rem; color: var(--muted); padding: 4px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+/* full screen: only the tree */
+body.full header, body.full nav#menu, body.full footer, body.full #status, body.full aside#panel { display: none !important; }
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><b>🌳 Gen Assist</b><small>v__VERSION__</small></div>
-  <div id="vaultChip">No vault open</div>
-  <nav class="tabs" id="tabs" hidden>
-    <button data-tab="tree" aria-selected="true" title="The family tree">Tree</button>
-    <button data-tab="people" aria-selected="false" title="Every person in the vault, as a list">People</button>
-    <button data-tab="case" aria-selected="false" title="The case: research question, main person, log">Case</button>
-  </nav>
   <div class="grow"></div>
-  <input type="search" id="search" placeholder="Find a person…" autocomplete="off" hidden list="searchList">
-  <datalist id="searchList"></datalist>
+  <div class="searchbox" id="searchBox" hidden>
+    <input type="search" id="search" placeholder="Find a person…  /" autocomplete="off" title="Find a person by name – press / to jump here">
+    <button class="btn" id="recentBtn" title="The people you've looked at lately">Recent ▾</button>
+    <div class="dropdown" id="searchDrop" hidden></div>
+  </div>
   <button class="btn" id="aiBtn" hidden title="Copy a start prompt for a new AI chat: the standing instructions plus where this case stands">Start AI session</button>
-  <button class="btn" id="importBtn" hidden title="Read a GEDCOM file from Ancestry, MyHeritage or similar into this vault">Import GEDCOM</button>
-  <button class="btn" id="reconnectBtn" hidden title="The browser needs your permission again to use the vault folder">Reconnect</button>
-  <button class="btn" id="openBtn" title="Open a case vault – a folder of Markdown notes">Open vault</button>
+  <button class="btn" id="importBtn" hidden title="Read a GEDCOM file from Ancestry, MyHeritage or similar into this vault (a backup is made first)">Import GEDCOM</button>
+  <div class="vaultbox">
+    <div id="vaultChip">No vault open</div>
+    <button class="btn" id="reconnectBtn" hidden title="The browser needs your permission again to use the vault folder">Reconnect</button>
+    <button class="btn" id="openBtn" title="Open a case vault – a folder of Markdown notes">Open vault</button>
+  </div>
   <input type="file" id="gedFile" accept=".ged,.gedcom,text/plain" hidden>
 </header>
 <div id="status" class="status" hidden></div>
 <main>
+  <nav id="menu" hidden>
+    <button data-page="tree" title="The family tree – Ancestors or Family view"><span class="ic">🌳</span>Tree</button>
+    <button data-page="people" title="Every person in the vault, as a list"><span class="ic">👥</span>People</button>
+    <button data-page="case" title="The case: research question, progress, case note and log"><span class="ic">📋</span>Case</button>
+    <button data-page="loose" title="Groups of people not (yet) connected to the main person"><span class="ic">🧩</span>Loose segments<span class="cnt" id="cntLoose" hidden></span></button>
+    <button data-page="missing" title="Gaps for the people who matter most: three generations back, DNA matches and connectors"><span class="ic">❔</span>Missing information<span class="cnt" id="cntMissing" hidden></span></button>
+    <button data-page="ancestry" title="People added or changed here that still have to be entered on Ancestry"><span class="ic">⇪</span>Not yet on Ancestry<span class="cnt" id="cntAnc" hidden></span></button>
+    <div class="sep"></div>
+    <button data-page="settings" title="Backups and keyboard shortcuts"><span class="ic">⚙</span>Settings</button>
+  </nav>
   <section class="view" id="startView">
     <div class="pad"><div class="start">
       <h1>Gen Assist</h1>
@@ -135,21 +191,46 @@ footer { font-size: .75rem; color: var(--muted); padding: 4px 16px; border-top: 
   </section>
   <section class="view" id="treeView" hidden>
     <div class="toolbar">
-      <div class="seg" id="modeSeg"><button data-mode="pedigree" aria-pressed="true" title="Direct ancestors only, fanning out to the right">Ancestors</button><button data-mode="family" aria-pressed="false" title="The whole family below an ancestor: siblings, cousins and their children">Family</button></div>
+      <div class="seg" id="modeSeg"><button data-mode="pedigree" aria-pressed="true" title="Direct ancestors only, fanning out to the right  [A]">Ancestors</button><button data-mode="family" aria-pressed="false" title="The whole family below an ancestor: siblings, cousins and their children  [F]">Family</button></div>
       <label id="gensBox">Generations <select id="gens"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option></select></label>
       <label id="topBox" hidden>From <select id="topSel" title="Whose descendants to show"></select></label>
-      <label id="depthBox" hidden>Generations down <select id="depth"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></label>
+      <label id="depthBox" hidden>Down <select id="depth"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></label>
+      <span class="bar-sep"></span>
+      <button class="btn small" id="filterBtn" title="Show only some people: paternal, maternal, DNA matches, connectors, loose threads or a place  [1–5]">Filter ▾</button>
+      <div class="popover" id="filterPop" hidden>
+        <label><input type="checkbox" data-filter="pat"> <kbd>1</kbd> Paternal side</label>
+        <label><input type="checkbox" data-filter="mat"> <kbd>2</kbd> Maternal side</label>
+        <label><input type="checkbox" data-filter="dna"> <kbd>3</kbd> DNA matches and the line to them</label>
+        <label><input type="checkbox" data-filter="conn"> <kbd>4</kbd> Connectors only</label>
+        <label><input type="checkbox" data-filter="thread"> <kbd>5</kbd> Loose threads</label>
+        <label style="display:block">Born in (place, parish or county)<input type="text" id="filterPlace" placeholder="e.g. Melhus"></label>
+        <div class="seg" id="filterMode" style="margin-top:6px"><button data-fm="dim" aria-pressed="true" title="Others are faded out">Dim the rest</button><button data-fm="hide" aria-pressed="false" title="Others are left out of the tree  [H toggles]">Hide the rest</button></div>
+        <div style="margin-top:8px"><button class="lnk" id="filterClear">Clear filters</button></div>
+      </div>
+      <label title="Colour the cards by side, or by birth place to spot lineages from the same area  [P]">Colour <select id="colourBy"><option value="side">by side</option><option value="parish">by birth parish</option><option value="county">by birth county</option></select></label>
       <span class="grow"></span>
-      <button class="btn small" id="zoomOut" title="Zoom out">−</button><span id="zoomPct">100%</span><button class="btn small" id="zoomIn" title="Zoom in">+</button>
-      <button class="btn small" id="fitBtn" title="Fit the whole tree on screen">Fit</button>
+      <button class="btn small" id="zoomOut" title="Zoom out  [−]">−</button><span id="zoomPct">100%</span><button class="btn small" id="zoomIn" title="Zoom in  [+]">+</button>
+      <button class="btn small" id="fitBtn" title="Fit the whole tree on screen  [0]">Fit</button>
+      <button class="btn small" id="pictureBtn" title="Save the tree as it looks now, as a picture (SVG) or print it / save as PDF">Picture ▾</button>
+      <div class="popover" id="picturePop" hidden style="right:60px">
+        <button class="btn small" id="saveSvg" style="width:100%;margin-bottom:6px">Save as picture (SVG)</button>
+        <button class="btn small" id="printTree" style="width:100%">Print or save as PDF</button>
+      </div>
+      <button class="btn small" id="fullBtn" title="Full screen – only the tree  [Shift+F, Esc to leave]">⛶</button>
     </div>
-    <div id="viewport"><div id="stage"></div><div class="legend" title="What the colours and markers mean"><span class="pill main">Main</span><span class="pill pat">Paternal</span><span class="pill mat">Maternal</span><span class="pill both">Both sides</span><span class="pill dna">🧬 DNA match</span><span class="pill link">Connector</span><span class="pill thread">Loose thread</span><span class="pill emig">✈ Emigrated</span><span class="pill dup">↺ Same person</span></div><div id="treeEmpty" class="pad" hidden></div></div>
+    <div class="banner" id="treeBanner" hidden></div>
+    <div id="viewport" tabindex="0"><div id="stage"></div><div id="treeEmpty" class="pad" hidden></div><div class="legend" id="legend"></div></div>
   </section>
   <section class="view" id="peopleView" hidden><div class="pad" id="peopleBody"></div></section>
   <section class="view" id="caseView" hidden><div class="pad" id="caseBody"></div></section>
+  <section class="view" id="looseView" hidden><div class="pad" id="looseBody"></div></section>
+  <section class="view" id="missingView" hidden><div class="pad" id="missingBody"></div></section>
+  <section class="view" id="ancestryView" hidden><div class="pad" id="ancestryBody"></div></section>
+  <section class="view" id="settingsView" hidden><div class="pad" id="settingsBody"></div></section>
   <aside id="panel" hidden></aside>
 </main>
 <footer>Gen Assist v__VERSION__ · __DATE__ · data stays in your vault folder; nothing is sent anywhere.</footer>
+<div id="ctxMenu" hidden></div>
 
 <dialog id="setupDlg"><form class="dlg" method="dialog" id="setupForm">
   <h2>Set up a new case</h2>

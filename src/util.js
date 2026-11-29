@@ -6,7 +6,7 @@ const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad2
 const nowISO = () => { const d = new Date(); return `${todayISO()}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
 const asList = v => Array.isArray(v) ? v : (v === undefined || v === null || v === "" ? [] : [v]);
 const asText = v => Array.isArray(v) ? v.join(", ") : (v ?? "");
-const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const plural = (n, w) => `${n} ${n === 1 ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + "ies" : /(ch|sh|s|x)$/.test(w) ? w + "es" : w + "s"}`;
 const yearOf = s => { const m = String(s ?? "").match(/\b(\d{4})\b/); return m ? m[1] : ""; };
 
 /* Obsidian links: [[Target]], [[Target|Alias]], [[Target#Heading]] */

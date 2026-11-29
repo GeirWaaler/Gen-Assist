@@ -16,60 +16,96 @@ html, body { margin: 0; height: 100%; }
 body { background: var(--bg); display: flex; flex-direction: column; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
+kbd { display: inline-block; min-width: 18px; padding: 0 4px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: #faf8f4; font: .75rem ui-monospace, Consolas, monospace; text-align: center; color: var(--muted); }
 .btn { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 6px 12px; }
 .btn:hover { border-color: var(--muted); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.small { padding: 3px 9px; font-size: .85rem; }
 .btn:disabled { opacity: .5; cursor: default; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .lnk { border: none; background: none; color: var(--accent); text-decoration: underline; padding: 0; }
-header { display: flex; align-items: center; gap: 14px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+header { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .brand { display: flex; align-items: baseline; gap: 8px; }
 .brand b { font-size: 1.15rem; }
 .brand small { color: var(--muted); font-size: .75rem; }
-#vaultChip { color: var(--muted); font-size: .9rem; }
-.tabs { display: flex; gap: 2px; }
-.tabs button { border: none; background: none; padding: 6px 12px; border-radius: var(--radius); color: var(--muted); }
-.tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.vaultbox { display: flex; align-items: center; gap: 8px; padding-left: 10px; border-left: 1px solid var(--border); }
+#vaultChip { color: var(--muted); font-size: .9rem; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .grow { flex: 1; }
+.searchbox { position: relative; display: flex; gap: 4px; }
 #search { padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); width: 220px; }
+.dropdown { position: absolute; top: 100%; left: 0; margin-top: 4px; min-width: 300px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.15); z-index: 30; max-height: 420px; overflow: auto; }
+.dropdown button { display: block; width: 100%; text-align: left; border: none; border-bottom: 1px solid var(--border); background: var(--surface); padding: 7px 10px; }
+.dropdown button:hover, .dropdown button.on { background: var(--accent-soft); }
+.dropdown .hd { padding: 6px 10px; font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .status { padding: 8px 16px; font-size: .9rem; border-bottom: 1px solid var(--border); background: var(--accent-soft); }
 .status.warn { background: var(--warn-soft); } .status.err { background: var(--err-soft); } .status.ok { background: var(--accent-soft); }
 main { flex: 1; display: flex; min-height: 0; }
+nav#menu { width: 196px; background: var(--surface); border-right: 1px solid var(--border); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+nav#menu[hidden] { display: none; }
+nav#menu button { display: flex; align-items: center; gap: 8px; border: none; background: none; text-align: left; padding: 7px 10px; border-radius: var(--radius); color: var(--text); font-size: .92rem; }
+nav#menu button:hover { background: var(--bg); }
+nav#menu button[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+nav#menu .ic { width: 18px; text-align: center; }
+nav#menu .cnt { margin-left: auto; font-size: .72rem; background: #ece8e0; color: var(--muted); border-radius: 999px; padding: 0 7px; }
+nav#menu .sep { flex: 1; }
 .view { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .view[hidden] { display: none; }
-.pad { padding: 20px 24px; overflow: auto; }
-.toolbar { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; font-size: .9rem; }
+.pad { padding: 20px 24px; overflow: auto; flex: 1; }
+.toolbar { display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; font-size: .88rem; position: relative; }
+.toolbar .bar-sep { width: 1px; height: 22px; background: var(--border); }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .seg button { border: none; background: var(--surface); padding: 5px 12px; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.toolbar select { padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); max-width: 260px; }
-#zoomPct { min-width: 44px; text-align: center; color: var(--muted); }
-#viewport { flex: 1; position: relative; overflow: hidden; cursor: grab; background-image: radial-gradient(circle, #d9d3c7 1px, transparent 1px); background-size: 22px 22px; }
-#viewport.grabbing { cursor: grabbing; }
+.toolbar select { padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); max-width: 240px; }
+#zoomPct { min-width: 40px; text-align: center; color: var(--muted); }
+.banner { padding: 6px 14px; background: var(--dna-soft); border-bottom: 1px solid var(--border); font-size: .9rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.banner[hidden] { display: none; }
+.popover { position: absolute; top: 100%; z-index: 25; margin-top: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.15); padding: 10px 12px; min-width: 260px; }
+.popover[hidden] { display: none; }
+.popover label { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+.popover input[type=text] { width: 100%; padding: 4px 7px; border: 1px solid var(--border); border-radius: 6px; }
+#viewport { flex: 1; position: relative; overflow: hidden; cursor: grab; background-image: radial-gradient(circle, #d9d3c7 1px, transparent 1px); background-size: 22px 22px; outline: none; }
+#viewport.grabbing, #viewport.space, #viewport.space .card { cursor: grabbing; }
 #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .lines path { fill: none; stroke: #a59d90; stroke-width: 1.5; }
 .lines path.partner { stroke: #c6bfb3; stroke-dasharray: 4 3; }
 .lines path.dashed { stroke-dasharray: 3 4; stroke: #c6bfb3; }
-.card { position: absolute; width: 210px; height: 74px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid #c9c2b6; border-radius: var(--radius); padding: 6px 9px; cursor: pointer; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.lines path.dim { opacity: .25; }
+.card { position: absolute; width: 210px; height: 74px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid #c9c2b6; border-radius: var(--radius); padding: 6px 9px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
 .card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.12); }
-.card.sel { outline: 2px solid var(--accent); }
+.card.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+.card.dim { opacity: .28; }
 .card.paternal { border-left-color: var(--pat); background: var(--pat-soft); }
 .card.maternal { border-left-color: var(--mat); background: var(--mat-soft); }
 .card.both { border-left-color: var(--both); background: var(--both-soft); }
 .card.is-main { border-left-color: var(--accent); background: var(--accent-soft); }
-.card .nm { font-weight: 600; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 16px; }
+.card.place { border-left: 1px solid var(--border); }
+.card.place.is-main { border: 2px solid var(--accent); }
+.card .nm { font-weight: 600; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .yrs { font-size: .76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .plc { font-size: .9rem; font-weight: 700; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .pills { margin-top: 4px; display: flex; gap: 3px; flex-wrap: nowrap; overflow: hidden; }
+.card .dupc { position: absolute; right: 6px; bottom: 6px; }
 .card.empty { border: 1px dashed #b9b1a4; border-left: 1px dashed #b9b1a4; background: rgba(255,255,255,.6); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: .85rem; }
 .card.empty:hover { color: var(--accent); border-color: var(--accent); }
-.fold { position: absolute; right: 4px; top: 4px; width: 18px; height: 18px; line-height: 14px; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); font-size: .8rem; color: var(--muted); }
+.arr { position: absolute; width: 20px; height: 20px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); font-size: .7rem; line-height: 17px; color: var(--muted); box-shadow: 0 1px 2px rgba(0,0,0,.1); opacity: .55; }
+.card:hover .arr, .arr:focus { opacity: 1; }
+.arr:hover { color: var(--accent); border-color: var(--accent); }
+.arr-u { top: -11px; left: 95px; } .arr-d { bottom: -11px; left: 95px; } .arr-s { left: -15px; top: 26px; } .arr-r { right: -11px; top: 26px; }
 .pill { display: inline-block; font-size: .68rem; line-height: 1.5; padding: 0 6px; border-radius: 999px; background: #ece8e0; color: var(--muted); white-space: nowrap; }
 .pill.main { background: var(--accent); color: #fff; }
 .pill.pat { background: var(--pat); color: #fff; } .pill.mat { background: var(--mat); color: #fff; } .pill.both { background: var(--both); color: #fff; }
 .pill.dna { background: var(--dna); color: #fff; } .pill.link { background: var(--dna-soft); color: var(--dna); }
 .pill.thread { background: var(--warn-soft); color: var(--warn); } .pill.emig { background: #e4e8ef; color: #44536b; } .pill.dup { background: #efe3c8; color: #7a5a12; }
-.legend { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 4px; flex-wrap: wrap; padding: 5px 8px; background: rgba(255,255,255,.85); border: 1px solid var(--border); border-radius: var(--radius); pointer-events: none; }
+.pill.gap { background: var(--err-soft); color: var(--err); }
+.legend { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 4px; flex-wrap: wrap; padding: 5px 8px; background: rgba(255,255,255,.85); border: 1px solid var(--border); border-radius: var(--radius); pointer-events: none; max-width: calc(100% - 24px); }
+#ctxMenu { position: fixed; z-index: 50; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 4px; min-width: 240px; }
+#ctxMenu[hidden] { display: none; }
+#ctxMenu .hd { padding: 6px 10px; font-weight: 600; font-size: .85rem; border-bottom: 1px solid var(--border); margin-bottom: 3px; }
+#ctxMenu button { display: flex; width: 100%; gap: 10px; align-items: center; text-align: left; border: none; background: none; padding: 6px 10px; border-radius: 6px; font-size: .9rem; }
+#ctxMenu button:hover { background: var(--accent-soft); }
+#ctxMenu button kbd { margin-left: auto; }
 aside#panel { width: 380px; border-left: 1px solid var(--border); background: var(--surface); overflow: auto; padding: 14px 18px 30px; }
 aside#panel[hidden] { display: none; }
 .panel-head { display: flex; align-items: flex-start; gap: 8px; }
@@ -82,48 +118,68 @@ legend { font-weight: 600; font-size: .85rem; color: var(--muted); text-transfor
 .f input, .f select, .f textarea, textarea.wide { width: 100%; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
 textarea.wide { min-height: 110px; resize: vertical; }
 .rel { font-size: .9rem; margin: 3px 0; }
+.cmbox { margin: 6px 0 8px; padding: 8px 10px; background: var(--dna-soft); border-radius: var(--radius); font-size: .85rem; }
+.cmbox.warn { background: var(--warn-soft); }
+.cmbox table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.cmbox td { padding: 1px 4px; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-dialog { border: none; border-radius: 12px; padding: 0; width: min(620px, 95vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+dialog { border: none; border-radius: 12px; padding: 0; width: min(640px, 95vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
 dialog::backdrop { background: rgba(0,0,0,.3); }
 dialog .dlg { padding: 18px 22px; }
 dialog h2 { margin: 0 0 10px; font-size: 1.15rem; }
-dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
 .picklist { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); margin-top: 8px; }
 .picklist button { display: block; width: 100%; text-align: left; border: none; border-bottom: 1px solid var(--border); background: var(--surface); padding: 7px 10px; }
 .picklist button:hover { background: var(--accent-soft); }
 table.list { border-collapse: collapse; width: 100%; background: var(--surface); font-size: .9rem; }
-table.list th, table.list td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+table.list th, table.list td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 table.list th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
 table.list tr.clk { cursor: pointer; } table.list tr.clk:hover td { background: var(--accent-soft); }
 .box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+.stat b { display: block; font-size: 1.5rem; line-height: 1.2; }
+.stat span { font-size: .8rem; color: var(--muted); }
 .start { max-width: 640px; margin: 40px auto; }
 .start h1 { margin-top: 0; }
 pre.body { white-space: pre-wrap; font-family: inherit; margin: 0; }
 .progress { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 10px; }
 .progress div { height: 100%; background: var(--accent); width: 0; }
 footer { font-size: .75rem; color: var(--muted); padding: 4px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+/* full screen: only the tree */
+body.full header, body.full nav#menu, body.full footer, body.full #status, body.full aside#panel { display: none !important; }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><b>🌳 Gen Assist</b><small>v0.3</small></div>
-  <div id="vaultChip">No vault open</div>
-  <nav class="tabs" id="tabs" hidden>
-    <button data-tab="tree" aria-selected="true" title="The family tree">Tree</button>
-    <button data-tab="people" aria-selected="false" title="Every person in the vault, as a list">People</button>
-    <button data-tab="case" aria-selected="false" title="The case: research question, main person, log">Case</button>
-  </nav>
+  <div class="brand"><b>🌳 Gen Assist</b><small>v0.4</small></div>
   <div class="grow"></div>
-  <input type="search" id="search" placeholder="Find a person…" autocomplete="off" hidden list="searchList">
-  <datalist id="searchList"></datalist>
+  <div class="searchbox" id="searchBox" hidden>
+    <input type="search" id="search" placeholder="Find a person…  /" autocomplete="off" title="Find a person by name – press / to jump here">
+    <button class="btn" id="recentBtn" title="The people you've looked at lately">Recent ▾</button>
+    <div class="dropdown" id="searchDrop" hidden></div>
+  </div>
   <button class="btn" id="aiBtn" hidden title="Copy a start prompt for a new AI chat: the standing instructions plus where this case stands">Start AI session</button>
-  <button class="btn" id="importBtn" hidden title="Read a GEDCOM file from Ancestry, MyHeritage or similar into this vault">Import GEDCOM</button>
-  <button class="btn" id="reconnectBtn" hidden title="The browser needs your permission again to use the vault folder">Reconnect</button>
-  <button class="btn" id="openBtn" title="Open a case vault – a folder of Markdown notes">Open vault</button>
+  <button class="btn" id="importBtn" hidden title="Read a GEDCOM file from Ancestry, MyHeritage or similar into this vault (a backup is made first)">Import GEDCOM</button>
+  <div class="vaultbox">
+    <div id="vaultChip">No vault open</div>
+    <button class="btn" id="reconnectBtn" hidden title="The browser needs your permission again to use the vault folder">Reconnect</button>
+    <button class="btn" id="openBtn" title="Open a case vault – a folder of Markdown notes">Open vault</button>
+  </div>
   <input type="file" id="gedFile" accept=".ged,.gedcom,text/plain" hidden>
 </header>
 <div id="status" class="status" hidden></div>
 <main>
+  <nav id="menu" hidden>
+    <button data-page="tree" title="The family tree – Ancestors or Family view"><span class="ic">🌳</span>Tree</button>
+    <button data-page="people" title="Every person in the vault, as a list"><span class="ic">👥</span>People</button>
+    <button data-page="case" title="The case: research question, progress, case note and log"><span class="ic">📋</span>Case</button>
+    <button data-page="loose" title="Groups of people not (yet) connected to the main person"><span class="ic">🧩</span>Loose segments<span class="cnt" id="cntLoose" hidden></span></button>
+    <button data-page="missing" title="Gaps for the people who matter most: three generations back, DNA matches and connectors"><span class="ic">❔</span>Missing information<span class="cnt" id="cntMissing" hidden></span></button>
+    <button data-page="ancestry" title="People added or changed here that still have to be entered on Ancestry"><span class="ic">⇪</span>Not yet on Ancestry<span class="cnt" id="cntAnc" hidden></span></button>
+    <div class="sep"></div>
+    <button data-page="settings" title="Backups and keyboard shortcuts"><span class="ic">⚙</span>Settings</button>
+  </nav>
   <section class="view" id="startView">
     <div class="pad"><div class="start">
       <h1>Gen Assist</h1>
@@ -135,21 +191,46 @@ footer { font-size: .75rem; color: var(--muted); padding: 4px 16px; border-top: 
   </section>
   <section class="view" id="treeView" hidden>
     <div class="toolbar">
-      <div class="seg" id="modeSeg"><button data-mode="pedigree" aria-pressed="true" title="Direct ancestors only, fanning out to the right">Ancestors</button><button data-mode="family" aria-pressed="false" title="The whole family below an ancestor: siblings, cousins and their children">Family</button></div>
+      <div class="seg" id="modeSeg"><button data-mode="pedigree" aria-pressed="true" title="Direct ancestors only, fanning out to the right  [A]">Ancestors</button><button data-mode="family" aria-pressed="false" title="The whole family below an ancestor: siblings, cousins and their children  [F]">Family</button></div>
       <label id="gensBox">Generations <select id="gens"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option></select></label>
       <label id="topBox" hidden>From <select id="topSel" title="Whose descendants to show"></select></label>
-      <label id="depthBox" hidden>Generations down <select id="depth"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></label>
+      <label id="depthBox" hidden>Down <select id="depth"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></label>
+      <span class="bar-sep"></span>
+      <button class="btn small" id="filterBtn" title="Show only some people: paternal, maternal, DNA matches, connectors, loose threads or a place  [1–5]">Filter ▾</button>
+      <div class="popover" id="filterPop" hidden>
+        <label><input type="checkbox" data-filter="pat"> <kbd>1</kbd> Paternal side</label>
+        <label><input type="checkbox" data-filter="mat"> <kbd>2</kbd> Maternal side</label>
+        <label><input type="checkbox" data-filter="dna"> <kbd>3</kbd> DNA matches and the line to them</label>
+        <label><input type="checkbox" data-filter="conn"> <kbd>4</kbd> Connectors only</label>
+        <label><input type="checkbox" data-filter="thread"> <kbd>5</kbd> Loose threads</label>
+        <label style="display:block">Born in (place, parish or county)<input type="text" id="filterPlace" placeholder="e.g. Melhus"></label>
+        <div class="seg" id="filterMode" style="margin-top:6px"><button data-fm="dim" aria-pressed="true" title="Others are faded out">Dim the rest</button><button data-fm="hide" aria-pressed="false" title="Others are left out of the tree  [H toggles]">Hide the rest</button></div>
+        <div style="margin-top:8px"><button class="lnk" id="filterClear">Clear filters</button></div>
+      </div>
+      <label title="Colour the cards by side, or by birth place to spot lineages from the same area  [P]">Colour <select id="colourBy"><option value="side">by side</option><option value="parish">by birth parish</option><option value="county">by birth county</option></select></label>
       <span class="grow"></span>
-      <button class="btn small" id="zoomOut" title="Zoom out">−</button><span id="zoomPct">100%</span><button class="btn small" id="zoomIn" title="Zoom in">+</button>
-      <button class="btn small" id="fitBtn" title="Fit the whole tree on screen">Fit</button>
+      <button class="btn small" id="zoomOut" title="Zoom out  [−]">−</button><span id="zoomPct">100%</span><button class="btn small" id="zoomIn" title="Zoom in  [+]">+</button>
+      <button class="btn small" id="fitBtn" title="Fit the whole tree on screen  [0]">Fit</button>
+      <button class="btn small" id="pictureBtn" title="Save the tree as it looks now, as a picture (SVG) or print it / save as PDF">Picture ▾</button>
+      <div class="popover" id="picturePop" hidden style="right:60px">
+        <button class="btn small" id="saveSvg" style="width:100%;margin-bottom:6px">Save as picture (SVG)</button>
+        <button class="btn small" id="printTree" style="width:100%">Print or save as PDF</button>
+      </div>
+      <button class="btn small" id="fullBtn" title="Full screen – only the tree  [Shift+F, Esc to leave]">⛶</button>
     </div>
-    <div id="viewport"><div id="stage"></div><div class="legend" title="What the colours and markers mean"><span class="pill main">Main</span><span class="pill pat">Paternal</span><span class="pill mat">Maternal</span><span class="pill both">Both sides</span><span class="pill dna">🧬 DNA match</span><span class="pill link">Connector</span><span class="pill thread">Loose thread</span><span class="pill emig">✈ Emigrated</span><span class="pill dup">↺ Same person</span></div><div id="treeEmpty" class="pad" hidden></div></div>
+    <div class="banner" id="treeBanner" hidden></div>
+    <div id="viewport" tabindex="0"><div id="stage"></div><div id="treeEmpty" class="pad" hidden></div><div class="legend" id="legend"></div></div>
   </section>
   <section class="view" id="peopleView" hidden><div class="pad" id="peopleBody"></div></section>
   <section class="view" id="caseView" hidden><div class="pad" id="caseBody"></div></section>
+  <section class="view" id="looseView" hidden><div class="pad" id="looseBody"></div></section>
+  <section class="view" id="missingView" hidden><div class="pad" id="missingBody"></div></section>
+  <section class="view" id="ancestryView" hidden><div class="pad" id="ancestryBody"></div></section>
+  <section class="view" id="settingsView" hidden><div class="pad" id="settingsBody"></div></section>
   <aside id="panel" hidden></aside>
 </main>
-<footer>Gen Assist v0.3 · 2026-11-29 · data stays in your vault folder; nothing is sent anywhere.</footer>
+<footer>Gen Assist v0.4 · 2026-11-29 · data stays in your vault folder; nothing is sent anywhere.</footer>
+<div id="ctxMenu" hidden></div>
 
 <dialog id="setupDlg"><form class="dlg" method="dialog" id="setupForm">
   <h2>Set up a new case</h2>
@@ -173,7 +254,7 @@ const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad2
 const nowISO = () => { const d = new Date(); return `${todayISO()}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
 const asList = v => Array.isArray(v) ? v : (v === undefined || v === null || v === "" ? [] : [v]);
 const asText = v => Array.isArray(v) ? v.join(", ") : (v ?? "");
-const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const plural = (n, w) => `${n} ${n === 1 ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + "ies" : /(ch|sh|s|x)$/.test(w) ? w + "es" : w + "s"}`;
 const yearOf = s => { const m = String(s ?? "").match(/\b(\d{4})\b/); return m ? m[1] : ""; };
 
 /* Obsidian links: [[Target]], [[Target|Alias]], [[Target#Heading]] */
@@ -271,7 +352,15 @@ function resolve(target) {
 const resolveProp = (n, key) => n ? resolve(firstLink(n.props[key])) : null;
 const resolveList = (n, key) => n ? asList(n.props[key]).flatMap(linkTargets).map(resolve).filter(Boolean) : [];
 
+/* every change to the notes bumps vault.version, so work that depends on them is only redone when something changed */
+const memo = {};
+function cached(name, fn) {
+  const k = `${vault.version || 0}:${vault.syncVersion || 0}`;
+  if (memo[name] && memo[name].k === k) return memo[name].v;
+  const v = fn(); memo[name] = { k, v }; return v;
+}
 function indexNotes() {
+  vault.version = (vault.version || 0) + 1;
   vault.byName.clear(); vault.byAlias.clear();
   for (const n of allNotes()) vault.byName.set(n.name.toLowerCase(), n);
   for (const n of allNotes()) for (const a of asList(n.props.aliases)) { const k = String(a).toLowerCase(); if (!vault.byName.has(k) && !vault.byAlias.has(k)) vault.byAlias.set(k, n); }
@@ -640,21 +729,24 @@ async function importGedcom(g, fileName, onProgress) {
 
 /* ===== tree.js ===== */
 /* ---------------------------------------------------------------- the family model (worked out from the notes, never stored) */
-const fam = { children: new Map(), side: new Map(), connector: new Set(), main: null };
+const fam = { children: new Map(), partnerRev: new Map(), side: new Map(), connector: new Set(), main: null, comp: new Map(), mainComp: null };
 const fatherOf = n => { const f = resolveProp(n, "father"); return f && f.type === "person" ? f : null; };
 const motherOf = n => { const m = resolveProp(n, "mother"); return m && m.type === "person" ? m : null; };
+const childrenOf = n => fam.children.get(n.path) || [];
 const partnersOf = n => {
   const out = resolveList(n, "partners").filter(p => p.type === "person");
+  for (const p of fam.partnerRev.get(n.path) || []) if (!out.includes(p)) out.push(p);
   /* the other parent of a child counts as a partner too, even if not listed */
   for (const c of childrenOf(n)) { const o = fatherOf(c) === n ? motherOf(c) : fatherOf(c); if (o && !out.includes(o)) out.push(o); }
-  for (const p of notesOf("person")) if (p !== n && resolveList(p, "partners").includes(n) && !out.includes(p)) out.push(p);
   return out;
 };
-const childrenOf = n => fam.children.get(n.path) || [];
+const siblingsOf = n => { const s = new Set(); for (const par of [fatherOf(n), motherOf(n)]) if (par) for (const c of childrenOf(par)) if (c !== n) s.add(c); return [...s].sort(byBirth); };
 const isMatch = n => !!String(n.props.cM ?? "").trim();
+const isThread = n => !!String(n.props.thread ?? "").trim();
 const nameOf = n => personDisplayName({ given: n.props.givenName, patronymic: n.props.patronymic, farm: n.props.farmName }) || n.name;
 const lifeOf = n => { const b = yearOf(n.props.born) || (n.props.born ? "?" : ""), d = yearOf(n.props.died) || (n.props.died ? "?" : ""); return b || d ? `${b}–${d}` : ""; };
 const byBirth = (a, b) => String(yearOf(a.props.born) || "9999").localeCompare(String(yearOf(b.props.born) || "9999")) || nameOf(a).localeCompare(nameOf(b));
+const mainPerson = () => fam.main && fam.main.type === "person" ? fam.main : null;
 
 function ancestorsOf(n, max = 40) {
   const out = new Set(), walk = (p, d) => { if (!p || d > max || out.has(p)) return; out.add(p); walk(fatherOf(p), d + 1); walk(motherOf(p), d + 1); };
@@ -666,105 +758,188 @@ function descendantsOf(set) {
   while (stack.length) { const p = stack.pop(); for (const c of childrenOf(p)) if (!out.has(c)) { out.add(c); stack.push(c); } }
   return out;
 }
+/* everyone on a parent-path from `from` up to the ancestor `a` (more than one path with pedigree collapse) */
+function pathUp(from, a) {
+  const memo = new Map(), on = x => {
+    if (!x) return false; if (x === a) return true; if (memo.has(x)) return memo.get(x);
+    memo.set(x, false); const r = on(fatherOf(x)) | on(motherOf(x)); memo.set(x, !!r); return !!r;
+  };
+  on(from);
+  return [...memo].filter(([, v]) => v).map(([x]) => x).concat(a);
+}
 function buildFamily() {
-  fam.children.clear(); fam.side.clear(); fam.connector.clear();
+  if (fam.version === vault.version && fam.root === vault.root) return;   /* nothing changed since last time */
+  fam.version = vault.version; fam.root = vault.root;
+  fam.children.clear(); fam.partnerRev.clear(); fam.side.clear(); fam.connector.clear(); fam.comp.clear(); fam.mainComp = null;
   const people = notesOf("person");
-  for (const p of people) for (const par of [fatherOf(p), motherOf(p)]) if (par) { if (!fam.children.has(par.path)) fam.children.set(par.path, []); fam.children.get(par.path).push(p); }
+  for (const p of people) {
+    for (const par of [fatherOf(p), motherOf(p)]) if (par) { if (!fam.children.has(par.path)) fam.children.set(par.path, []); fam.children.get(par.path).push(p); }
+    for (const q of resolveList(p, "partners")) if (q.type === "person") { if (!fam.partnerRev.has(q.path)) fam.partnerRev.set(q.path, []); fam.partnerRev.get(q.path).push(p); }
+  }
   for (const l of fam.children.values()) l.sort(byBirth);
+  /* groups of people connected to each other (parents, children, partners) – the main person's group is the tree, the rest are loose segments */
+  let id = 0;
+  for (const p of people) {
+    if (fam.comp.has(p.path)) continue;
+    const stack = [p]; fam.comp.set(p.path, id);
+    while (stack.length) {
+      const x = stack.pop();
+      for (const y of [fatherOf(x), motherOf(x), ...childrenOf(x), ...partnersOf(x)]) if (y && !fam.comp.has(y.path)) { fam.comp.set(y.path, id); stack.push(y); }
+    }
+    id++;
+  }
   const c = caseNote(); fam.main = c ? resolveProp(c, "mainPerson") : null;
-  const main = fam.main && fam.main.type === "person" ? fam.main : null;
+  const main = mainPerson();
   if (!main) return;
+  fam.mainComp = fam.comp.get(main.path);
   /* paternal / maternal: anyone on the father's or mother's side – the ancestors and everyone descending from them */
   const f = fatherOf(main), m = motherOf(main);
   const pat = f ? new Set([f, ...ancestorsOf(f)]) : new Set(), mat = m ? new Set([m, ...ancestorsOf(m)]) : new Set();
   const patAll = new Set([...pat, ...descendantsOf(pat)]), matAll = new Set([...mat, ...descendantsOf(mat)]);
   for (const p of people) {
     if (p === main) continue;
-    const a = patAll.has(p) && !pat.has(p) && matAll.has(p) ? "both" : pat.has(p) ? "paternal" : mat.has(p) ? "maternal" : patAll.has(p) && matAll.has(p) ? "both" : patAll.has(p) ? "paternal" : matAll.has(p) ? "maternal" : "";
+    const a = pat.has(p) && !mat.has(p) ? "paternal" : mat.has(p) && !pat.has(p) ? "maternal" : patAll.has(p) && matAll.has(p) ? "both" : patAll.has(p) ? "paternal" : matAll.has(p) ? "maternal" : "";
     if (a) fam.side.set(p.path, a);
   }
-  /* connectors: the people on the line between the main person and each DNA match, through their common ancestors */
+  /* connectors: the people on the line between the main person and each DNA match, through their lowest common ancestors */
   const mainUp = new Set([main, ...ancestorsOf(main)]);
   for (const match of people.filter(isMatch)) {
+    if (match === main || fam.comp.get(match.path) !== fam.mainComp) continue;
     const up = new Set([match, ...ancestorsOf(match)]);
     const common = [...up].filter(a => mainUp.has(a));
-    for (const a of common) {
-      const below = descendantsOf(new Set([a]));
-      for (const x of up) if (x !== match && (x === a || below.has(x))) fam.connector.add(x.path);
-      for (const x of mainUp) if (x !== main && (x === a || below.has(x)) && ancestorsOf(main).has(x)) fam.connector.add(x.path);
-    }
+    const lowest = common.filter(a => !childrenOf(a).some(ch => up.has(ch) && mainUp.has(ch)));
+    for (const a of lowest) { for (const x of pathUp(match, a)) if (x !== match) fam.connector.add(x.path); for (const x of pathUp(main, a)) if (x !== main) fam.connector.add(x.path); }
   }
+}
+
+/* ---------------------------------------------------------------- filters (0.4): who to keep, then dim or hide the rest */
+function filterKeep() {
+  const f = state.filters, any = f.pat || f.mat || f.dna || f.conn || f.thread || f.place.trim();
+  if (!any) return null;
+  const keep = new Set(), main = mainPerson(), q = f.place.trim().toLowerCase();
+  for (const p of notesOf("person")) {
+    const side = fam.side.get(p.path), conn = fam.connector.has(p.path);
+    if ((f.pat && (side === "paternal" || side === "both")) || (f.mat && (side === "maternal" || side === "both")) || (f.dna && (isMatch(p) || conn)) || (f.conn && conn) || (f.thread && isThread(p))
+      || (q && `${p.props.birthPlace || ""} ${p.props.birthParish || ""} ${p.props.birthCounty || ""} ${p.props.birthFarm || ""}`.toLowerCase().includes(q))) keep.add(p);
+  }
+  if (main) keep.add(main);
+  return keep;
 }
 
 /* ---------------------------------------------------------------- layouts */
-const CARD_W = 210, CARD_H = 74, COL_W = 270, ROW_H = 88, GAP_X = 24, GEN_H = 150;
+const CARD_W = 210, CARD_H = 74, COL_W = 270, ROW_H = 92, GAP_X = 28, GEN_H = 156;
 
 /* Horizontal: the root on the left, ancestors fanning out to the right */
-function layoutPedigree(root, maxGen, folded) {
+function layoutPedigree(root, maxGen, folded, keep, hide) {
   const items = [], lines = []; let next = 0;
+  const memo = new Map(), upHasKeep = p => {      /* is anyone kept in this person's ancestry (or the person)? */
+    if (!p) return false; if (memo.has(p)) return memo.get(p);
+    memo.set(p, false); const r = keep.has(p) || upHasKeep(fatherOf(p)) || upHasKeep(motherOf(p)); memo.set(p, r); return r;
+  };
   const place = (p, gen, role, childItem) => {
-    const it = { p, gen, role, x: gen * COL_W, y: 0 };
+    const it = { p, gen, role, x: gen * COL_W, y: 0, child: childItem };
     items.push(it);
-    const showParents = p && gen < maxGen && !folded.has(p.path);
     const par = [];
-    if (showParents) {
-      const f = fatherOf(p), m = motherOf(p);
-      if (f || m || gen < maxGen) { par.push(place(f, gen + 1, "father", it)); par.push(place(m, gen + 1, "mother", it)); }
+    if (p && gen < maxGen && !folded.has(p.path)) {
+      for (const [q, r] of [[fatherOf(p), "father"], [motherOf(p), "mother"]]) {
+        if (hide && keep && !(q && upHasKeep(q))) continue;
+        par.push(place(q, gen + 1, r, it));
+      }
     }
-    it.canFold = p && (fatherOf(p) || motherOf(p)) && gen < maxGen;
+    it.arrows = p && (fatherOf(p) || motherOf(p)) && gen < maxGen ? { right: true } : null;
     if (par.length) { it.y = (par[0].y + par[par.length - 1].y) / 2; for (const q of par) lines.push({ from: it, to: q, kind: "ped" }); }
     else { it.y = next * ROW_H; next++; }
-    it.child = childItem;
     return it;
   };
   place(root, 0, "root", null);
-  /* empty slots only one step beyond a known person */
   return { items: items.filter(it => it.p || (it.child && it.child.p)), lines: lines.filter(l => l.to.p || l.from.p), mode: "pedigree" };
 }
 
-/* Vertical: a person (and partners) at the top, every descendant below – siblings, cousins and their children */
-function layoutFamily(top, maxDepth, folded) {
-  const items = [], lines = []; let cursor = 0;
+/* Vertical: one or more people (with partners) at the top, every descendant below – siblings, cousins and their children */
+function layoutFamily(tops, maxDepth, opts = {}) {
+  const { folded = new Set(), hideSibs = new Set(), keep = null, hide = false, x0 = 0 } = opts;
+  const items = [], lines = []; let cursor = x0;
   const seenOnPath = new Set();
+  const memo = new Map(), downHasKeep = (p, d) => {
+    if (memo.has(p)) return memo.get(p);
+    memo.set(p, false); const r = keep.has(p) || (d < 40 && childrenOf(p).some(c => downHasKeep(c, d + 1))); memo.set(p, r); return r;
+  };
   const shift = (node, d) => { node.x += d; for (const k of node.kids) shift(k, d); };
   const place = (p, depth) => {
-    const partners = partnersOf(p), w = CARD_W + partners.length * (CARD_W + 8);
+    let kids = (!folded.has(p.path) && depth < maxDepth && !seenOnPath.has(p)) ? childrenOf(p) : [];
+    if (kids.some(k => hideSibs.has(k.path))) kids = kids.filter(k => hideSibs.has(k.path));   /* siblings folded away */
+    if (hide && keep) kids = kids.filter(k => downHasKeep(k, 0));
+    let partners = partnersOf(p);
+    if (hide && keep) partners = partners.filter(q => keep.has(q) || kids.some(k => fatherOf(k) === q || motherOf(k) === q));
+    const w = CARD_W + partners.length * (CARD_W + 10);
     const node = { p, partners, depth, w, kids: [] }, start = cursor;
-    const kidsOf = (!folded.has(p.path) && depth < maxDepth && !seenOnPath.has(p)) ? childrenOf(p) : [];
     seenOnPath.add(p);
-    node.kids = kidsOf.map(c => place(c, depth + 1));
+    node.kids = kids.map(c => place(c, depth + 1));
     seenOnPath.delete(p);
     if (node.kids.length) {
       const first = node.kids[0], last = node.kids[node.kids.length - 1];
-      const centre = (first.x + CARD_W / 2 + last.x + CARD_W / 2) / 2;
-      node.x = centre - w / 2;
+      node.x = (first.x + last.x + CARD_W) / 2 - w / 2;
       if (node.x < start) { const d = start - node.x; shift(node, d); cursor += d; }
       cursor = Math.max(cursor, node.x + w + GAP_X);
     } else { node.x = cursor; cursor += w + GAP_X; }
-    node.canFold = childrenOf(p).length > 0 && depth < maxDepth;
+    node.hasKids = childrenOf(p).length > 0 && depth < maxDepth;
     return node;
   };
-  const rootNode = place(top, 0);
-  const emit = node => {
+  const partnerFor = (node, child) => { const o = fatherOf(child) === node.p ? motherOf(child) : fatherOf(child); return node.partners.indexOf(o); };
+  const emit = (node, top) => {
     const y = node.depth * GEN_H;
-    const it = { p: node.p, x: node.x, y, canFold: node.canFold, role: node.depth === 0 ? "top" : "" };
+    const sibs = node.depth > 0 && siblingsOf(node.p).length > 0;
+    const it = { p: node.p, x: node.x, y, role: node.depth === 0 ? "top" : "", arrows: { up: true, side: sibs, down: node.hasKids } };
     items.push(it);
-    node.partners.forEach((q, i) => { const pi = { p: q, x: node.x + (i + 1) * (CARD_W + 8), y, partner: true }; items.push(pi); lines.push({ from: it, to: pi, kind: "partner" }); });
-    for (const k of node.kids) { const ki = emit(k); lines.push({ from: it, to: ki, kind: "desc", partner: partnerFor(node, k.p, it) }); }
+    node.partners.forEach((q, i) => { const pi = { p: q, x: node.x + (i + 1) * (CARD_W + 10), y, partner: true, arrows: { up: !!(fatherOf(q) || motherOf(q)) } }; items.push(pi); lines.push({ from: it, to: pi, kind: "partner" }); });
+    for (const k of node.kids) { const ki = emit(k); lines.push({ from: it, to: ki, kind: "desc", partner: partnerFor(node, k.p) }); }
     return it;
   };
-  const partnerFor = (node, child, it) => { const o = fatherOf(child) === node.p ? motherOf(child) : fatherOf(child); const i = node.partners.indexOf(o); return i >= 0 ? i : -1; };
-  emit(rootNode);
+  for (const t of tops) { emit(place(t, 0)); cursor += GAP_X * 3; }
   return { items, lines, mode: "family" };
 }
 
+/* The link between two people, isolated: the common ancestor(s) at the top, one line down to each */
+function layoutLink(a, b, route) {
+  const items = [], lines = [];
+  const top = route.anc, chainA = [], chainB = [];
+  const down = (from, anc, g) => { /* the path from `from` up to anc, as a list from the top down */
+    const out = []; let x = from;
+    for (let i = 0; i < g && x; i++) { out.unshift(x); const f = fatherOf(x), m = motherOf(x); x = f && (f === anc || ancestorDistances(f, g).has(anc)) ? f : m; }
+    return out;
+  };
+  chainA.push(...down(a, top[0], route.gA)); chainB.push(...down(b, top[0], route.gB));
+  const colA = 0, colB = Math.max(1, top.length) * (CARD_W + 10) + 60;
+  const topX = route.gA && route.gB ? (colA + colB) / 2 - (top.length * (CARD_W + 10) - 10) / 2 : (route.gA ? colA : colB);
+  const tops = top.map((p, i) => ({ p, x: topX + i * (CARD_W + 10), y: 0, role: "top" }));
+  items.push(...tops);
+  if (tops[1]) lines.push({ from: tops[0], to: tops[1], kind: "partner" });
+  const chain = (list, x) => { let prev = tops[0]; list.forEach((p, i) => { const it = { p, x, y: (i + 1) * GEN_H }; items.push(it); lines.push({ from: prev, to: it, kind: "desc", partner: prev === tops[0] && tops[1] ? 0 : -1 }); prev = it; }); };
+  chain(chainA, route.gA && route.gB ? colA : topX); chain(chainB, route.gA && route.gB ? colB : topX);
+  return { items, lines, mode: "link" };
+}
+
 /* ---------------------------------------------------------------- drawing */
-function cardHtml(it) {
+const PLACE_COLOURS = ["#f6d7c3", "#cfe5d4", "#d4dcf0", "#f3e1a7", "#e7cfe8", "#c9e6ea", "#f2cdd1", "#dfe8c0", "#e5d8c8", "#cbd8e0", "#f0d9ec", "#d9e7f6"];
+function placeKey(n) { return state.colourBy === "county" ? String(n.props.birthCounty || "").trim() : String(n.props.birthParish || n.props.birthPlace || "").trim(); }
+function placeColour(key) { if (!key) return ""; let h = 0; for (const ch of key.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PLACE_COLOURS[h % PLACE_COLOURS.length]; }
+function cardHtml(it, keep) {
   if (!it.p) {
     const role = it.role === "father" ? "father" : "mother";
     return `<div class="card empty" style="left:${it.x}px;top:${it.y}px" data-add="${role}" data-child="${esc(it.child.p.path)}" title="Add the ${role} of ${esc(nameOf(it.child.p))} – a new person or one already in the vault">＋ Add ${role}</div>`;
   }
-  const n = it.p, side = fam.side.get(n.path) || "", main = fam.main === n;
+  const n = it.p, side = fam.side.get(n.path) || "", main = fam.main === n, places = state.colourBy !== "side";
+  const dim = keep && !keep.has(n) ? " dim" : "";
+  const arrows = [];
+  if (it.arrows && it.arrows.right) arrows.push(`<button class="arr arr-r" data-foldup="${esc(n.path)}" title="${state.foldedUp.has(n.path) ? "Show" : "Hide"} the ancestors">${state.foldedUp.has(n.path) ? "▸" : "◂"}</button>`);
+  if (it.arrows && it.arrows.up) arrows.push(`<button class="arr arr-u" data-up="${esc(n.path)}" title="${it.role === "top" || it.partner ? "Show the ancestors (start the view from the parents)" : "Hide the ancestors (start the view from this person)"}">${it.role === "top" || it.partner ? "▴" : "▾"}</button>`);
+  if (it.arrows && it.arrows.side) arrows.push(`<button class="arr arr-s" data-sibs="${esc(n.path)}" title="${state.hideSibs.has(n.path) ? "Show" : "Hide"} the siblings">${state.hideSibs.has(n.path) ? "⋯" : "⇤"}</button>`);
+  if (it.arrows && it.arrows.down) arrows.push(`<button class="arr arr-d" data-fold="${esc(n.path)}" title="${state.folded.has(n.path) ? "Show" : "Hide"} the descendants">${state.folded.has(n.path) ? "▾" : "▴"}</button>`);
+  if (places) {
+    const key = placeKey(n), bg = placeColour(key);
+    return `<div class="card place${dim}${state.sel === n.path ? " sel" : ""}${main ? " is-main" : ""}" style="left:${it.x}px;top:${it.y}px;${bg ? `background:${bg}` : ""}" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – born ${esc(n.props.birthPlace || "?")}">
+      <div class="nm">${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}</div><div class="plc">${esc(key || "place unknown")}</div>${it.dup ? `<span class="pill dup dupc" title="Pedigree collapse – drawn ${it.dup} times">↺ ×${it.dup}</span>` : ""}${arrows.join("")}</div>`;
+  }
   const pills = [];
   if (main) pills.push(`<span class="pill main" title="The main person of this case">Main</span>`);
   if (side === "paternal") pills.push(`<span class="pill pat" title="On the main person's father's side">Paternal</span>`);
@@ -772,32 +947,56 @@ function cardHtml(it) {
   if (side === "both") pills.push(`<span class="pill both" title="Related through both the father's and the mother's side">Both sides</span>`);
   if (isMatch(n)) pills.push(`<span class="pill dna" title="DNA match – shared cM and estimated relationship">🧬 ${esc(n.props.cM)} cM${n.props.estRelationship ? " · " + esc(n.props.estRelationship) : ""}</span>`);
   else if (fam.connector.has(n.path)) pills.push(`<span class="pill link" title="Connector – on the line between the main person and a DNA match">Connector</span>`);
-  if (String(n.props.thread || "").trim()) pills.push(`<span class="pill thread" title="Loose thread: ${esc(n.props.thread)}">Loose thread</span>`);
+  if (isThread(n)) pills.push(`<span class="pill thread" title="Loose thread: ${esc(n.props.thread)}">Loose thread</span>`);
   if (String(n.props.emigrated || "").trim()) pills.push(`<span class="pill emig" title="Emigrated: ${esc(n.props.emigrated)}">✈ ${esc(n.props.emigrated)}</span>`);
   if (it.dup) pills.push(`<span class="pill dup" title="Pedigree collapse – this person appears ${it.dup} times in this tree">↺ ×${it.dup}</span>`);
   const place = n.props.birthParish || n.props.birthPlace || "";
-  const fold = it.canFold ? `<button class="fold" data-fold="${esc(n.path)}" title="${it.folded ? "Show" : "Hide"} this branch">${it.folded ? "+" : "−"}</button>` : "";
-  return `<div class="card sex-${esc(String(n.props.sex || "").toLowerCase())} ${side} ${main ? "is-main" : ""} ${it.partner ? "partner" : ""} ${state.sel === n.path ? "sel" : ""}" style="left:${it.x}px;top:${it.y}px" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – click to see and edit">
-    <div class="nm">${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}${place ? " · " + esc(place) : ""}</div><div class="pills">${pills.join("")}</div>${fold}</div>`;
+  return `<div class="card sex-${esc(String(n.props.sex || "").toLowerCase())} ${side}${main ? " is-main" : ""}${it.partner ? " partner" : ""}${state.sel === n.path ? " sel" : ""}${dim}" style="left:${it.x}px;top:${it.y}px" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – click to see and edit, right-click for more">
+    <div class="nm">${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}${place ? " · " + esc(place) : ""}</div><div class="pills">${pills.join("")}</div>${arrows.join("")}</div>`;
 }
-function linePath(l, mode) {
+function linePath(l) {
   const a = l.from, b = l.to;
   if (l.kind === "ped") { const x1 = a.x + CARD_W, y1 = a.y + CARD_H / 2, x2 = b.x, y2 = b.y + CARD_H / 2, mx = (x1 + x2) / 2; return `M${x1},${y1} H${mx} V${y2} H${x2}`; }
   if (l.kind === "partner") { const y = a.y + CARD_H / 2; return `M${a.x + CARD_W},${y} H${b.x}`; }
-  const sx = l.partner >= 0 ? a.x + CARD_W + 4 + l.partner * (CARD_W + 8) : a.x + CARD_W / 2, sy = l.partner >= 0 ? a.y + CARD_H / 2 : a.y + CARD_H;
-  const x2 = b.x + CARD_W / 2, y2 = b.y, my = a.y + CARD_H + (GEN_H - CARD_H) / 2;
+  const sx = l.partner >= 0 ? a.x + CARD_W + 5 + l.partner * (CARD_W + 10) : a.x + CARD_W / 2, sy = l.partner >= 0 ? a.y + CARD_H / 2 : a.y + CARD_H;
+  const x2 = b.x + CARD_W / 2, y2 = b.y, my = b.y - (GEN_H - CARD_H) / 2;
   return `M${sx},${sy} V${my} H${x2} V${y2}`;
 }
-function renderTree(layout) {
+function renderTree(layout, keep) {
   /* pedigree collapse: the same person drawn more than once */
   const count = new Map(); for (const it of layout.items) if (it.p) count.set(it.p.path, (count.get(it.p.path) || 0) + 1);
-  for (const it of layout.items) { if (it.p && count.get(it.p.path) > 1) it.dup = count.get(it.p.path); if (it.p) it.folded = state.folded.has(it.p.path); }
+  for (const it of layout.items) if (it.p && count.get(it.p.path) > 1) it.dup = count.get(it.p.path);
+  const minX = Math.min(0, ...layout.items.map(i => i.x));
+  if (minX < 0) for (const it of layout.items) it.x -= minX;
   const maxX = Math.max(0, ...layout.items.map(i => i.x)) + CARD_W + 40, maxY = Math.max(0, ...layout.items.map(i => i.y)) + CARD_H + 40;
   const st = $("stage");
   st.style.width = maxX + "px"; st.style.height = maxY + "px";
-  st.innerHTML = `<svg class="lines" width="${maxX}" height="${maxY}">${layout.lines.map(l => `<path class="${l.kind}${l.to.p ? "" : " dashed"}" d="${linePath(l, layout.mode)}"/>`).join("")}</svg>` + layout.items.map(cardHtml).join("");
-  state.bounds = { w: maxX, h: maxY };
+  st.innerHTML = `<svg class="lines" width="${maxX}" height="${maxY}">${layout.lines.map(l => `<path class="${l.kind}${l.to.p ? "" : " dashed"}${keep && (!keep.has(l.to.p) || !keep.has(l.from.p)) ? " dim" : ""}" d="${linePath(l)}"/>`).join("")}</svg>` + layout.items.map(it => cardHtml(it, keep)).join("");
+  state.bounds = { w: maxX, h: maxY }; state.layout = layout;
   applyView();
+}
+
+/* ---------------------------------------------------------------- the tree as a picture (0.4): an SVG that opens anywhere and prints sharp */
+function treeSvg() {
+  const L = state.layout; if (!L) return "";
+  const b = state.bounds, keep = filterKeep(), x = s => esc(s);
+  const fill = n => {
+    if (state.colourBy !== "side") return placeColour(placeKey(n)) || "#ffffff";
+    const s = fam.main === n ? "main" : fam.side.get(n.path);
+    return { main: "#e6eddf", paternal: "#e3eef7", maternal: "#f7e6ea", both: "#eee7f6" }[s] || "#ffffff";
+  };
+  const stroke = n => { const s = fam.main === n ? "main" : fam.side.get(n.path); return { main: "#4f6b3a", paternal: "#2f6690", maternal: "#a1445a", both: "#7b5aa6" }[s] || "#c9c2b6"; };
+  const cards = L.items.filter(it => it.p).map(it => {
+    const n = it.p, op = keep && !keep.has(n) && state.filterMode === "dim" ? ' opacity="0.3"' : "";
+    const sub = state.colourBy !== "side" ? placeKey(n) : [lifeOf(n), n.props.birthParish || n.props.birthPlace].filter(Boolean).join(" · ");
+    const extra = [isMatch(n) ? `${n.props.cM} cM${n.props.estRelationship ? " · " + n.props.estRelationship : ""}` : "", n.props.emigrated ? "✈ " + n.props.emigrated : ""].filter(Boolean).join("  ");
+    return `<g${op}><rect x="${it.x}" y="${it.y}" width="${CARD_W}" height="${CARD_H}" rx="8" fill="${fill(n)}" stroke="#d6cfc3"/><rect x="${it.x}" y="${it.y}" width="5" height="${CARD_H}" rx="2" fill="${stroke(n)}"/>
+      <text x="${it.x + 12}" y="${it.y + 22}" font-size="13" font-weight="600">${x(nameOf(n).slice(0, 30))}</text><text x="${it.x + 12}" y="${it.y + 40}" font-size="11" fill="#776f63">${x(String(sub).slice(0, 34))}</text>
+      ${extra ? `<text x="${it.x + 12}" y="${it.y + 58}" font-size="11" fill="#1f7a5c">${x(extra.slice(0, 34))}</text>` : ""}</g>`;
+  }).join("");
+  const lines = L.lines.filter(l => l.to.p && l.from.p).map(l => `<path d="${linePath(l)}" fill="none" stroke="#a59d90" stroke-width="1.5"${l.kind === "partner" ? ' stroke-dasharray="4 3"' : ""}/>`).join("");
+  const c = caseNote(), title = c ? (c.props.title || c.name) : "Gen Assist";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -40 ${b.w} ${b.h + 40}" width="${b.w}" height="${b.h + 40}" font-family="Segoe UI, Roboto, Arial, sans-serif"><rect x="0" y="-40" width="${b.w}" height="${b.h + 40}" fill="#fff"/><text x="10" y="-14" font-size="16" font-weight="700">${x(title)}</text><text x="${b.w - 10}" y="-14" font-size="11" text-anchor="end" fill="#776f63">Gen Assist · ${todayISO()}</text>${lines}${cards}</svg>`;
 }
 
 /* ---------------------------------------------------------------- zoom and pan, like an Obsidian canvas */
@@ -812,19 +1011,146 @@ function zoomAt(f, cx, cy) {
   const v = state.view, k = Math.min(2.5, Math.max(0.1, v.k * f));
   v.x = cx - (cx - v.x) * (k / v.k); v.y = cy - (cy - v.y) * (k / v.k); v.k = k; applyView();
 }
+function panBy(dx, dy) { state.view.x += dx; state.view.y += dy; applyView(); }
 function centreOn(path) {
   const el = document.querySelector(`#stage .card[data-path="${CSS.escape(path)}"]`); if (!el) return;
   const vp = $("viewport").getBoundingClientRect(), v = state.view;
   v.x = vp.width / 2 - (parseFloat(el.style.left) + CARD_W / 2) * v.k; v.y = vp.height / 2 - (parseFloat(el.style.top) + CARD_H / 2) * v.k; applyView();
 }
+let spaceDown = false;
 function wirePanZoom() {
   const vp = $("viewport");
-  vp.addEventListener("wheel", e => { e.preventDefault(); const r = vp.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  /* the wheel pans (Shift: sideways); Ctrl + wheel or a pinch zooms – as in Obsidian */
+  vp.addEventListener("wheel", e => {
+    e.preventDefault();
+    const r = vp.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) { zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top); return; }
+    const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX, dy = e.shiftKey && !e.deltaX ? 0 : e.deltaY;
+    panBy(-dx, -dy);
+  }, { passive: false });
   let drag = null;
-  vp.addEventListener("pointerdown", e => { if (e.target.closest(".card")) return; drag = { x: e.clientX, y: e.clientY, vx: state.view.x, vy: state.view.y }; vp.setPointerCapture(e.pointerId); vp.classList.add("grabbing"); });
-  vp.addEventListener("pointermove", e => { if (!drag) return; state.view.x = drag.vx + e.clientX - drag.x; state.view.y = drag.vy + e.clientY - drag.y; applyView(); });
+  vp.addEventListener("pointerdown", e => {
+    if (e.button !== 0 && e.button !== 1) return;
+    if (e.target.closest(".card") && !spaceDown && e.button === 0) return;
+    if (e.button === 1) e.preventDefault();
+    drag = { x: e.clientX, y: e.clientY, vx: state.view.x, vy: state.view.y, moved: false }; vp.setPointerCapture(e.pointerId); vp.classList.add("grabbing");
+  });
+  vp.addEventListener("pointermove", e => { if (!drag) return; state.view.x = drag.vx + e.clientX - drag.x; state.view.y = drag.vy + e.clientY - drag.y; drag.moved = true; applyView(); });
   const end = () => { drag = null; vp.classList.remove("grabbing"); };
   vp.addEventListener("pointerup", end); vp.addEventListener("pointercancel", end);
+  window.addEventListener("keydown", e => { if (e.code === "Space" && !typing(e)) { if (!spaceDown) { spaceDown = true; vp.classList.add("space"); } if (state.page === "tree") e.preventDefault(); } });
+  window.addEventListener("keyup", e => { if (e.code === "Space") { spaceDown = false; vp.classList.remove("space"); } });
+}
+const typing = e => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable); };
+
+/* ===== rel.js ===== */
+/* ---------------------------------------------------------------- relationships and centimorgans (0.4)
+   How two people are related, worked out from their common ancestors, and what shared cM to expect.
+   The cM figures are approximate averages and ranges from the Shared cM Project (Blaine Bettinger, v4) –
+   rounded, for a first check only. Endogamy (marriages within the parish) and pedigree collapse push the
+   numbers up, so a value above the range is flagged as "possible", not "wrong". */
+
+/* key "g1,g2" with g1 <= g2 = generations from each person up to the common ancestor; [average, low, high] */
+const CM_FULL = {
+  "0,1": [3485, 2376, 3720], "1,1": [2613, 1613, 3488], "0,2": [1754, 984, 2462], "1,2": [1741, 1201, 2282],
+  "2,2": [866, 396, 1397], "0,3": [887, 485, 1486], "1,3": [850, 330, 1467], "2,3": [433, 102, 980],
+  "3,3": [229, 41, 592], "0,4": [444, 191, 885], "1,4": [420, 120, 1029], "2,4": [221, 33, 471], "3,4": [122, 14, 353],
+  "4,4": [73, 0, 234], "2,5": [117, 0, 282], "3,5": [71, 0, 261], "4,5": [48, 0, 192], "5,5": [35, 0, 139],
+  "4,6": [34, 0, 167], "5,6": [28, 0, 115], "6,6": [25, 0, 117],
+};
+const CM_HALF = {
+  "1,1": [1759, 1160, 2436], "1,2": [871, 492, 1315], "2,2": [449, 156, 979], "1,3": [431, 125, 765],
+  "2,3": [224, 57, 504], "3,3": [120, 10, 325], "2,4": [125, 16, 269], "3,4": [71, 0, 215], "4,4": [48, 0, 173],
+  "3,5": [40, 0, 148], "4,5": [30, 0, 126], "5,5": [21, 0, 99],
+};
+const ORD = n => ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"][n] || `${n}th`;
+const greats = n => n <= 0 ? "" : n === 1 ? "great-" : `${n}× great-`;
+/* the name of a relationship, seen from person A (gA generations up) to person B (gB generations up) */
+function relName(gA, gB, half, sexB) {
+  const h = half ? "half " : "", m = sexB === "M", f = sexB === "F";
+  if (gA === 0 && gB === 0) return "the same person";
+  if (gB === 0) return gA === 1 ? (m ? "father" : f ? "mother" : "parent") : `${greats(gA - 2)}grand${m ? "father" : f ? "mother" : "parent"}`;
+  if (gA === 0) return gB === 1 ? (m ? "son" : f ? "daughter" : "child") : `${greats(gB - 2)}grand${m ? "son" : f ? "daughter" : "child"}`;
+  if (gA === 1 && gB === 1) return h + (m ? "brother" : f ? "sister" : "sibling");
+  if (gB === 1) return h + greats(gA - 2) + (m ? "uncle" : f ? "aunt" : "aunt/uncle");
+  if (gA === 1) return h + greats(gB - 2) + (m ? "nephew" : f ? "niece" : "niece/nephew");
+  const deg = Math.min(gA, gB) - 1, rem = Math.abs(gA - gB);
+  return `${h}${ORD(deg)} cousin${rem ? ` ${rem === 1 ? "once" : rem === 2 ? "twice" : rem + "×"} removed` : ""}`;
+}
+const cmFor = (g1, g2, half) => { const k = `${Math.min(g1, g2)},${Math.max(g1, g2)}`; return (half ? CM_HALF[k] : CM_FULL[k]) || null; };
+
+/* every ancestor with its distance(s); a person can be reached along more than one path (pedigree collapse) */
+function ancestorDistances(p, max = 12) {
+  const out = new Map(), walk = (x, d) => { if (!x || d > max) return; const s = out.get(x); if (s && s.has(d)) return; (s || out.set(x, new Set()).get(x)).add(d); walk(fatherOf(x), d + 1); walk(motherOf(x), d + 1); };
+  walk(p, 0);
+  return out;
+}
+/* the routes between two people: one per lowest common ancestor (couple), with the generations on each side */
+function relationship(a, b) {
+  if (!a || !b) return [];
+  if (a === b) return [{ anc: [a], gA: 0, gB: 0, half: false }];
+  const da = ancestorDistances(a), db = ancestorDistances(b);
+  const common = [...da.keys()].filter(x => db.has(x));
+  /* lowest: none of their children is a common ancestor too */
+  const lowest = common.filter(x => !childrenOf(x).some(c => db.has(c) && da.has(c)) || x === a || x === b);
+  const routes = [], used = new Set();
+  for (const x of lowest) {
+    if (used.has(x)) continue;
+    const gA = Math.min(...da.get(x)), gB = Math.min(...db.get(x));
+    /* full relationship when the ancestor's partner is a lowest common ancestor at the same distances */
+    const partner = lowest.find(y => y !== x && !used.has(y) && Math.min(...da.get(y)) === gA && Math.min(...db.get(y)) === gB && partnersOf(x).includes(y));
+    used.add(x); if (partner) used.add(partner);
+    routes.push({ anc: partner ? [x, partner] : [x], gA, gB, half: !partner && gA > 0 && gB > 0 });
+  }
+  return routes.sort((r, s) => (r.gA + r.gB) - (s.gA + s.gB));
+}
+function describeRelationship(a, b) {
+  const routes = relationship(a, b);
+  if (!routes.length) return { routes, text: `${nameOf(b)} and ${nameOf(a)} are not connected in this tree (yet).` };
+  const parts = routes.map(r => {
+    const via = r.gA && r.gB ? ` through ${r.anc.map(nameOf).join(" & ")}` : "";
+    return `${relName(r.gA, r.gB, r.half, String(b.props.sex || "").toUpperCase())}${via}`;
+  });
+  const exp = expectedCm(routes);
+  return { routes, text: `${nameOf(b)} is ${nameOf(a)}'s ${parts[0]}.` + (parts.length > 1 ? ` Also related another way: ${parts.slice(1).join("; ")} (pedigree collapse).` : ""), exp };
+}
+/* expected shared cM along all routes (more than one route adds up) */
+function expectedCm(routes) {
+  let avg = 0, lo = 0, hi = 0, known = false;
+  for (const r of routes) { const c = cmFor(r.gA, r.gB, r.half); if (c) { avg += c[0]; lo += c[1]; hi += c[2]; known = true; } }
+  return known ? { avg, lo, hi: Math.min(hi, 3720) } : null;
+}
+/* the relationships a shared cM value fits, with rough likelihoods */
+function cmCandidates(cm) {
+  const v = parseFloat(String(cm).replace(",", "."));
+  if (!(v > 0)) return [];
+  const rows = [];
+  const add = (table, half) => {
+    for (const [k, [avg, lo, hi]] of Object.entries(table)) {
+      if (v < lo || v > hi) continue;
+      const [g1, g2] = k.split(",").map(Number);
+      const w = v <= avg ? (v - lo + 1) / (avg - lo + 1) : (hi - v + 1) / (hi - avg + 1);
+      const name = g1 === 0 ? `${relName(g2, 0, false)} / ${relName(0, g2, false)}` : relName(g1, g2, half);
+      rows.push({ name, avg, lo, hi, w: Math.max(w, 0.02) });
+    }
+  };
+  add(CM_FULL, false); add(CM_HALF, true);
+  const sum = rows.reduce((s, r) => s + r.w, 0);
+  for (const r of rows) r.pct = Math.round(r.w / sum * 100);
+  return rows.sort((a, b) => b.w - a.w).slice(0, 6);
+}
+/* does a match's cM fit where they sit in the tree, seen from the main person? */
+function cmFit(main, match) {
+  const v = parseFloat(String(match.props.cM ?? "").replace(",", "."));
+  if (!main || !(v > 0) || main === match) return null;
+  const d = describeRelationship(main, match);
+  if (!d.routes.length) return { kind: "none", text: "Not yet connected to the main person in the tree, so the fit can't be checked." };
+  if (!d.exp) return { kind: "none", text: `${d.text} No cM range is known for a relationship this distant.` };
+  const { avg, lo, hi } = d.exp;
+  const range = `${lo}–${hi} cM (average ${avg})`;
+  if (v >= lo && v <= hi) return { kind: "ok", text: `${d.text} Expected ${range}: ${v} cM fits.` };
+  if (v > hi) return { kind: "warn", text: `${d.text} Expected ${range}: ${v} cM is higher. Endogamy, a second connection or a closer relationship could explain it.` };
+  return { kind: "warn", text: `${d.text} Expected ${range}: ${v} cM is lower – check the placement, or whether it's a half relationship.` };
 }
 
 /* ===== sync.js ===== */
@@ -858,7 +1184,7 @@ async function writeSync(sync) {
   return writeLock(async () => {
     const d = await vault.root.getDirectoryHandle(SYNC_DIR, { create: true });
     await writeFile(await d.getFileHandle(SYNC_NAME, { create: true }), JSON.stringify(sync, null, 1));
-    vault.sync = sync;
+    vault.sync = sync; vault.syncVersion = (vault.syncVersion || 0) + 1;
   });
 }
 /* the snapshot for people as they are now (after a GEDCOM import, or the first time a vault from 0.1–0.2 is opened) */
@@ -869,13 +1195,14 @@ async function snapPeople(notes) {
   await writeSync(sync);
 }
 async function ensureSync() {
-  vault.sync = await readSync();
+  vault.sync = await readSync(); vault.syncVersion = (vault.syncVersion || 0) + 1;
   if (!vault.sync && notesOf("person").some(syncKey)) await snapPeople(notesOf("person"));   /* a vault from before 0.3: what's there now counts as on Ancestry */
   if (!vault.sync) vault.sync = { people: {} };
 }
 
 /* what differs from the snapshot: [{ n, kind: "new" | "changed", changes: [text] }] */
-function ancestryList() {
+function ancestryList() { return cached("ancestry", ancestryListNow); }
+function ancestryListNow() {
   const sync = vault.sync || { people: {} }, keyed = new Map();
   for (const p of notesOf("person")) { const k = syncKey(p); if (k) keyed.set(k, p); }
   const label = ref => { if (!ref) return "none"; const p = ref.startsWith("name:") ? resolve(ref.slice(5)) : keyed.get(ref); return p ? nameOf(p) + (lifeOf(p) ? ` (${lifeOf(p)})` : "") : "someone no longer in the vault"; };
@@ -900,6 +1227,96 @@ async function markOnAncestry(n) {
   const sync = vault.sync || { people: {} };
   sync.people[syncKey(n)] = personSnap(n); sync.updated = nowISO();
   await writeSync(sync);
+}
+
+/* ===== backup.js ===== */
+/* ---------------------------------------------------------------- backups (0.4)
+   The whole vault as one zip file – before every GEDCOM import, and whenever Geir asks. By default in the vault's
+   Backups folder; a setting (kept in this browser, like all settings) can point to a folder elsewhere, e.g. a USB stick.
+   The app suggests a new backup when the last one is more than two weeks old. */
+const BACKUP_FOLDER = "Backups", BACKUP_DAYS = 14;
+
+/* ---- a small zip writer: deflate when the browser can, otherwise stored */
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function deflate(bytes) {
+  if (typeof CompressionStream === "undefined") return null;
+  try { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); } catch { return null; }
+}
+function dosTime(d) { return { time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate() }; }
+async function makeZip(files) {   /* files: [{ name, bytes, date }] */
+  const parts = [], central = []; let offset = 0;
+  const enc = new TextEncoder();
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.bytes), packed = f.bytes.length > 64 ? await deflate(f.bytes) : null;
+    const useDeflate = packed && packed.length < f.bytes.length, data = useDeflate ? packed : f.bytes, { time, date } = dosTime(f.date || new Date());
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, useDeflate ? 8 : 0, true);
+    h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, f.bytes.length, true);
+    h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, useDeflate ? 8 : 0, true);
+    c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, f.bytes.length, true);
+    c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+    central.push(c.buffer, name);
+    offset += 30 + name.length + data.length;
+  }
+  const size = central.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, e.buffer], { type: "application/zip" });
+}
+
+/* ---- settings (in this browser) */
+async function backupSetting() { try { return (await idb("readonly", st => st.get("backupDir"))) || null; } catch { return null; } }
+async function setBackupSetting(h) { try { await idb("readwrite", st => h ? st.put(h, "backupDir") : st.delete("backupDir")); } catch {} }
+async function lastBackups() { try { return (await idb("readonly", st => st.get("lastBackup"))) || {}; } catch { return {}; } }
+async function lastBackupOf(name) {
+  const known = (await lastBackups())[name];
+  if (known) return known;
+  /* not recorded in this browser: look at the newest zip in the vault's Backups folder */
+  try {
+    const d = await vault.root.getDirectoryHandle(BACKUP_FOLDER); let newest = "";
+    for await (const [n] of d.entries()) { const m = n.match(/(\d{4}-\d{2}-\d{2}) (\d{2})(\d{2})\.zip$/); if (m && `${m[1]}T${m[2]}:${m[3]}` > newest) newest = `${m[1]}T${m[2]}:${m[3]}`; }
+    return newest || null;
+  } catch { return null; }
+}
+const daysSince = iso => iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : Infinity;
+
+/* ---- making one */
+async function backupTarget(ask) {
+  const h = await backupSetting();
+  if (h) {
+    if (await permitted(h, ask)) return { dir: h, where: `the folder <b>${esc(h.name)}</b>` };
+    if (!ask) return null;
+    throw new Error(`No permission to write to the backup folder "${h.name}".`);
+  }
+  return { dir: await vault.root.getDirectoryHandle(BACKUP_FOLDER, { create: true }), where: `the vault's <b>${BACKUP_FOLDER}</b> folder` };
+}
+async function backUpVault(onProgress, ask = true) {
+  if (!vault.root) throw new Error("No vault is open.");
+  const target = await backupTarget(ask);
+  if (!target) throw new Error("The backup folder needs your permission again – press Back up now.");
+  const files = [];
+  const walk = async (dir, prefix) => {
+    for await (const [name, h] of dir.entries()) {
+      if (!prefix && name === BACKUP_FOLDER) continue;          /* never back up the backups */
+      if (h.kind === "directory") await walk(h, prefix + name + "/");
+      else { const f = await h.getFile(); files.push({ name: prefix + name, file: f }); }
+    }
+  };
+  await walk(vault.root, "");
+  const entries = [];
+  for (let i = 0; i < files.length; i++) {
+    entries.push({ name: files[i].name, bytes: new Uint8Array(await files[i].file.arrayBuffer()), date: new Date(files[i].file.lastModified) });
+    if (onProgress && i % 200 === 0) onProgress(i, files.length);
+  }
+  const zip = await makeZip(entries), d = new Date();
+  const fileName = `${safeFileName(vault.root.name)} backup ${todayISO()} ${pad2(d.getHours())}${pad2(d.getMinutes())}.zip`;
+  await writeFile(await target.dir.getFileHandle(fileName, { create: true }), zip);
+  const all = await lastBackups(); all[vault.root.name] = nowISO();
+  try { await idb("readwrite", st => st.put(all, "lastBackup")); } catch {}
+  return { fileName, where: target.where, count: entries.length, size: zip.size };
 }
 
 /* ===== ai.js ===== */
@@ -998,14 +1415,25 @@ async function startAiSession() {
 
 /* ===== app.js ===== */
 /* ---------------------------------------------------------------- app state and start-up */
-const state = { tab: "tree", mode: "pedigree", gens: 5, depth: 4, top: "", root: "", sel: "", folded: new Set(), view: { x: 20, y: 20, k: 1 }, dirty: false, bounds: null };
+const SETTINGS_KEY = "ga-settings";
+const saved = (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch { return {}; } })();
+const state = {
+  page: "tree", mode: "pedigree", gens: saved.gens || 5, depth: saved.depth || 4, top: "", root: "", sel: "",
+  folded: new Set(), foldedUp: new Set(), hideSibs: new Set(), view: { x: 20, y: 20, k: 1 }, dirty: false, bounds: null, layout: null,
+  filters: { pat: false, mat: false, dna: false, conn: false, thread: false, place: "" }, filterMode: saved.filterMode || "dim", colourBy: saved.colourBy || "side",
+  link: null, segment: null, recent: [],
+};
+const RESCAN_MS = 5 * 60 * 1000;     /* the vault is read again every 5 minutes (changes made in Obsidian) */
 let busy = false;
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ gens: state.gens, depth: state.depth, filterMode: state.filterMode, colourBy: state.colourBy })); } catch {} }
 
 function show(id, on) { $(id).hidden = !on; }
-function setTab(t) {
-  state.tab = t;
-  for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === t));
-  show("treeView", t === "tree"); show("peopleView", t === "people"); show("caseView", t === "case");
+const PAGES = ["tree", "people", "case", "loose", "missing", "ancestry", "settings"];
+function setPage(p) {
+  state.page = p; closeMenus();
+  for (const b of document.querySelectorAll("#menu [data-page]")) b.setAttribute("aria-current", b.dataset.page === p ? "page" : "false");
+  for (const x of PAGES) show(x + "View", x === p);
+  if (p !== "tree") $("panel").hidden = true;
   render();
 }
 
@@ -1013,22 +1441,27 @@ function setTab(t) {
 async function openVault(h, ask) {
   if (!(await permitted(h, ask))) {
     vault.pending = h; show("reconnectBtn", true);
-    $("vaultChip").innerHTML = `Vault <b>${esc(h.name)}</b> – needs your permission`;
+    $("vaultChip").innerHTML = `<b>${esc(h.name)}</b> – needs your permission`;
     return false;
   }
-  vault.root = h; vault.sync = null; vault.notes.clear(); state.sel = ""; state.root = ""; state.top = ""; state.folded.clear();
+  vault.root = h; vault.sync = null; vault.notes.clear(); vault.version = (vault.version || 0) + 1;
+  Object.assign(state, { sel: "", root: "", top: "", link: null, segment: null });
+  state.folded.clear(); state.foldedUp.clear(); state.hideSibs.clear();
   show("reconnectBtn", false);
   await rememberVault(h);
   setStatus(`Reading <b>${esc(h.name)}</b>…`);
   await refresh(true);
+  state.recent = loadRecent();
+  let note = "";
   try {
     const wasSetUp = !!caseNote(), added = await ensureFolders();
     await ensureSync();
-    if (added.length && wasSetUp) setStatus(`The vault was missing ${plural(added.length, "folder")} – put back: ${added.map(f => `<b>${esc(f)}</b>`).join(", ")}. Nothing else was changed.`, "ok");
+    if (added.length && wasSetUp) { note = `The vault was missing ${plural(added.length, "folder")} – put back: ${added.map(f => `<b>${esc(f)}</b>`).join(", ")}. Nothing else was changed.`; setStatus(note, "ok"); }
   } catch (e) { setStatus("Couldn't check the vault's folders: " + esc(e.message), "err"); }
-  show("startView", false); show("tabs", true); show("search", true); show("importBtn", true); show("aiBtn", true); $("panel").hidden = true;
-  state.refit = true; setTab("tree");
+  show("startView", false); show("menu", true); show("searchBox", true); show("importBtn", true); show("aiBtn", true); $("panel").hidden = true;
+  state.refit = true; setPage("tree");
   if (!caseNote()) { $("setupFolder").textContent = h.name; $("sTitle").value = ""; $("sQuestion").value = ""; $("sFor").value = ""; $("setupDlg").showModal(); }
+  else await remindBackup(note);
   return true;
 }
 async function refresh(first, manual) {
@@ -1036,18 +1469,17 @@ async function refresh(first, manual) {
   busy = true;
   try {
     const changed = await scanVault();
-    if (!first) { const s = await readSync(); if (s) vault.sync = s; }
-    const persons = notesOf("person").length, bad = [...vault.notes.values()].filter(n => n.error);
-    $("vaultChip").innerHTML = `<b>${esc(vault.root.name)}</b> · ${plural(persons, "person")}`;
+    if (!first) { const s = await readSync(); if (s && JSON.stringify(s) !== JSON.stringify(vault.sync)) { vault.sync = s; vault.syncVersion = (vault.syncVersion || 0) + 1; } }
+    const bad = [...vault.notes.values()].filter(n => n.error);
     if (first) setStatus(bad.length ? `${plural(bad.length, "note")} couldn't be read: ${bad.slice(0, 5).map(n => `<b>${esc(n.name)}</b> (${esc(n.error)})`).join(", ")}` : "", bad.length ? "warn" : "");
     if ((changed && !state.dirty) || first) render();
     if (manual) setStatus(changed ? `${plural(changed, "note")} changed.` : "No changes.", "ok");
   } catch (e) { setStatus("Couldn't read the vault: " + esc(e.message), "err"); }
   finally { busy = false; }
 }
-setInterval(() => { if (vault.root && document.visibilityState === "visible") refresh(false); }, 30000);
+setInterval(() => { if (vault.root && document.visibilityState === "visible") refresh(false); }, RESCAN_MS);
 
-async function renderRecent() {
+async function renderRecentVaults() {
   const list = await recentVaults();
   $("recentBox").innerHTML = list.length ? `<h3>Recent vaults</h3><div class="picklist">${list.map((v, i) => `<button type="button" data-recent="${i}" title="Open ${esc(v.name)} again">📁 <b>${esc(v.name)}</b> <span class="muted">– opened ${new Date(v.opened).toLocaleDateString()}</span></button>`).join("")}</div>` : "";
   for (const b of document.querySelectorAll("[data-recent]")) b.addEventListener("click", async () => { const v = (await recentVaults())[+b.dataset.recent]; if (v) await openVault(v.handle, true); });
@@ -1062,22 +1494,29 @@ async function pickFolder() {
 function render() {
   if (!vault.root) return;
   buildFamily();
-  $("vaultChip").innerHTML = `<b>${esc(vault.root.name)}</b> · ${plural(notesOf("person").length, "person")}`;
-  const nAnc = ancestryList().length;
-  document.querySelector('#tabs [data-tab="case"]').innerHTML = `Case${nAnc ? ` <span class="pill" title="${plural(nAnc, "person")} not yet on Ancestry">${nAnc}</span>` : ""}`;
-  const dl = $("searchList"); dl.innerHTML = notesOf("person").map(p => `<option value="${esc(p.name)}">`).join("");
-  if (state.tab === "tree") renderTreeView();
-  if (state.tab === "people") renderPeople();
-  if (state.tab === "case") renderCase();
-  if (state.sel && !state.dirty) renderPanel();
+  $("vaultChip").innerHTML = `📁 <b>${esc(vault.root.name)}</b> · ${plural(notesOf("person").length, "person")}`;
+  $("vaultChip").title = `The open vault: ${vault.root.name}`;
+  const cnt = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
+  cnt("cntAnc", ancestryList().length); cnt("cntLoose", looseSegments().length); cnt("cntMissing", missingList().filter(r => r.gaps.length).length);
+  ({ tree: renderTreeView, people: renderPeople, case: renderCase, loose: renderLoose, missing: renderMissing, ancestry: renderAncestry, settings: renderSettings })[state.page]();
+  if (state.page === "tree" && state.sel && !state.dirty) renderPanel();
 }
 function renderTreeView() {
-  const people = notesOf("person"), empty = $("treeEmpty"), c = caseNote();
-  show("gensBox", state.mode === "pedigree"); show("topBox", state.mode === "family"); show("depthBox", state.mode === "family");
-  for (const b of document.querySelectorAll("#modeSeg button")) b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode));
-  const main = fam.main && fam.main.type === "person" ? fam.main : null;
-  if (!people.length || !main) {
-    $("stage").innerHTML = ""; empty.hidden = false;
+  const people = notesOf("person"), empty = $("treeEmpty"), c = caseNote(), main = mainPerson();
+  const banner = $("treeBanner"); banner.hidden = true;
+  show("gensBox", state.mode === "pedigree" && !state.link); show("topBox", state.mode === "family" && !state.link && !state.segment); show("depthBox", state.mode === "family" && !state.link);
+  for (const b of document.querySelectorAll("#modeSeg button")) b.setAttribute("aria-pressed", String(!state.link && b.dataset.mode === state.mode));
+  for (const b of document.querySelectorAll("#filterMode button")) b.setAttribute("aria-pressed", String(b.dataset.fm === state.filterMode));
+  for (const i of document.querySelectorAll("[data-filter]")) i.checked = !!state.filters[i.dataset.filter];
+  $("colourBy").value = state.colourBy;
+  const keepAll = filterKeep();
+  $("filterBtn").setAttribute("aria-pressed", String(!!keepAll));
+  $("filterBtn").textContent = keepAll ? `Filter (${state.filterMode === "hide" ? "hiding" : "dimming"}) ▾` : "Filter ▾";
+  $("legend").innerHTML = state.colourBy === "side"
+    ? `<span class="pill main">Main</span><span class="pill pat">Paternal</span><span class="pill mat">Maternal</span><span class="pill both">Both sides</span><span class="pill dna">🧬 DNA match</span><span class="pill link">Connector</span><span class="pill thread">Loose thread</span><span class="pill emig">✈ Emigrated</span><span class="pill dup">↺ Same person</span>`
+    : `<span class="muted" style="font-size:.8rem">Same colour = born in the same ${state.colourBy === "county" ? "county" : "parish"}</span>`;
+  if (!people.length || (!main && !state.segment)) {
+    $("stage").innerHTML = ""; state.layout = null; empty.hidden = false;
     empty.innerHTML = !people.length
       ? `<div class="box start"><h2>No people yet</h2><p>Start with a GEDCOM file exported from Ancestry or MyHeritage.</p><button class="btn primary" id="impHere">Import GEDCOM</button></div>`
       : `<div class="box start"><h2>Choose the main person</h2><p>The tree is drawn from the main person's point of view: usually the person whose unknown parent you're looking for, or the one who took the DNA test.</p><button class="btn primary" id="mainHere">Choose the main person</button></div>`;
@@ -1088,57 +1527,103 @@ function renderTreeView() {
     return;
   }
   empty.hidden = true;
-  let layout;
-  if (state.mode === "pedigree") {
+  let layout, keep = keepAll;
+  if (state.link) {
+    const a = vault.notes.get(state.link.a), b = vault.notes.get(state.link.b), routes = a && b ? relationship(a, b) : [], r = routes[state.link.r || 0];
+    if (!r) { state.link = null; return renderTreeView(); }
+    layout = layoutLink(a, b, r); keep = null;
+    const exp = expectedCm([r]), d = describeRelationship(a, b);
+    banner.hidden = false;
+    banner.innerHTML = `<b>The link:</b> ${esc(d.text)} ${exp ? `Expected ${exp.lo}–${exp.hi} cM (average ${exp.avg}).` : ""} ${isMatch(b) ? `<b>${esc(nameOf(b))}</b> shares ${esc(b.props.cM)} cM.` : isMatch(a) ? `<b>${esc(nameOf(a))}</b> shares ${esc(a.props.cM)} cM.` : ""}
+      ${routes.length > 1 ? routes.map((x, i) => `<button class="btn small" data-route="${i}" aria-pressed="${i === (state.link.r || 0)}">Route ${i + 1}</button>`).join("") : ""}
+      <button class="btn small" id="linkBack" title="Back to the whole tree  [Esc]">Back to the tree</button>`;
+    $("linkBack").addEventListener("click", () => { state.link = null; state.refit = true; render(); });
+    for (const x of banner.querySelectorAll("[data-route]")) x.addEventListener("click", () => { state.link.r = +x.dataset.route; state.refit = true; render(); });
+  } else if (state.segment !== null && state.segment !== undefined) {
+    const seg = looseSegments().find(s => s.id === state.segment);
+    if (!seg) { state.segment = null; return renderTreeView(); }
+    layout = layoutFamily(seg.roots, Math.max(state.depth, 6), { folded: state.folded, hideSibs: state.hideSibs, keep, hide: state.filterMode === "hide" });
+    banner.hidden = false;
+    banner.innerHTML = `<b>Loose segment:</b> ${plural(seg.members.length, "person")}, not connected to the main person${seg.matches.length ? ` – ${plural(seg.matches.length, "DNA match")}` : ""}. <button class="btn small" id="segBack" title="Back to the whole tree  [Esc]">Back to the tree</button>`;
+    $("segBack").addEventListener("click", () => { state.segment = null; state.refit = true; render(); });
+  } else if (state.mode === "pedigree") {
     const root = (state.root && vault.notes.get(state.root)) || main;
-    layout = layoutPedigree(root, state.gens - 1, state.folded);
+    layout = layoutPedigree(root, state.gens - 1, state.foldedUp, keep || new Set(), state.filterMode === "hide" && !!keep);
   } else {
     fillTopSelect(main);
     const top = vault.notes.get(state.top) || main;
-    layout = layoutFamily(top, state.depth, state.folded);
+    layout = layoutFamily([top], state.depth, { folded: state.folded, hideSibs: state.hideSibs, keep, hide: state.filterMode === "hide" });
   }
-  const first = !state.bounds;
-  renderTree(layout);
-  if (first || state.refit) { state.refit = false; fitView(); }
+  renderTree(layout, keep && state.filterMode === "dim" ? keep : null);
+  if (state.refit || !state.bounds) { state.refit = false; fitView(); }
 }
 /* the "From" list in the family view: the main person's ancestors, nearest first */
 function fillTopSelect(main) {
-  const opts = [], seen = new Set(), walk = (p, label, d) => {
+  const opts = [], seen = new Set(), walk = (p, d) => {
     if (!p || seen.has(p) || d > 8) return; seen.add(p);
-    opts.push({ p, label: `${label}: ${nameOf(p)} ${lifeOf(p)}`, d });
-    walk(fatherOf(p), d === 0 ? "Father" : "Ancestor", d + 1); walk(motherOf(p), d === 0 ? "Mother" : "Ancestor", d + 1);
+    opts.push({ p, d }); walk(fatherOf(p), d + 1); walk(motherOf(p), d + 1);
   };
-  walk(main, "Main person", 0);
-  const gen = d => d === 0 ? "Main person" : d === 1 ? "Parents" : d === 2 ? "Grandparents" : d === 3 ? "Great-grandparents" : `${"Great-".repeat(d - 2)}grandparents`;
+  walk(main, 0);
+  const gen = d => d === 0 ? "Main person" : d === 1 ? "Parents" : d === 2 ? "Grandparents" : d === 3 ? "Great-grandparents" : `${d - 2}× great-grandparents`;
   if (!state.top || !vault.notes.get(state.top)) { const gp = opts.find(o => o.d === 2) || opts.find(o => o.d === 1) || opts[0]; state.top = gp.p.path; }
   const cur = vault.notes.get(state.top);
-  if (cur && !opts.some(o => o.p === cur)) opts.push({ p: cur, label: `${nameOf(cur)} ${lifeOf(cur)}`, d: 99 });
+  if (cur && !opts.some(o => o.p === cur)) opts.push({ p: cur, d: 99 });
   const groups = new Map(); for (const o of opts) { const g = o.d === 99 ? "Chosen" : gen(o.d); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(o); }
   $("topSel").innerHTML = [...groups].map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(o => `<option value="${esc(o.p.path)}" ${o.p.path === state.top ? "selected" : ""}>${esc(nameOf(o.p) + " " + lifeOf(o.p))}</option>`).join("")}</optgroup>`).join("");
 }
+/* "View in tree": the tree drawn around this person, in the view you're in */
+function viewAround(n) {
+  if (!n) return;
+  state.link = null; state.segment = fam.comp.get(n.path) !== fam.mainComp && fam.mainComp !== null ? fam.comp.get(n.path) : null;
+  if (state.segment === null) {
+    if (state.mode === "family") { const par = fatherOf(n) || motherOf(n); state.top = (par || n).path; }
+    else state.root = n.path;
+  }
+  state.sel = n.path; pushRecent(n.path);
+  if (state.page !== "tree") setPage("tree"); else render();
+  centreOn(n.path);
+}
 
+/* ---------------------------------------------------------------- the other pages */
 function renderPeople() {
   const q = $("search").value.trim().toLowerCase();
-  const people = notesOf("person").filter(p => !q || p.name.toLowerCase().includes(q) || String(p.props.birthPlace || "").toLowerCase().includes(q)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
-  const nm = n => n ? esc(nameOf(n)) : "";
-  $("peopleBody").innerHTML = `<p class="muted">${plural(people.length, "person")}${q ? ` matching “${esc(q)}”` : ""}. Click a row to open the person in the tree.</p>
+  const all = notesOf("person"), people = all.filter(p => !q || p.name.toLowerCase().includes(q) || String(p.props.birthPlace || "").toLowerCase().includes(q)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  const nm = n => n ? esc(nameOf(n)) : "", shown = people.slice(0, 500);
+  $("peopleBody").innerHTML = `<p class="muted">${plural(people.length, "person")}${q ? ` matching “${esc(q)}”` : ""}${people.length > shown.length ? ` – the first ${shown.length} are shown; type in the search box to narrow down` : ""}. Click a row to open the person in the tree.</p>
     <table class="list"><thead><tr><th>Name</th><th>Born</th><th>Birth place</th><th>Died</th><th>Father</th><th>Mother</th><th>Side</th></tr></thead><tbody>
-    ${people.map(p => `<tr class="clk" data-path="${esc(p.path)}"><td>${esc(nameOf(p))}</td><td>${esc(p.props.born || "")}</td><td>${esc(p.props.birthPlace || "")}</td><td>${esc(p.props.died || "")}</td><td>${nm(fatherOf(p))}</td><td>${nm(motherOf(p))}</td><td>${esc(fam.side.get(p.path) || (fam.main === p ? "main" : ""))}</td></tr>`).join("")}
+    ${shown.map(p => `<tr class="clk" data-path="${esc(p.path)}"><td>${esc(nameOf(p))}</td><td>${esc(p.props.born || "")}</td><td>${esc(p.props.birthPlace || "")}</td><td>${esc(p.props.died || "")}</td><td>${nm(fatherOf(p))}</td><td>${nm(motherOf(p))}</td><td>${esc(fam.side.get(p.path) || (fam.main === p ? "main" : fam.comp.get(p.path) !== fam.mainComp ? "loose" : ""))}</td></tr>`).join("")}
     </tbody></table>`;
   for (const tr of document.querySelectorAll("#peopleBody tr.clk")) tr.addEventListener("click", () => openPerson(tr.dataset.path, true));
+}
+/* how far back a side goes, counting the parent as generation 1 */
+function depthOf(p) { let best = 0; const walk = (x, d) => { if (!x || d > 40) return; best = Math.max(best, d); walk(fatherOf(x), d + 1); walk(motherOf(x), d + 1); }; walk(p, 1); return best; }
+function statsHtml() {
+  const people = notesOf("person"), main = mainPerson(), matches = people.filter(isMatch);
+  const placed = matches.filter(m => fam.mainComp !== null && fam.comp.get(m.path) === fam.mainComp).length;
+  const threads = people.filter(p => isThread(p) && !/connected/i.test(p.props.thread)).length;
+  const st = (n, label, title, page) => `<div class="stat" title="${esc(title)}"${page ? ` data-goto="${page}" style="cursor:pointer"` : ""}><b>${n}</b><span>${esc(label)}</span></div>`;
+  return `<div class="stats" id="stats">
+    ${st(people.length, "people in the vault", "Every person note in this case")}
+    ${st(`${placed}/${matches.length}`, "DNA matches placed in the tree", "DNA matches connected to the main person, out of all DNA matches", "")}
+    ${st(looseSegments().length, "loose segments", "Groups of people not yet connected to the main person", "loose")}
+    ${st(threads, "loose threads open", "People marked as a loose thread that isn't connected yet")}
+    ${st(main ? depthOf(fatherOf(main)) : "–", "generations, paternal side", "How far back the father's side goes")}
+    ${st(main ? depthOf(motherOf(main)) : "–", "generations, maternal side", "How far back the mother's side goes")}
+    ${st(missingList().filter(r => r.gaps.length).length, "with missing information", "Gaps for the people who matter most", "missing")}
+    ${st(ancestryList().length, "not yet on Ancestry", "Added or changed here, still to be entered on Ancestry", "ancestry")}
+  </div>`;
 }
 function renderCase() {
   const c = caseNote();
   if (!c) { $("caseBody").innerHTML = `<div class="box start"><h2>No case note</h2><p>This vault has no case note yet.</p><button class="btn primary" id="setupCase">Set up the case</button></div>`; $("setupCase").addEventListener("click", () => { $("setupFolder").textContent = vault.root.name; $("setupDlg").showModal(); }); return; }
   const main = resolveProp(c, "mainPerson"), logs = notesOf("log").sort((a, b) => String(b.props.date || "").localeCompare(String(a.props.date || "")) || b.name.localeCompare(a.name));
   const opt = v => ["open", "waiting", "solved", "paused"].map(s => `<option ${s === v ? "selected" : ""}>${s}</option>`).join("");
-  $("caseBody").innerHTML = `<div class="box"><h2 style="margin-top:0">${esc(c.props.title || c.name)}</h2>
+  $("caseBody").innerHTML = `${statsHtml()}<div class="box"><h2 style="margin-top:0">${esc(c.props.title || c.name)}</h2>
       <div class="f"><label for="cQ">Research question</label><input id="cQ" value="${esc(c.props.question || "")}"></div>
       <div class="f"><label for="cFor">For</label><input id="cFor" value="${esc(c.props.for || "")}"></div>
       <div class="f"><label for="cSt">Status</label><select id="cSt">${opt(c.props.status || "open")}</select></div>
       <div class="f"><label>Main person</label><div>${main ? `<button class="lnk" id="cMain">${esc(nameOf(main))} ${esc(lifeOf(main))}</button>` : "<span class='muted'>not chosen</span>"} <button class="btn small" id="cPick">Choose…</button></div></div>
       <div class="actions"><button class="btn primary" id="cSave">Save</button></div></div>
-    ${ancestryHtml()}
     <div class="box"><h3 style="margin-top:0">The case note</h3><p class="muted">Where we left off, next steps and the candidate list – edit them in Obsidian for now.</p><pre class="body">${esc(c.body)}</pre></div>
     <div class="box"><h3 style="margin-top:0">Log</h3>${logs.length ? `<table class="list"><thead><tr><th>Date</th><th>Entry</th><th>Result</th></tr></thead><tbody>${logs.map(l => `<tr><td>${esc(l.props.date || "")}</td><td>${esc(l.name.replace(/^\d{4}-\d{2}-\d{2}\s*/, ""))}<div class="muted" style="font-size:.82rem;white-space:pre-wrap">${esc(l.body)}</div></td><td>${esc(l.props.result || "")}</td></tr>`).join("")}</tbody></table>` : "<p class='muted'>Nothing logged yet.</p>"}</div>`;
   $("cSave").addEventListener("click", async () => {
@@ -1146,6 +1631,80 @@ function renderCase() {
     catch (e) { setStatus(esc(e.message), "err"); render(); }
   });
   $("cPick").addEventListener("click", chooseMain);
+  for (const s of document.querySelectorAll("[data-goto]")) if (s.dataset.goto) s.addEventListener("click", () => setPage(s.dataset.goto));
+  const cm = $("cMain"); if (cm) cm.addEventListener("click", () => openPerson(main.path, true));
+}
+
+/* Loose segments (0.4): groups of people connected to each other but not to the main person */
+function looseSegments() { return fam.mainComp === null ? [] : cached("loose", looseSegmentsNow); }
+function looseSegmentsNow() {
+  const groups = new Map();
+  for (const p of notesOf("person")) { const id = fam.comp.get(p.path); if (id === fam.mainComp || id === undefined) continue; if (!groups.has(id)) groups.set(id, []); groups.get(id).push(p); }
+  return [...groups].map(([id, members]) => {
+    members.sort(byBirth);
+    const roots = members.filter(p => !fatherOf(p) && !motherOf(p) && !partnersOf(p).some(q => fatherOf(q) || motherOf(q)) ).filter((p, i, a) => !partnersOf(p).some(q => a.indexOf(q) > -1 && a.indexOf(q) < i));
+    return { id, members, roots: roots.length ? roots : [members[0]], matches: members.filter(isMatch) };
+  }).sort((a, b) => (b.matches.length > 0) - (a.matches.length > 0) || b.members.length - a.members.length);
+}
+function renderLoose() {
+  const main = mainPerson(), segs = looseSegments();
+  $("looseBody").innerHTML = `<h2 style="margin-top:0">Loose segments</h2>
+    <p class="muted">Groups of people who are connected to each other but not (yet) to ${main ? `<b>${esc(nameOf(main))}</b>` : "the main person"} – often a DNA match and their family, waiting to be joined to the tree. Groups with DNA matches come first.</p>
+    ${!main ? `<p class="status warn">Choose the main person first – everything else is measured from them.</p>` : !segs.length ? `<p class="muted">None – everyone is connected to the main person.</p>`
+    : `<table class="list"><thead><tr><th>People</th><th>Size</th><th>DNA matches</th><th>Hunch</th><th></th></tr></thead><tbody>${segs.map(s => `<tr>
+        <td>${s.members.slice(0, 4).map(p => `<button class="lnk" data-segp="${esc(p.path)}">${esc(nameOf(p))}</button> <span class="muted">${esc(lifeOf(p))}</span>`).join(", ")}${s.members.length > 4 ? ` <span class="muted">and ${s.members.length - 4} more</span>` : ""}</td>
+        <td>${s.members.length}</td>
+        <td>${s.matches.map(m => `<span class="pill dna">🧬 ${esc(nameOf(m))} ${esc(m.props.cM)} cM</span>`).join(" ") || "<span class='muted'>–</span>"}</td>
+        <td style="font-size:.85rem">${esc(s.members.map(p => p.props.hunch).filter(Boolean).join("; "))}</td>
+        <td><button class="btn small" data-seg="${s.id}" title="Draw this group on its own in the Family view">Show in tree</button></td></tr>`).join("")}</tbody></table>`}`;
+  for (const b of document.querySelectorAll("[data-seg]")) b.addEventListener("click", () => { state.segment = +b.dataset.seg; state.link = null; state.mode = "family"; state.refit = true; setPage("tree"); });
+  for (const b of document.querySelectorAll("[data-segp]")) b.addEventListener("click", () => openPerson(b.dataset.segp, true));
+}
+
+/* Missing information (0.4): only the people who matter – three generations back, the DNA matches and the connectors */
+function missingList() { return cached("missing", missingListNow); }
+function missingListNow() {
+  const main = mainPerson(); if (!main) return [];
+  const rows = [], seen = new Set();
+  const add = (p, rel, order, parentsMatter) => {
+    if (!p || seen.has(p)) return; seen.add(p);
+    const gaps = [];
+    if (!String(p.props.born || p.props.baptised || "").trim()) gaps.push("birth date");
+    if (!String(p.props.birthPlace || "").trim()) gaps.push("birth place");
+    if (parentsMatter && !fatherOf(p)) gaps.push("father");
+    if (parentsMatter && !motherOf(p)) gaps.push("mother");
+    rows.push({ p, rel, order, gaps });
+  };
+  const walk = (p, g, side) => {
+    if (!p || g > 3) return;
+    const sex = String(p.props.sex || "").toUpperCase();
+    add(p, g === 0 ? "Main person" : `${relName(g, 0, false, sex).replace(/^./, c => c.toUpperCase())}${side ? ` (${side})` : ""}`, g, g < 3);
+    walk(fatherOf(p), g + 1, g === 0 ? "paternal" : side); walk(motherOf(p), g + 1, g === 0 ? "maternal" : side);
+  };
+  walk(main, 0, "");
+  for (const p of notesOf("person")) if (fam.connector.has(p.path)) add(p, "Connector", 10, false);
+  for (const p of notesOf("person").filter(isMatch)) add(p, `DNA match · ${p.props.cM} cM`, 20, fam.comp.get(p.path) !== fam.mainComp);
+  return rows.sort((a, b) => a.order - b.order || byBirth(a.p, b.p));
+}
+function renderMissing() {
+  const rows = missingList(), gaps = rows.filter(r => r.gaps.length);
+  $("missingBody").innerHTML = `<h2 style="margin-top:0">Missing information</h2>
+    <p class="muted">A light helper, not a to-do list: gaps only for the main person and three generations back, the DNA matches and the connectors between them. Everyone else in the tree is left out.</p>
+    ${!mainPerson() ? `<p class="status warn">Choose the main person first.</p>` : !gaps.length ? `<p class="muted">Nothing missing for these ${plural(rows.length, "person")}.</p>`
+    : `<table class="list"><thead><tr><th>Person</th><th>Who</th><th>Missing</th></tr></thead><tbody>${gaps.map(r => `<tr class="clk" data-path="${esc(r.p.path)}"><td>${esc(nameOf(r.p))} <span class="muted">${esc(lifeOf(r.p))}</span></td><td>${esc(r.rel)}</td><td>${r.gaps.map(g => `<span class="pill gap">${esc(g)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table>`}`;
+  for (const tr of document.querySelectorAll("#missingBody tr.clk")) tr.addEventListener("click", () => openPerson(tr.dataset.path, true));
+}
+
+/* Not yet on Ancestry (0.3; its own page since 0.4) */
+function renderAncestry() {
+  const list = ancestryList();
+  $("ancestryBody").innerHTML = `<div class="box" id="ancBox"><h3 style="margin-top:0">Not yet on Ancestry${list.length ? ` (${list.length})` : ""}</h3>
+    <p class="muted" style="font-size:.85rem">Ancestry can't take a GEDCOM into an existing tree, so these have to be entered there by hand. Names, dates, places and family links are compared with the GEDCOM import; DNA data and research notes stay in Gen Assist. Tick a person once they're on Ancestry – a later change puts them back on the list.</p>
+    ${list.length ? `<table class="list"><thead><tr><th>Person</th><th>What</th><th>Details</th><th></th></tr></thead><tbody>${list.map(x => `<tr>
+      <td><button class="lnk" data-ancgo="${esc(x.n.path)}">${esc(nameOf(x.n))}</button> <span class="muted">${esc(lifeOf(x.n))}</span></td>
+      <td>${x.kind === "new" ? "New in Gen Assist" : "Changed"}</td>
+      <td style="font-size:.85rem">${x.kind === "new" ? esc([x.n.props.born && "born " + x.n.props.born, x.n.props.birthPlace, fatherOf(x.n) && "father " + nameOf(fatherOf(x.n)), motherOf(x.n) && "mother " + nameOf(motherOf(x.n))].filter(Boolean).join(" · ")) : x.changes.map(esc).join("<br>")}</td>
+      <td><button class="btn small" data-anc="${esc(x.n.path)}" title="I've entered this on Ancestry – take it off the list">✓ Added to Ancestry</button></td></tr>`).join("")}</tbody></table>` : `<p class="muted">Nothing – Ancestry is up to date with Gen Assist.</p>`}</div>`;
   for (const b of document.querySelectorAll("[data-anc]")) b.addEventListener("click", async () => {
     const n = vault.notes.get(b.dataset.anc); if (!n) return;
     try { b.disabled = true; await markOnAncestry(n); setStatus(`<b>${esc(nameOf(n))}</b> is marked as added to Ancestry.`, "ok"); }
@@ -1153,19 +1712,62 @@ function renderCase() {
     render();
   });
   for (const b of document.querySelectorAll("[data-ancgo]")) b.addEventListener("click", () => openPerson(b.dataset.ancgo, true));
-  const cm = $("cMain"); if (cm) cm.addEventListener("click", () => openPerson(main.path, true));
 }
 
-/* "Not yet on Ancestry" (0.3): people added or changed in Gen Assist since the GEDCOM import */
-function ancestryHtml() {
-  const list = ancestryList();
-  return `<div class="box" id="ancBox"><h3 style="margin-top:0">Not yet on Ancestry${list.length ? ` (${list.length})` : ""}</h3>
-    <p class="muted" style="font-size:.85rem">Ancestry can't take a GEDCOM into an existing tree, so these have to be entered there by hand. Names, dates, places and family links are compared with the GEDCOM import; DNA data and research notes stay in Gen Assist. Tick a person once they're on Ancestry – a later change puts them back on the list.</p>
-    ${list.length ? `<table class="list"><thead><tr><th>Person</th><th>What</th><th>Details</th><th></th></tr></thead><tbody>${list.map(x => `<tr>
-      <td><button class="lnk" data-ancgo="${esc(x.n.path)}">${esc(nameOf(x.n))}</button> <span class="muted">${esc(lifeOf(x.n))}</span></td>
-      <td>${x.kind === "new" ? "New in Gen Assist" : "Changed"}</td>
-      <td style="font-size:.85rem">${x.kind === "new" ? esc([x.n.props.born && "born " + x.n.props.born, x.n.props.birthPlace, fatherOf(x.n) && "father " + nameOf(fatherOf(x.n)), motherOf(x.n) && "mother " + nameOf(motherOf(x.n))].filter(Boolean).join(" · ")) : x.changes.map(esc).join("<br>")}</td>
-      <td><button class="btn small" data-anc="${esc(x.n.path)}" title="I've entered this on Ancestry – take it off the list">✓ Added to Ancestry</button></td></tr>`).join("")}</tbody></table>` : `<p class="muted">Nothing – Ancestry is up to date with Gen Assist.</p>`}</div>`;
+/* Settings (0.4): backups and the keyboard shortcuts – kept in this browser, not in the vault */
+async function renderSettings() {
+  const body = $("settingsBody");
+  const h = await backupSetting(), last = vault.root ? await lastBackupOf(vault.root.name) : null;
+  if (state.page !== "settings") return;
+  body.innerHTML = `<h2 style="margin-top:0">Settings</h2>
+    <div class="box" id="backupBox"><h3 style="margin-top:0">Backups</h3>
+      <p>A backup is a zip of the whole vault. One is made before every GEDCOM import, and the app suggests a new one when the last is more than ${BACKUP_DAYS} days old.</p>
+      <div class="f"><label>Backups go to</label><div id="bkWhere">${h ? `the folder <b>${esc(h.name)}</b>` : `the <b>${BACKUP_FOLDER}</b> folder inside the vault`}</div></div>
+      <div class="f"><label>Last backup</label><div id="bkLast">${last ? `${esc(last.replace("T", " ").slice(0, 16))} <span class="muted">(${daysSince(last) === 0 ? "today" : plural(daysSince(last), "day") + " ago"})</span>` : "never"}</div></div>
+      <div class="actions"><button class="btn primary" id="bkNow2">Back up now</button><button class="btn" id="bkChoose" title="For example a USB stick or another synced drive – safer if the vault folder itself is lost">Choose another folder…</button>${h ? `<button class="btn" id="bkReset">Use the vault's ${BACKUP_FOLDER} folder</button>` : ""}</div>
+      <p class="muted" style="font-size:.85rem">Settings are kept in this browser. On another PC, choose the backup folder again.</p>
+    </div>
+    <div class="box"><h3 style="margin-top:0">Keyboard shortcuts</h3><table class="list"><tbody>${KEYS.map(([k, d]) => `<tr><td style="width:170px">${k.split(" ").map(x => `<kbd>${esc(x)}</kbd>`).join(" ")}</td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>`;
+  $("bkNow2").addEventListener("click", async () => { await doBackup(); renderSettings(); });
+  $("bkChoose").addEventListener("click", async () => {
+    try { const d = await window.showDirectoryPicker({ id: "gen-assist-backups", mode: "readwrite" }); await setBackupSetting(d); setStatus(`Backups will go to <b>${esc(d.name)}</b>.`, "ok"); renderSettings(); }
+    catch (e) { if (e.name !== "AbortError") setStatus("Couldn't use that folder: " + esc(e.message), "err"); }
+  });
+  const r = $("bkReset"); if (r) r.addEventListener("click", async () => { await setBackupSetting(null); setStatus(`Backups will go to the vault's <b>${BACKUP_FOLDER}</b> folder.`, "ok"); renderSettings(); });
+}
+async function doBackup() {
+  setStatus("Backing up the vault…");
+  try {
+    const r = await backUpVault((i, t) => setStatus(`Backing up the vault… ${Math.round(i / t * 100)}%`));
+    setStatus(`Backup saved: <b>${esc(r.fileName)}</b> in ${r.where} (${plural(r.count, "file")}, ${Math.max(1, Math.round(r.size / 1024))} KB).`, "ok");
+    return true;
+  } catch (e) { setStatus("The backup failed: " + esc(e.message), "err"); return false; }
+}
+async function remindBackup(note = "") {
+  if (!vault.root || !notesOf("person").length) return;
+  const last = await lastBackupOf(vault.root.name), days = daysSince(last);
+  if (days <= BACKUP_DAYS) return;
+  setStatus(`${note ? note + "<br>" : ""}${last ? `The last backup of this vault was ${plural(days, "day")} ago.` : "This vault has never been backed up."} <button class="btn small" id="bkNow">Back up now</button> <button class="lnk" id="bkLater">Later</button>`, "warn");
+  $("bkNow").addEventListener("click", doBackup);
+  $("bkLater").addEventListener("click", () => setStatus(""));
+}
+
+/* ---------------------------------------------------------------- recently viewed (0.4) – kept in this browser, per vault */
+const recentKey = () => "ga-recent:" + (vault.root ? vault.root.name : "");
+function loadRecent() { try { return JSON.parse(localStorage.getItem(recentKey()) || "[]"); } catch { return []; } }
+function pushRecent(path) {
+  state.recent = [path, ...state.recent.filter(p => p !== path)].slice(0, 12);
+  try { localStorage.setItem(recentKey(), JSON.stringify(state.recent)); } catch {}
+}
+function showSearchDrop(kind) {
+  const drop = $("searchDrop"), q = $("search").value.trim().toLowerCase();
+  let rows, head;
+  if (kind === "recent" || !q) { rows = state.recent.map(p => vault.notes.get(p)).filter(Boolean); head = "Recently viewed"; }
+  else { const words = q.split(/\s+/); rows = notesOf("person").filter(p => { const s = `${p.name} ${p.props.birthPlace || ""}`.toLowerCase(); return words.every(w => s.includes(w)); }).sort((a, b) => nameOf(a).localeCompare(nameOf(b))).slice(0, 15); head = "People"; }
+  if (!rows.length) { drop.innerHTML = `<div class="hd">${kind === "recent" || !q ? "Nobody viewed yet" : "No match"}</div>`; drop.hidden = false; return; }
+  drop.innerHTML = `<div class="hd">${head}</div>` + rows.map((p, i) => `<button data-sp="${esc(p.path)}" class="${i === 0 ? "on" : ""}"><b>${esc(nameOf(p))}</b> <span class="muted">${esc(lifeOf(p))} ${esc(p.props.birthPlace || "")}</span></button>`).join("");
+  drop.hidden = false;
+  for (const b of drop.querySelectorAll("[data-sp]")) b.addEventListener("mousedown", e => { e.preventDefault(); drop.hidden = true; $("search").value = ""; openPerson(b.dataset.sp, true); });
 }
 
 /* ---------------------------------------------------------------- the person panel */
@@ -1176,25 +1778,40 @@ const FIELDS = [
   ["Research", [["thread", "Loose thread status"], ["hunch", "Hunch"]]],
 ];
 function openPerson(path, centre) {
-  state.sel = path; state.dirty = false;
-  if (centre && state.tab !== "tree") setTab("tree"); else render();
+  const n = vault.notes.get(path); if (!n) return;
+  state.sel = path; state.dirty = false; pushRecent(path);
+  if (centre) {
+    if (state.page !== "tree") { state.page = "tree"; setPage("tree"); } else render();
+    if (!document.querySelector(`#stage .card[data-path="${CSS.escape(path)}"]`)) viewAround(n);
+    centreOn(path);
+  } else render();
   renderPanel();
-  if (centre) { const n = vault.notes.get(path); if (n && !document.querySelector(`#stage .card[data-path="${CSS.escape(path)}"]`)) { state.root = path; state.mode = "pedigree"; render(); } centreOn(path); }
+}
+/* the cM checker (0.4): what a shared cM value fits, and whether the match's place in the tree fits it */
+function cmCheckHtml(n, cm) {
+  const cands = cmCandidates(cm);
+  if (!cands.length) return cm ? `<div class="cmbox warn">No relationship in the Shared cM table fits ${esc(cm)} cM.</div>` : "";
+  const fit = cmFit(mainPerson(), Object.assign({}, n, { props: Object.assign({}, n.props, { cM: cm }) }));
+  return `<div class="cmbox${fit && fit.kind === "warn" ? " warn" : ""}" id="cmCheck"><b>${esc(cm)} cM fits</b> <span class="muted">(rough, Shared cM Project ranges)</span>
+    <table>${cands.map(c => `<tr><td>${esc(c.name)}</td><td class="muted">${c.lo}–${c.hi}</td><td style="text-align:right">${c.pct}%</td></tr>`).join("")}</table>
+    ${fit ? `<div style="margin-top:6px">${fit.kind === "ok" ? "✓ " : fit.kind === "warn" ? "⚠ " : ""}${esc(fit.text)}</div>` : ""}</div>`;
 }
 function renderPanel() {
   const n = vault.notes.get(state.sel), P = $("panel");
-  if (!n) { P.hidden = true; return; }
+  if (!n || state.page !== "tree") { P.hidden = true; return; }
   P.hidden = false;
   const link = x => x ? `<button class="lnk" data-go="${esc(x.path)}">${esc(nameOf(x))}</button> <span class="muted">${esc(lifeOf(x))}</span>` : "";
-  const f = fatherOf(n), m = motherOf(n), kids = childrenOf(n), parts = partnersOf(n);
-  const sibs = new Set(); for (const par of [f, m]) if (par) for (const c of childrenOf(par)) if (c !== n) sibs.add(c);
+  const f = fatherOf(n), m = motherOf(n), kids = childrenOf(n), parts = partnersOf(n), sibs = siblingsOf(n), main = mainPerson();
   const links = asList(n.props.treeLinks).map(String).filter(Boolean);
   const host = u => { try { const h = new URL(u).hostname.replace(/^www\./, ""); return /ancestry/.test(h) ? "Ancestry" : /myheritage/.test(h) ? "MyHeritage" : /familysearch/.test(h) ? "FamilySearch" : /geni/.test(h) ? "Geni" : h; } catch { return "Link"; } };
   const back = allNotes().filter(x => x !== n && x.type !== "person" && linkTargets(x.text).some(t => resolve(t) === n));
-  P.innerHTML = `<div class="panel-head"><h2>${esc(nameOf(n))}</h2><button class="btn small" id="pClose" title="Close the panel">✕</button></div>
-    <div class="muted" style="font-size:.85rem">${esc(n.name)}.md · ${esc(fam.main === n ? "main person" : fam.side.get(n.path) || "not related to the main person (yet)")}</div>
+  const rel = main && main !== n ? describeRelationship(main, n) : null;
+  P.innerHTML = `<div class="panel-head"><h2>${esc(nameOf(n))}</h2><button class="btn small" id="pClose" title="Close the panel  [Esc]">✕</button></div>
+    <div class="muted" style="font-size:.85rem">${esc(n.name)}.md · ${esc(fam.main === n ? "main person" : fam.side.get(n.path) || (fam.comp.get(n.path) !== fam.mainComp ? "in a loose segment" : "not on either side"))}</div>
+    ${rel && rel.routes.length ? `<div class="rel" style="margin-top:6px">${esc(rel.text)}</div>` : ""}
     <div class="actions">
-      ${fam.main !== n ? `<button class="btn small" id="pMain" title="Draw the tree from this person's point of view">Set as main person</button>` : ""}
+      ${fam.main !== n ? `<button class="btn small" id="pMain" title="Draw the tree from this person's point of view  [M]">Set as main person</button>` : ""}
+      ${main && main !== n ? `<button class="btn small" id="pRel" title="How this person is related to the main person, with the link on its own  [R]">Find relationship</button>` : ""}
       <button class="btn small" id="pRoot" title="Show this person's ancestors">Ancestors from here</button>
       <button class="btn small" id="pTop" title="Show everyone descending from this person">Family from here</button>
     </div>
@@ -1204,25 +1821,27 @@ function renderPanel() {
       <div class="rel">Mother: ${m ? link(m) : `<button class="lnk" data-addrel="mother">＋ add</button>`}</div>
       ${parts.length ? `<div class="rel">Partner${parts.length > 1 ? "s" : ""}: ${parts.map(link).join(", ")}</div>` : ""}
       ${kids.length ? `<div class="rel">Children: ${kids.map(link).join(", ")}</div>` : ""}
-      ${sibs.size ? `<div class="rel">Siblings: ${[...sibs].sort(byBirth).map(link).join(", ")}</div>` : ""}
+      ${sibs.length ? `<div class="rel">Siblings: ${sibs.map(link).join(", ")}</div>` : ""}
     </fieldset>
     <form id="pForm">${FIELDS.map(([g, fs]) => `<fieldset><legend>${g}</legend>${fs.map(([k, label, opts]) => `<div class="f"><label for="p_${k}">${esc(label)}</label>${opts
       ? `<select id="p_${k}" name="${k}">${opts.map(o => `<option ${String(n.props[k] || "") === o ? "selected" : ""}>${o}</option>`).join("")}</select>`
-      : `<input id="p_${k}" name="${k}" value="${esc(asText(n.props[k]))}">`}</div>`).join("")}</fieldset>`).join("")}
+      : `<input id="p_${k}" name="${k}" value="${esc(asText(n.props[k]))}">`}</div>${k === "cM" ? `<div id="cmSlot">${cmCheckHtml(n, String(n.props.cM || "").trim())}</div>` : ""}`).join("")}</fieldset>`).join("")}
       <fieldset><legend>Family trees online</legend><textarea class="wide" name="treeLinks" id="p_treeLinks" style="min-height:50px" placeholder="One web address per line">${esc(links.join("\n"))}</textarea></fieldset>
       <fieldset><legend>Notes</legend><textarea class="wide" name="body" id="p_body">${esc(n.body)}</textarea></fieldset>
       <div class="actions"><button class="btn primary" type="submit" id="pSave">Save</button><span class="muted" id="pHint" style="font-size:.82rem"></span></div>
     </form>
     ${back.length ? `<fieldset><legend>Linked from</legend>${back.map(b => `<div class="rel">${esc(b.name)} <span class="muted">(${esc(b.type)})</span></div>`).join("")}</fieldset>` : ""}`;
-  $("pClose").addEventListener("click", () => { state.sel = ""; state.dirty = false; P.hidden = true; render(); });
+  $("pClose").addEventListener("click", closePanel);
   const pm = $("pMain"); if (pm) pm.addEventListener("click", () => setMain(n));
-  $("pRoot").addEventListener("click", () => { state.root = n.path; state.mode = "pedigree"; state.refit = true; render(); });
-  $("pTop").addEventListener("click", () => { state.top = n.path; state.mode = "family"; state.refit = true; render(); });
+  const pr = $("pRel"); if (pr) pr.addEventListener("click", () => showRelationship(main, n));
+  $("pRoot").addEventListener("click", () => { Object.assign(state, { root: n.path, mode: "pedigree", link: null, segment: null, refit: true }); render(); });
+  $("pTop").addEventListener("click", () => { Object.assign(state, { top: n.path, mode: "family", link: null, segment: null, refit: true }); render(); });
   for (const b of P.querySelectorAll("[data-go]")) b.addEventListener("click", () => openPerson(b.dataset.go, true));
   for (const b of P.querySelectorAll("[data-addrel]")) b.addEventListener("click", () => addParent(n, b.dataset.addrel));
-  $("pForm").addEventListener("input", () => { state.dirty = true; $("pHint").textContent = "Not saved yet"; });
+  $("pForm").addEventListener("input", e => { state.dirty = true; $("pHint").textContent = "Not saved yet"; if (e.target.id === "p_cM") $("cmSlot").innerHTML = cmCheckHtml(n, e.target.value.trim()); });
   $("pForm").addEventListener("submit", e => { e.preventDefault(); savePerson(n); });
 }
+function closePanel() { state.sel = ""; state.dirty = false; $("panel").hidden = true; render(); }
 async function savePerson(n) {
   const fd = new FormData($("pForm")), changes = {};
   for (const [, fs] of FIELDS) for (const [k] of fs) changes[k] = String(fd.get(k) ?? "").trim();
@@ -1238,18 +1857,41 @@ async function savePerson(n) {
       let target = want; for (let i = 2; vault.byName.get(target.toLowerCase()) && vault.byName.get(target.toLowerCase()) !== saved; i++) target = `${want} (${i})`;
       const r = await renameNote(saved, target); saved = r.note;
       msg = `Saved and renamed to <b>${esc(saved.name)}</b> – ${plural(r.updated, "link")} updated${r.failed.length ? `; couldn't update ${esc(r.failed.join(", "))}` : ""}.`;
+      state.recent = state.recent.map(p => p === n.path ? saved.path : p);
     }
     state.sel = saved.path; state.dirty = false; setStatus(msg, "ok"); render();
   } catch (e) { state.dirty = false; setStatus(esc(e.message), "err"); render(); }
 }
 async function setMain(n) {
   const c = caseNote();
-  if (!c) { setStatus("Set up the case first (Case tab).", "warn"); return; }
-  try { await saveNote(c, { mainPerson: toLink(n.name) }); state.root = ""; state.top = ""; state.refit = true; state.mode = "pedigree"; setStatus(`<b>${esc(nameOf(n))}</b> is now the main person.`, "ok"); render(); }
+  if (!c) { setStatus("Set up the case first (Case page).", "warn"); return; }
+  try { await saveNote(c, { mainPerson: toLink(n.name) }); Object.assign(state, { root: "", top: "", refit: true, mode: "pedigree", link: null, segment: null }); setStatus(`<b>${esc(nameOf(n))}</b> is now the main person.`, "ok"); render(); }
   catch (e) { setStatus(esc(e.message), "err"); }
 }
 
-/* ---------------------------------------------------------------- picking a person (main person, a parent) */
+/* ---------------------------------------------------------------- Find relationship (0.4) */
+function showRelationship(a, b) {
+  const d = describeRelationship(a, b), dlg = $("pickDlg"), match = isMatch(b) ? b : isMatch(a) ? a : null;
+  const fit = match && match === b && fam.main === a ? cmFit(a, b) : null;
+  $("pickBody").innerHTML = `<h2>${esc(nameOf(a))} and ${esc(nameOf(b))}</h2>
+    <p id="relText">${esc(d.text)}</p>
+    ${d.exp ? `<p class="muted">Expected shared DNA: <b>${d.exp.lo}–${d.exp.hi} cM</b>, average ${d.exp.avg} (Shared cM Project, approximate).</p>` : ""}
+    ${match ? `<p><b>${esc(nameOf(match))}</b> shares <b>${esc(match.props.cM)} cM</b>${fit ? ` – ${fit.kind === "ok" ? "✓ fits" : "⚠ outside the expected range"}` : ""}.</p>` : ""}
+    <div class="row">${d.routes.length ? d.routes.map((r, i) => `<button class="btn${i === 0 ? " primary" : ""}" data-showlink="${i}" title="Only these two and the line between them">Show the link${d.routes.length > 1 ? ` (route ${i + 1})` : ""}</button>`).join("") : ""}<button class="btn" id="relClose">Close</button></div>`;
+  $("relClose").addEventListener("click", () => dlg.close());
+  for (const x of $("pickBody").querySelectorAll("[data-showlink]")) x.addEventListener("click", () => {
+    dlg.close(); Object.assign(state, { link: { a: a.path, b: b.path, r: +x.dataset.showlink }, segment: null, refit: true });
+    if (state.page !== "tree") setPage("tree"); else render();
+  });
+  if (!dlg.open) dlg.showModal();
+}
+function findRelationship(a) {
+  const main = mainPerson();
+  pickPerson(`How is ${nameOf(a)} related to…`, `Pick the other person${main && main !== a ? ` – or <button class="lnk" id="relMain">the main person, ${esc(nameOf(main))}</button>` : ""}.`, b => showRelationship(a, b), { exclude: [a], keepOpen: true });
+  const rm = $("relMain"); if (rm) rm.addEventListener("click", () => showRelationship(main, a));
+}
+
+/* ---------------------------------------------------------------- picking a person (main person, a parent, a relative) */
 function pickPerson(title, intro, onPick, opts = {}) {
   const dlg = $("pickDlg");
   $("pickBody").innerHTML = `<h2>${esc(title)}</h2><p class="muted">${intro}</p>
@@ -1267,7 +1909,7 @@ function pickPerson(title, intro, onPick, opts = {}) {
     const all = notesOf("person").filter(p => !opts.exclude || !opts.exclude.includes(p));
     const hits = all.filter(p => { const s = `${p.name} ${p.props.birthPlace || ""}`.toLowerCase(); return words.every(w => s.includes(w)); }).sort((a, b) => nameOf(a).localeCompare(nameOf(b))).slice(0, 60);
     $("pickList").innerHTML = hits.length ? hits.map(p => `<button type="button" data-pick="${esc(p.path)}"><b>${esc(nameOf(p))}</b> <span class="muted">${esc(lifeOf(p))} ${esc(p.props.birthPlace || "")}</span></button>`).join("") : `<div class="muted" style="padding:8px">${all.length ? "No match." : "No people in the vault yet."}</div>`;
-    for (const b of $("pickList").querySelectorAll("[data-pick]")) b.addEventListener("click", () => { dlg.close(); onPick(vault.notes.get(b.dataset.pick)); });
+    for (const b of $("pickList").querySelectorAll("[data-pick]")) b.addEventListener("click", () => { if (!opts.keepOpen) dlg.close(); onPick(vault.notes.get(b.dataset.pick)); });
   };
   $("pickQ").addEventListener("input", list);
   if (opts.create) {
@@ -1280,7 +1922,7 @@ function pickPerson(title, intro, onPick, opts = {}) {
     });
   }
   $("pickCancel").addEventListener("click", () => dlg.close());
-  list(); dlg.showModal(); $("pickQ").focus();
+  list(); if (!dlg.open) dlg.showModal(); $("pickQ").focus();
 }
 function chooseMain() {
   pickPerson("Choose the main person", "Whose tree is this? Usually the person whose unknown parent you're looking for, or the DNA tester.", setMain);
@@ -1301,7 +1943,54 @@ function addParent(child, role) {
   });
 }
 
-/* ---------------------------------------------------------------- GEDCOM import */
+/* ---------------------------------------------------------------- the right-click menu (0.4) */
+function closeMenus() { $("ctxMenu").hidden = true; $("filterPop").hidden = true; $("picturePop").hidden = true; $("searchDrop").hidden = true; }
+function openCtx(n, x, y) {
+  const M = $("ctxMenu"), main = mainPerson(), fm = state.mode === "family" && !state.link;
+  const items = [
+    ["view", "View in tree", "Enter", "Draw the tree around this person"],
+    ["open", "Open details", "", "See and edit this person"],
+    main && main !== n ? ["rel", "Find relationship to the main person", "R", "How they're related, and the link on its own"] : null,
+    ["relto", "Find relationship to…", "", "Pick another person"],
+    fam.main !== n ? ["main", "Set as main person", "M", "Draw the tree from this person's point of view"] : null,
+    ["anc", "Ancestors from here", "", "The Ancestors view, starting from this person"],
+    ["desc", "Family from here", "", "Everyone descending from this person"],
+    fm && siblingsOf(n).length ? ["sibs", state.hideSibs.has(n.path) ? "Show siblings" : "Hide siblings", "", ""] : null,
+    fm && childrenOf(n).length ? ["kids", state.folded.has(n.path) ? "Show descendants" : "Hide descendants", "", ""] : null,
+  ].filter(Boolean);
+  M.innerHTML = `<div class="hd">${esc(nameOf(n))} <span class="muted">${esc(lifeOf(n))}</span></div>` + items.map(([id, label, key, t]) => `<button data-ctx="${id}" title="${esc(t)}">${esc(label)}${key ? `<kbd>${key}</kbd>` : ""}</button>`).join("");
+  M.hidden = false;
+  const r = M.getBoundingClientRect();
+  M.style.left = Math.min(x, innerWidth - r.width - 8) + "px"; M.style.top = Math.min(y, innerHeight - r.height - 8) + "px";
+  for (const b of M.querySelectorAll("[data-ctx]")) b.addEventListener("click", () => { M.hidden = true; ctxDo(b.dataset.ctx, n); });
+}
+function ctxDo(id, n) {
+  const main = mainPerson();
+  if (id === "view") viewAround(n);
+  if (id === "open") openPerson(n.path, false);
+  if (id === "rel") showRelationship(main, n);
+  if (id === "relto") findRelationship(n);
+  if (id === "main") setMain(n);
+  if (id === "anc") { Object.assign(state, { root: n.path, mode: "pedigree", link: null, segment: null, refit: true }); render(); }
+  if (id === "desc") { Object.assign(state, { top: n.path, mode: "family", link: null, segment: null, refit: true }); render(); }
+  if (id === "sibs") { toggle(state.hideSibs, n.path); render(); }
+  if (id === "kids") { toggle(state.folded, n.path); render(); }
+}
+const toggle = (set, v) => set.has(v) ? set.delete(v) : set.add(v);
+
+/* the ▴ arrow: on the top person (or a partner) it shows the ancestors, lower down it starts the view from that person */
+function upArrow(path, el) {
+  const n = vault.notes.get(path); if (!n) return;
+  const atTop = el.closest(".card").classList.contains("partner") || state.top === path || (state.segment !== null && !fatherOf(n) && !motherOf(n));
+  if (atTop) {
+    const par = fatherOf(n) || motherOf(n);
+    if (!par) { setStatus(`No parents known for <b>${esc(nameOf(n))}</b> – add them in the person panel.`, "warn"); return; }
+    Object.assign(state, { top: par.path, segment: null });
+  } else state.top = path;
+  render(); centreOn(path);
+}
+
+/* ---------------------------------------------------------------- GEDCOM import (a backup is made first) */
 async function startImport(file) {
   const dlg = $("importDlg"), body = $("importBody");
   let g, dec;
@@ -1310,6 +1999,7 @@ async function startImport(file) {
   if (!g.persons.size) { setStatus(`<b>${esc(file.name)}</b> has no people in it – is it a GEDCOM file?`, "err"); return; }
   const plan = planImport(g), sample = [...g.persons.values()].slice(0, 8);
   const withParents = [...g.persons.values()].filter(p => p.father || p.mother).length;
+  const hasData = allNotes().length > 1;
   body.innerHTML = `<h2>Import ${esc(file.name)}</h2>
     <table class="list"><tbody>
       <tr><td>From</td><td>${esc(g.source || "unknown program")} · ${esc(dec.enc || "")}</td></tr>
@@ -1320,13 +2010,24 @@ async function startImport(file) {
     </tbody></table>
     ${dec.odd ? `<p class="status warn">The file's text encoding wasn't clear. Check that æ, ø and å look right below.</p>` : ""}
     ${g.warnings.length ? `<p class="status warn">${plural(g.warnings.length, "warning")}: ${g.warnings.slice(0, 3).map(esc).join(" ")}</p>` : ""}
+    ${hasData ? `<p class="muted">A backup of the vault is made first.</p>` : ""}
     <p class="muted" style="margin-bottom:4px">The first few people:</p>
     <div class="picklist">${sample.map(p => `<div style="padding:5px 10px;border-bottom:1px solid var(--border)"><b>${esc(plan.names.get(p.id))}</b> <span class="muted">${esc((p.birth || p.bapt || {}).place || "")}</span></div>`).join("")}</div>
+    <p id="impMsg"></p>
     <div class="progress" id="impProg" hidden><div></div></div>
     <div class="row"><button class="btn" id="impCancel">Cancel</button><button class="btn primary" id="impGo">Import ${g.persons.size - plan.existing.size} people</button></div>`;
+  let skipBackup = !hasData;
   $("impCancel").addEventListener("click", () => dlg.close());
   $("impGo").addEventListener("click", async () => {
-    $("impGo").disabled = true; $("impCancel").disabled = true; $("impProg").hidden = false;
+    $("impGo").disabled = true; $("impCancel").disabled = true;
+    if (!skipBackup) {
+      $("impMsg").textContent = "Backing up the vault first…";
+      if (!(await doBackup())) {
+        $("impMsg").innerHTML = `<span class="status err" style="display:block">The backup failed, so nothing was imported. You can import without a backup, or cancel.</span>`;
+        $("impGo").textContent = "Import without a backup"; $("impGo").disabled = false; $("impCancel").disabled = false; skipBackup = true; return;
+      }
+    }
+    $("impMsg").textContent = ""; $("impProg").hidden = false;
     try {
       const r = await importGedcom(g, file.name, (i, t) => { $("impProg").firstElementChild.style.width = Math.round(i / t * 100) + "%"; });
       dlg.close();
@@ -1338,34 +2039,154 @@ async function startImport(file) {
   dlg.showModal();
 }
 
+/* ---------------------------------------------------------------- picture and print (0.4) */
+function saveSvg() {
+  const svg = treeSvg(); if (!svg) return;
+  const c = caseNote(), a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  a.download = `${safeFileName(c ? (c.props.title || c.name) : "Gen Assist")} tree ${todayISO()}.svg`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  setStatus("The tree is saved as a picture (SVG) in your Downloads folder – it opens in any browser and prints sharp.", "ok");
+}
+function printTree() {
+  const svg = treeSvg(); if (!svg) return;
+  const w = window.open("", "_blank");
+  if (!w) { setStatus("The browser blocked the print window – allow pop-ups for this file, or use Save as picture.", "warn"); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Gen Assist tree</title><style>@page { size: landscape; margin: 10mm } body { margin: 0 } svg { width: 100%; height: auto }</style></head><body>${svg}</body></html>`);
+  w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 300);
+}
+
+/* ---------------------------------------------------------------- full screen (0.4) */
+function setFull(on) {
+  document.body.classList.toggle("full", on);
+  $("fullBtn").setAttribute("aria-pressed", String(on));
+  try { if (on && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {}
+  setTimeout(fitView, 120);
+}
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("full")) setFull(false); });
+
+/* ---------------------------------------------------------------- keyboard shortcuts (0.4) */
+const KEYS = [
+  ["← → ↑ ↓", "Move to the nearest person in that direction (or pan when nobody is selected)"], ["Shift+arrows", "Pan the tree"],
+  ["Enter", "View in tree – draw the tree around the selected person"], ["M", "Set the selected person as main person"],
+  ["R", "Find the relationship between the selected person and the main person"], ["A", "Ancestors view"], ["F", "Family view"],
+  ["1", "Filter: paternal side"], ["2", "Filter: maternal side"], ["3", "Filter: DNA matches and the line to them"], ["4", "Filter: connectors"], ["5", "Filter: loose threads"],
+  ["H", "Filters: switch between dimming and hiding the rest"], ["P", "Colour by side → birth parish → birth county"],
+  ["+", "Zoom in"], ["−", "Zoom out"], ["0", "Fit the tree on screen"], ["Shift+F", "Full screen"], ["Space+drag", "Pan, even over the cards"],
+  ["/", "Find a person"], ["Esc", "Close a menu or the panel, leave full screen or the link view"],
+];
+function moveSel(dx, dy) {
+  const L = state.layout; if (!L) return false;
+  const cur = L.items.find(it => it.p && it.p.path === state.sel); if (!cur) return false;
+  let best = null, bestD = Infinity;
+  /* follow the family lines first: Ancestors view → parent, ← child; Family view ↑ parent, ↓ first child */
+  const along = L.mode === "pedigree" ? (dx > 0 ? "up" : dx < 0 ? "down" : "") : (dy < 0 ? "up" : dy > 0 ? "down" : "");
+  if (along === "up") { const l = L.lines.find(l => l.kind !== "partner" && (L.mode === "pedigree" ? l.from === cur : l.to === cur) && (L.mode === "pedigree" ? l.to.p : l.from.p)); if (l) best = L.mode === "pedigree" ? l.to : l.from; }
+  if (along === "down") { const l = L.lines.find(l => l.kind !== "partner" && (L.mode === "pedigree" ? l.to === cur : l.from === cur)); if (l) best = L.mode === "pedigree" ? l.from : l.to; }
+  /* otherwise along the same generation (column or row), else the nearest card that way */
+  if (!best) for (const it of L.items) {
+    if (!it.p || it === cur) continue;
+    const same = L.mode === "pedigree" ? it.x === cur.x : it.y === cur.y, d = L.mode === "pedigree" ? (it.y - cur.y) * dy : (it.x - cur.x) * dx;
+    if (same && d > 0 && d < bestD) { bestD = d; best = it; }
+  }
+  if (!best) for (const it of L.items) {
+    if (!it.p || it.p === cur.p) continue;
+    const vx = it.x - cur.x, vy = it.y - cur.y;
+    const along = vx * dx + vy * dy; if (along <= 10) continue;
+    const across = Math.abs(vx * dy - vy * dx), d = along + across * 2.5;
+    if (d < bestD) { bestD = d; best = it; }
+  }
+  if (!best || !best.p) return true;
+  state.sel = best.p.path; state.dirty = false; pushRecent(state.sel);
+  for (const c of document.querySelectorAll("#stage .card.sel")) c.classList.remove("sel");
+  for (const c of document.querySelectorAll(`#stage .card[data-path="${CSS.escape(state.sel)}"]`)) c.classList.add("sel");
+  renderPanel();
+  const el = document.querySelector(`#stage .card[data-path="${CSS.escape(state.sel)}"]`), vp = $("viewport").getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (r.left < vp.left + 20 || r.right > vp.right - 20 || r.top < vp.top + 20 || r.bottom > vp.bottom - 20) centreOn(state.sel);
+  return true;
+}
+function toggleFilter(k) { state.filters[k] = !state.filters[k]; render(); }
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (!$("ctxMenu").hidden || !$("filterPop").hidden || !$("picturePop").hidden || !$("searchDrop").hidden) { closeMenus(); return; }
+    if (document.querySelector("dialog[open]")) return;
+    if (document.body.classList.contains("full")) { setFull(false); return; }
+    if (state.link || state.segment !== null) { state.link = null; state.segment = null; state.refit = true; render(); return; }
+    if (state.sel && !state.dirty) { closePanel(); return; }
+    return;
+  }
+  if (typing(e) || document.querySelector("dialog[open]") || !vault.root || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "/") { e.preventDefault(); $("search").focus(); return; }
+  if (state.page !== "tree") return;
+  const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (arrows) { e.preventDefault(); if (e.shiftKey || !state.sel || !moveSel(...arrows)) panBy(-arrows[0] * 120, -arrows[1] * 120); return; }
+  const sel = state.sel && vault.notes.get(state.sel), main = mainPerson(), k = e.key;
+  if (k === "Enter" && sel) viewAround(sel);
+  else if ((k === "m" || k === "M") && !e.shiftKey && sel) setMain(sel);
+  else if ((k === "r" || k === "R") && sel && main && sel !== main) showRelationship(main, sel);
+  else if (k === "a" || k === "A") { Object.assign(state, { mode: "pedigree", link: null, segment: null, refit: true }); render(); }
+  else if (k === "F" && e.shiftKey) setFull(!document.body.classList.contains("full"));
+  else if (k === "f") { Object.assign(state, { mode: "family", link: null, refit: true }); render(); }
+  else if (["1", "2", "3", "4", "5"].includes(k)) toggleFilter(["pat", "mat", "dna", "conn", "thread"][+k - 1]);
+  else if (k === "h" || k === "H") { state.filterMode = state.filterMode === "dim" ? "hide" : "dim"; saveSettings(); state.refit = true; render(); }
+  else if (k === "p" || k === "P") { state.colourBy = { side: "parish", parish: "county", county: "side" }[state.colourBy]; saveSettings(); render(); }
+  else if (k === "+" || k === "=") { const r = $("viewport").getBoundingClientRect(); zoomAt(1.2, r.width / 2, r.height / 2); }
+  else if (k === "-" || k === "−") { const r = $("viewport").getBoundingClientRect(); zoomAt(1 / 1.2, r.width / 2, r.height / 2); }
+  else if (k === "0") fitView();
+  else return;
+  e.preventDefault();
+});
+
 /* ---------------------------------------------------------------- wiring */
 $("openBtn").addEventListener("click", pickFolder);
 $("openBtn2").addEventListener("click", pickFolder);
 $("reconnectBtn").addEventListener("click", () => vault.pending && openVault(vault.pending, true));
-for (const b of document.querySelectorAll("#tabs button")) b.addEventListener("click", () => setTab(b.dataset.tab));
-for (const b of document.querySelectorAll("#modeSeg button")) b.addEventListener("click", () => { state.mode = b.dataset.mode; state.refit = true; render(); });
-$("gens").addEventListener("change", () => { state.gens = +$("gens").value; state.refit = true; render(); });
-$("depth").addEventListener("change", () => { state.depth = +$("depth").value; state.refit = true; render(); });
+for (const b of document.querySelectorAll("#menu [data-page]")) b.addEventListener("click", () => setPage(b.dataset.page));
+for (const b of document.querySelectorAll("#modeSeg button")) b.addEventListener("click", () => { Object.assign(state, { mode: b.dataset.mode, link: null, segment: b.dataset.mode === "pedigree" ? null : state.segment, refit: true }); render(); });
+$("gens").addEventListener("change", () => { state.gens = +$("gens").value; saveSettings(); state.refit = true; render(); });
+$("depth").addEventListener("change", () => { state.depth = +$("depth").value; saveSettings(); state.refit = true; render(); });
 $("topSel").addEventListener("change", () => { state.top = $("topSel").value; state.refit = true; render(); });
 $("zoomIn").addEventListener("click", () => { const r = $("viewport").getBoundingClientRect(); zoomAt(1.2, r.width / 2, r.height / 2); });
 $("zoomOut").addEventListener("click", () => { const r = $("viewport").getBoundingClientRect(); zoomAt(1 / 1.2, r.width / 2, r.height / 2); });
 $("fitBtn").addEventListener("click", fitView);
+$("fullBtn").addEventListener("click", () => setFull(!document.body.classList.contains("full")));
+$("filterBtn").addEventListener("click", e => { e.stopPropagation(); const p = $("filterPop"); const was = p.hidden; closeMenus(); p.hidden = !was; p.style.left = $("filterBtn").offsetLeft + "px"; });
+$("pictureBtn").addEventListener("click", e => { e.stopPropagation(); const p = $("picturePop"); const was = p.hidden; closeMenus(); p.hidden = !was; });
+$("filterPop").addEventListener("click", e => e.stopPropagation());
+for (const i of document.querySelectorAll("[data-filter]")) i.addEventListener("change", () => { state.filters[i.dataset.filter] = i.checked; state.refit = state.filterMode === "hide"; render(); });
+$("filterPlace").addEventListener("input", () => { state.filters.place = $("filterPlace").value; render(); });
+for (const b of document.querySelectorAll("#filterMode button")) b.addEventListener("click", () => { state.filterMode = b.dataset.fm; saveSettings(); state.refit = true; render(); });
+$("filterClear").addEventListener("click", () => { Object.assign(state.filters, { pat: false, mat: false, dna: false, conn: false, thread: false, place: "" }); $("filterPlace").value = ""; state.refit = true; render(); });
+$("colourBy").addEventListener("change", () => { state.colourBy = $("colourBy").value; saveSettings(); render(); });
+$("saveSvg").addEventListener("click", () => { closeMenus(); saveSvg(); });
+$("printTree").addEventListener("click", () => { closeMenus(); printTree(); });
 $("importBtn").addEventListener("click", () => $("gedFile").click());
 $("aiBtn").addEventListener("click", startAiSession);
 $("gedFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) startImport(f); });
-$("search").addEventListener("change", () => { const n = resolve($("search").value); if (n && n.type === "person") { openPerson(n.path, true); $("search").value = ""; } else if (state.tab === "people") renderPeople(); });
-$("search").addEventListener("input", () => { if (state.tab === "people") renderPeople(); });
-$("stage").addEventListener("click", e => {
-  const fb = e.target.closest("[data-fold]");
-  if (fb) { const p = fb.dataset.fold; state.folded.has(p) ? state.folded.delete(p) : state.folded.add(p); render(); return; }
-  const add = e.target.closest("[data-add]");
-  if (add) { const c = vault.notes.get(add.dataset.child); if (c) addParent(c, add.dataset.add); return; }
-  const card = e.target.closest(".card[data-path]");
-  if (card) { state.sel = card.dataset.path; state.dirty = false; render(); renderPanel(); }
+$("search").addEventListener("focus", () => showSearchDrop());
+$("search").addEventListener("input", () => { showSearchDrop(); if (state.page === "people") renderPeople(); });
+$("search").addEventListener("blur", () => setTimeout(() => { $("searchDrop").hidden = true; }, 150));
+$("search").addEventListener("keydown", e => {
+  if (e.key === "Enter") { const b = $("searchDrop").querySelector("[data-sp]"); if (b) { $("searchDrop").hidden = true; $("search").value = ""; $("search").blur(); openPerson(b.dataset.sp, true); } }
+  if (e.key === "Escape") { $("search").blur(); }
 });
-$("stage").addEventListener("dblclick", e => {
+$("recentBtn").addEventListener("click", e => { e.stopPropagation(); const d = $("searchDrop"); if (!d.hidden) { d.hidden = true; return; } closeMenus(); showSearchDrop("recent"); });
+document.addEventListener("click", e => { if (!e.target.closest("#ctxMenu, .popover, #searchBox")) closeMenus(); });
+$("stage").addEventListener("click", e => {
+  const fold = e.target.closest("[data-fold]"); if (fold) { toggle(state.folded, fold.dataset.fold); render(); return; }
+  const foldUp = e.target.closest("[data-foldup]"); if (foldUp) { toggle(state.foldedUp, foldUp.dataset.foldup); render(); return; }
+  const sibs = e.target.closest("[data-sibs]"); if (sibs) { toggle(state.hideSibs, sibs.dataset.sibs); render(); return; }
+  const up = e.target.closest("[data-up]"); if (up) { upArrow(up.dataset.up, up); return; }
+  const add = e.target.closest("[data-add]"); if (add) { const c = vault.notes.get(add.dataset.child); if (c) addParent(c, add.dataset.add); return; }
   const card = e.target.closest(".card[data-path]");
-  if (card) { if (state.mode === "pedigree") state.root = card.dataset.path; else state.top = card.dataset.path; state.refit = true; render(); }
+  if (card && !spaceDown) { state.sel = card.dataset.path; state.dirty = false; pushRecent(state.sel); render(); renderPanel(); }
+});
+$("stage").addEventListener("dblclick", e => { const card = e.target.closest(".card[data-path]"); if (card && !e.target.closest(".arr")) viewAround(vault.notes.get(card.dataset.path)); });
+$("stage").addEventListener("contextmenu", e => {
+  const card = e.target.closest(".card[data-path]"); if (!card) return;
+  e.preventDefault(); closeMenus(); openCtx(vault.notes.get(card.dataset.path), e.clientX, e.clientY);
 });
 $("setupForm").addEventListener("submit", async e => {
   if (e.submitter && e.submitter.value !== "ok") return;
@@ -1377,7 +2198,7 @@ wirePanZoom();
 
 /* on start: reconnect the last vault if the browser still allows it, otherwise show the recent list */
 (async () => {
-  await renderRecent();
+  await renderRecentVaults();
   const last = (await recentVaults())[0];
   if (last) {
     try { if (await permitted(last.handle, false)) { await openVault(last.handle, false); return; } } catch {}

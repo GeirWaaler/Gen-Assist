@@ -28,7 +28,7 @@ async function writeSync(sync) {
   return writeLock(async () => {
     const d = await vault.root.getDirectoryHandle(SYNC_DIR, { create: true });
     await writeFile(await d.getFileHandle(SYNC_NAME, { create: true }), JSON.stringify(sync, null, 1));
-    vault.sync = sync;
+    vault.sync = sync; vault.syncVersion = (vault.syncVersion || 0) + 1;
   });
 }
 /* the snapshot for people as they are now (after a GEDCOM import, or the first time a vault from 0.1–0.2 is opened) */
@@ -39,13 +39,14 @@ async function snapPeople(notes) {
   await writeSync(sync);
 }
 async function ensureSync() {
-  vault.sync = await readSync();
+  vault.sync = await readSync(); vault.syncVersion = (vault.syncVersion || 0) + 1;
   if (!vault.sync && notesOf("person").some(syncKey)) await snapPeople(notesOf("person"));   /* a vault from before 0.3: what's there now counts as on Ancestry */
   if (!vault.sync) vault.sync = { people: {} };
 }
 
 /* what differs from the snapshot: [{ n, kind: "new" | "changed", changes: [text] }] */
-function ancestryList() {
+function ancestryList() { return cached("ancestry", ancestryListNow); }
+function ancestryListNow() {
   const sync = vault.sync || { people: {} }, keyed = new Map();
   for (const p of notesOf("person")) { const k = syncKey(p); if (k) keyed.set(k, p); }
   const label = ref => { if (!ref) return "none"; const p = ref.startsWith("name:") ? resolve(ref.slice(5)) : keyed.get(ref); return p ? nameOf(p) + (lifeOf(p) ? ` (${lifeOf(p)})` : "") : "someone no longer in the vault"; };
