@@ -156,7 +156,13 @@ A separate Claude Project with standing instructions, so every chat knows how Ge
 
 - **AutoClusters:** record each match's cluster now; later, once there's enough shared-match data, the app builds its own clusters on a separate screen.
 
-## 14. Still to decide
+## 14. Agreed, waiting to be built
+
+- **Vault check** (29 Nov 2026): opening an empty folder creates the standard folders (Persons, Sources, Log) straight away, even if the case setup is skipped. An existing vault that is missing one of them gets it put back. Nothing is ever moved or deleted.
+
+Decided, not to be built: view settings (generations, view mode and so on) stay in the app/browser, not in a settings note in the vault.
+
+## 15. Still to decide
 
 - The exact format of the case brief and the update file (fields, file type).
 - The exact property names in each note template.
