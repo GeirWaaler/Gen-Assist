@@ -106,7 +106,7 @@ footer { font-size: .75rem; color: var(--muted); padding: 4px 16px; border-top: 
 </head>
 <body>
 <header>
-  <div class="brand"><b>🌳 Gen Assist</b><small>v0.1</small></div>
+  <div class="brand"><b>🌳 Gen Assist</b><small>v0.3</small></div>
   <div id="vaultChip">No vault open</div>
   <nav class="tabs" id="tabs" hidden>
     <button data-tab="tree" aria-selected="true" title="The family tree">Tree</button>
@@ -116,6 +116,7 @@ footer { font-size: .75rem; color: var(--muted); padding: 4px 16px; border-top: 
   <div class="grow"></div>
   <input type="search" id="search" placeholder="Find a person…" autocomplete="off" hidden list="searchList">
   <datalist id="searchList"></datalist>
+  <button class="btn" id="aiBtn" hidden title="Copy a start prompt for a new AI chat: the standing instructions plus where this case stands">Start AI session</button>
   <button class="btn" id="importBtn" hidden title="Read a GEDCOM file from Ancestry, MyHeritage or similar into this vault">Import GEDCOM</button>
   <button class="btn" id="reconnectBtn" hidden title="The browser needs your permission again to use the vault folder">Reconnect</button>
   <button class="btn" id="openBtn" title="Open a case vault – a folder of Markdown notes">Open vault</button>
@@ -148,7 +149,7 @@ footer { font-size: .75rem; color: var(--muted); padding: 4px 16px; border-top: 
   <section class="view" id="caseView" hidden><div class="pad" id="caseBody"></div></section>
   <aside id="panel" hidden></aside>
 </main>
-<footer>Gen Assist v0.1 · 2026-11-29 · data stays in your vault folder; nothing is sent anywhere.</footer>
+<footer>Gen Assist v0.3 · 2026-11-29 · data stays in your vault folder; nothing is sent anywhere.</footer>
 
 <dialog id="setupDlg"><form class="dlg" method="dialog" id="setupForm">
   <h2>Set up a new case</h2>
@@ -421,6 +422,24 @@ async function renameNote(n, newBase) {
   });
 }
 
+/* ---------------------------------------------------------------- the vault check (0.2)
+   An empty folder gets the standard folders straight away; a case vault that is missing one gets it back.
+   A folder with other content and no case note is left alone (it may be the wrong folder). Only adds – never moves or deletes. */
+async function folderIsEmpty() {
+  for await (const [name] of vault.root.entries()) if (!name.startsWith(".")) return false;
+  return true;
+}
+async function ensureFolders() {
+  if (!vault.root) return [];
+  if (!caseNote() && !(await folderIsEmpty())) return [];
+  const added = [];
+  for (const f of new Set(Object.values(FOLDERS).filter(Boolean))) {
+    try { await vault.root.getDirectoryHandle(f); }
+    catch { await vault.root.getDirectoryHandle(f, { create: true }); added.push(f); }
+  }
+  return added;
+}
+
 /* ---------------------------------------------------------------- a new case vault */
 const CASE_KEYS = ["type", "title", "status", "question", "for", "mainPerson", "knownSide", "created"];
 async function setUpVault(title, question, forWhom) {
@@ -566,7 +585,7 @@ function personDisplayName(p) {
 }
 const PERSON_KEYS = ["type", "givenName", "patronymic", "farmName", "sex", "born", "birthPlace", "birthFarm", "birthParish", "birthCounty",
   "baptised", "died", "deathPlace", "father", "mother", "partners", "emigrated", "treeLinks",
-  "cM", "segments", "estRelationship", "dnaCompany", "dnaUsername", "cluster", "thread", "hunch", "gedcomId", "aliases"];
+  "cM", "segments", "estRelationship", "dnaCompany", "dnaUsername", "cluster", "thread", "hunch", "gedcomId", "gaId", "aliases"];
 function personProps(p, nameOf) {
   const birth = p.birth || p.bapt, bp = placeParts(birth ? birth.place : "");
   return {
@@ -578,7 +597,7 @@ function personProps(p, nameOf) {
     partners: p.partners.map(x => toLink(nameOf(x))),
     emigrated: p.emig ? [yearOf(p.emig.date), p.emig.place].filter(Boolean).join(" ") : "",
     treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", thread: "", hunch: "",
-    gedcomId: p.id.replace(/@/g, ""), aliases: [],
+    gedcomId: p.id.replace(/@/g, ""), gaId: newGaId(), aliases: [],
   };
 }
 
@@ -598,18 +617,19 @@ function planImport(g) {
 }
 async function importGedcom(g, fileName, onProgress) {
   const plan = planImport(g), nameOf = id => plan.names.get(id);
-  let made = 0, i = 0;
+  let made = 0, i = 0; const created = [];
   const total = g.persons.size;
   for (const p of g.persons.values()) {
     i++;
     if (!plan.existing.has(p.id)) {
       const body = p.note ? `## Notes from the GEDCOM file\n\n${p.note}` : "";
-      await createNote("person", nameOf(p.id), personProps(p, nameOf), PERSON_KEYS, body, { noIndex: true });
+      created.push(await createNote("person", nameOf(p.id), personProps(p, nameOf), PERSON_KEYS, body, { noIndex: true }));
       made++;
     }
     if (onProgress && (i % 25 === 0 || i === total)) onProgress(i, total);
   }
   indexNotes();
+  await snapPeople(created.map(n => vault.notes.get(n.path)).filter(Boolean));   /* these are on Ancestry (or wherever the file came from) as they are now */
   const details = [`Imported **${fileName}**${g.source ? ` (from ${g.source})` : ""}.`, "",
     `- ${plural(made, "new person note")}`, `- ${plural(plan.existing.size, "person")} already in the vault (same name and year) – left as they were`,
     `- ${plural(g.families.size, "family")} read`];
@@ -784,6 +804,7 @@ function renderTree(layout) {
 function applyView() { const v = state.view; $("stage").style.transform = `translate(${v.x}px,${v.y}px) scale(${v.k})`; $("zoomPct").textContent = Math.round(v.k * 100) + "%"; }
 function fitView() {
   const vp = $("viewport").getBoundingClientRect(), b = state.bounds || { w: 1, h: 1 };
+  if (vp.width < 50 || vp.height < 50) { state.refit = true; return; }   /* the tree isn't on screen yet – fit when it is */
   const k = Math.min(1.2, Math.max(0.15, Math.min((vp.width - 40) / b.w, (vp.height - 40) / b.h)));
   state.view = { k, x: (vp.width - b.w * k) / 2, y: Math.max(20, (vp.height - b.h * k) / 2) }; applyView();
 }
@@ -806,6 +827,175 @@ function wirePanZoom() {
   vp.addEventListener("pointerup", end); vp.addEventListener("pointercancel", end);
 }
 
+/* ===== sync.js ===== */
+/* ---------------------------------------------------------------- Not yet on Ancestry (0.3)
+   Ancestry can't merge a GEDCOM into an existing tree, so what is added or changed in Gen Assist has to be entered
+   there by hand. The app keeps a snapshot of each person as Ancestry has them – taken at the GEDCOM import, and again
+   when Geir ticks "Added to Ancestry" – in .genassist/ancestry-sync.json (a dot folder: Obsidian and the scan skip it).
+   Only what goes into an Ancestry tree is compared: names, dates, places, emigration and family links. */
+const SYNC_DIR = ".genassist", SYNC_NAME = "ancestry-sync.json";
+const SYNC_FIELDS = [["givenName", "Given name"], ["patronymic", "Patronymic"], ["farmName", "Farm / surname"], ["sex", "Sex"],
+  ["born", "Born"], ["birthPlace", "Birth place"], ["baptised", "Baptised"], ["died", "Died"], ["deathPlace", "Death place"], ["emigrated", "Emigrated"]];
+const newGaId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+/* who a person is, whatever their note is called: the id Gen Assist gave them (or, for notes from 0.1–0.2, the GEDCOM id) */
+const syncKey = n => n && n.props.gaId ? String(n.props.gaId) : n && n.props.gedcomId ? "g:" + n.props.gedcomId : "";
+const refOf = p => p ? (syncKey(p) || "name:" + p.name) : "";
+function personSnap(n) {
+  const s = {};
+  for (const [k] of SYNC_FIELDS) s[k] = String(n.props[k] ?? "").trim();
+  s.father = refOf(fatherOf(n)); s.mother = refOf(motherOf(n));
+  s.partners = resolveList(n, "partners").filter(p => p.type === "person").map(refOf).sort();
+  return s;
+}
+async function readSync() {
+  try {
+    const d = await vault.root.getDirectoryHandle(SYNC_DIR);
+    const j = JSON.parse(await (await (await d.getFileHandle(SYNC_NAME)).getFile()).text());
+    return j && j.people ? j : { people: {} };
+  } catch { return null; }
+}
+async function writeSync(sync) {
+  return writeLock(async () => {
+    const d = await vault.root.getDirectoryHandle(SYNC_DIR, { create: true });
+    await writeFile(await d.getFileHandle(SYNC_NAME, { create: true }), JSON.stringify(sync, null, 1));
+    vault.sync = sync;
+  });
+}
+/* the snapshot for people as they are now (after a GEDCOM import, or the first time a vault from 0.1–0.2 is opened) */
+async function snapPeople(notes) {
+  const sync = (await readSync()) || { people: {} };
+  for (const n of notes) { const k = syncKey(n); if (k) sync.people[k] = personSnap(n); }
+  sync.updated = nowISO();
+  await writeSync(sync);
+}
+async function ensureSync() {
+  vault.sync = await readSync();
+  if (!vault.sync && notesOf("person").some(syncKey)) await snapPeople(notesOf("person"));   /* a vault from before 0.3: what's there now counts as on Ancestry */
+  if (!vault.sync) vault.sync = { people: {} };
+}
+
+/* what differs from the snapshot: [{ n, kind: "new" | "changed", changes: [text] }] */
+function ancestryList() {
+  const sync = vault.sync || { people: {} }, keyed = new Map();
+  for (const p of notesOf("person")) { const k = syncKey(p); if (k) keyed.set(k, p); }
+  const label = ref => { if (!ref) return "none"; const p = ref.startsWith("name:") ? resolve(ref.slice(5)) : keyed.get(ref); return p ? nameOf(p) + (lifeOf(p) ? ` (${lifeOf(p)})` : "") : "someone no longer in the vault"; };
+  const out = [];
+  for (const n of notesOf("person")) {
+    const k = syncKey(n), old = k && sync.people[k];
+    if (!old) { out.push({ n, kind: "new", changes: [] }); continue; }
+    const now = personSnap(n), changes = [];
+    for (const [f, l] of SYNC_FIELDS) if ((old[f] || "") !== now[f]) changes.push(`${l}: ${old[f] || "–"} → ${now[f] || "–"}`);
+    if ((old.father || "") !== now.father) changes.push(`Father: ${label(old.father)} → ${label(now.father)}`);
+    if ((old.mother || "") !== now.mother) changes.push(`Mother: ${label(old.mother)} → ${label(now.mother)}`);
+    const op = asList(old.partners), np = now.partners;
+    for (const r of np.filter(x => !op.includes(x))) changes.push(`New partner: ${label(r)}`);
+    for (const r of op.filter(x => !np.includes(x))) changes.push(`Partner removed: ${label(r)}`);
+    if (changes.length) out.push({ n, kind: "changed", changes });
+  }
+  return out.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "new" ? -1 : 1) || byBirth(a.n, b.n));
+}
+/* "Added to Ancestry": the person as they are now becomes the snapshot */
+async function markOnAncestry(n) {
+  if (!syncKey(n)) n = await saveNote(n, { gaId: newGaId() });
+  const sync = vault.sync || { people: {} };
+  sync.people[syncKey(n)] = personSnap(n); sync.updated = nowISO();
+  await writeSync(sync);
+}
+
+/* ===== ai.js ===== */
+/* ---------------------------------------------------------------- Start AI session (0.2)
+   One start prompt for a new chat with any AI service, or to reset a session: the standing instructions
+   (DESIGN.md §12, in Norwegian) plus where the current case stands. The app never sends it anywhere –
+   it goes to the clipboard, and Geir pastes it himself. */
+const AI_INSTRUCTIONS = `# Gen Assist – startinstruks for AI-økten
+
+Du er forskningspartneren min i slektsforskning, og du jobber sammen med appen Gen Assist. Svar alltid på norsk.
+
+## Rolle og tone
+- Vær direkte. Gi tydelige konklusjoner der bevisene holder, og si ellers nøyaktig hva som mangler for å avgjøre saken.
+- Merk hvert forslag som **bekreftet**, **sannsynlig** eller **spekulativt**.
+- Dikt aldri opp personer, datoer, steder eller kilder. Hvis du ikke vet, si det.
+
+## Metoder
+- Leeds-metoden og triangulering.
+- Delte cM: bruk Shared cM Project-intervallene, og ta høyde for endogami i norske bygder (giftemål innen samme sogn) og for slektstap (samme ane flere steder i treet). Ingen av delene skal tolkes som et nærere slektskap.
+- Norske forhold: patronymer, gårdsnavn, kirkebøker, folketellinger, bygdebøker og Digitalarkivet.
+
+## Slik resonnerer vi om en ukjent far
+1. Sett til side treff som hører til den kjente siden.
+2. Grupper resten etter felles treff (Leeds).
+3. Finn det felles anneparet for hver gruppe.
+4. Arbeid nedover til menn i riktig alder og på riktig sted.
+5. Test kandidatene mot forventet cM, ranger dem, og si hva som vil bekrefte den beste.
+Det meste av arbeidet ligger i trinn 2–3: de løse trådene, små klynger av DNA-treff som ennå ikke er koblet til hovedpersonen.
+
+## Det du hjelper med
+- Hva som bør undersøkes videre i hver løse tråd: hvilken person som er mest lovende å følge bakover, og hvor man bør lete (kirkebok, folketelling, bygdebok).
+- Sammenligne tråder: gårder, sogn og etternavn som går igjen.
+- Koble treff og familier som dukker opp både på MyHeritage og Ancestry.
+- Transkribere skjermbilder av kirkebøker og folketellinger (også gotisk skrift).
+- Etter hver runde: et kort «Der vi slapp» og en prioritert liste over neste steg.
+
+## Oppdateringsfilen
+Når du foreslår endringer, lever dem som en nedlastbar fil \`gen-assist-update.json\` som jeg leser inn i appen og godkjenner linje for linje. Feltnavnene er på engelsk fordi appen leser dem; tekstene skrives på norsk.
+
+\`\`\`json
+{
+  "format": "gen-assist-update", "version": 1,
+  "summary": "Kort oppsummering av runden",
+  "changes": [
+    { "kind": "newPerson", "name": "Ole Olsen Lien 1890", "properties": { "givenName": "Ole", "patronymic": "Olsen", "farmName": "Lien", "sex": "M", "born": "1890", "birthPlace": "Lien, Melhus, Sør-Trøndelag", "father": "[[Ola Lien 1860]]" }, "reason": "…", "certainty": "likely" },
+    { "kind": "updatePerson", "person": "Navn på notatet", "properties": { "cM": "410", "estRelationship": "1C1R" }, "reason": "…", "certainty": "confirmed" },
+    { "kind": "newSource", "title": "…", "url": "…", "description": "…", "persons": ["Navn på notatet"], "reason": "…", "certainty": "confirmed" },
+    { "kind": "thread", "person": "Navn på notatet", "thread": "under research", "hunch": "mulig forbindelse til Bagøien-slekta", "reason": "…", "certainty": "speculative" },
+    { "kind": "merge", "keep": "Navn på notatet", "duplicate": "Navn på duplikatet", "reason": "…", "certainty": "likely" }
+  ],
+  "case": { "whereWeLeftOff": "…", "nextSteps": ["…"], "candidates": [ { "name": "…", "status": "still possible", "reason": "…" } ] }
+}
+\`\`\`
+- \`certainty\` er \`confirmed\`, \`likely\` eller \`speculative\`. Personer refereres med notatnavnet (navn + fødselsår).
+- Egenskaper for personer: givenName, patronymic, farmName, sex, born, birthPlace, birthParish, birthCounty, baptised, died, deathPlace, father, mother, partners, emigrated, treeLinks, cM, segments, estRelationship, dnaCompany, dnaUsername, cluster, thread, hunch.`;
+
+/* the case as it stands: research question, main person, where we left off, next steps, candidates */
+function aiCaseText() {
+  const c = caseNote();
+  if (!c) return "## Saken\n\nIngen sak er satt opp ennå i dette hvelvet.";
+  const main = resolveProp(c, "mainPerson"), people = notesOf("person"), matches = people.filter(isMatch);
+  const who = p => p ? `${nameOf(p)}${lifeOf(p) ? ` (${lifeOf(p)})` : ""}${p.props.birthPlace ? `, født ${p.props.birthPlace}` : ""}` : "ikke valgt";
+  const lines = [`## Saken: ${c.props.title || c.name}`, "",
+    `- **Forskningsspørsmål:** ${c.props.question || "(ikke skrevet ennå)"}`,
+    `- **For:** ${c.props.for || "–"}`,
+    `- **Status:** ${c.props.status || "open"}`,
+    `- **Hovedperson:** ${who(main)}`];
+  if (main && main.type === "person") {
+    const f = fatherOf(main), m = motherOf(main);
+    lines.push(`- **Far:** ${f ? who(f) : "ukjent"}`, `- **Mor:** ${m ? who(m) : "ukjent"}`);
+  }
+  const known = resolveProp(c, "knownSide"); if (known) lines.push(`- **Kjent side:** ${who(known)}`);
+  lines.push(`- **I hvelvet:** ${plural(people.length, "person")}, hvorav ${matches.length} DNA-treff`);
+  if (String(c.body || "").trim()) lines.push("", "### Fra saksnotatet (der vi slapp, neste steg, kandidater)", "", c.body.trim());
+  return lines.join("\n");
+}
+const aiStartPrompt = () => `${AI_INSTRUCTIONS}\n\n${aiCaseText()}\n\n---\nBekreft kort at du har forstått, og spør hva jeg vil ta fatt på.`;
+
+async function startAiSession() {
+  const text = aiStartPrompt(), dlg = $("pickDlg");
+  let copied = false;
+  try { await navigator.clipboard.writeText(text); copied = true; } catch {}
+  $("pickBody").innerHTML = `<h2>Start AI session</h2>
+    <p class="${copied ? "" : "status warn"}">${copied ? "✓ The start prompt is copied. Paste it as the first message in a new chat – with Claude or another AI service." : "The browser didn't allow copying. Select the text below and copy it yourself (Ctrl+A, Ctrl+C)."}</p>
+    <p class="muted" style="font-size:.85rem">It holds the standing instructions (in Norwegian) and where this case stands. Nothing is sent anywhere by the app.</p>
+    <textarea class="wide" id="aiText" readonly style="min-height:320px;font-family:ui-monospace,Consolas,monospace;font-size:.8rem">${esc(text)}</textarea>
+    <div class="row"><button class="btn" id="aiCopy">Copy again</button><button class="btn primary" id="aiClose">Close</button></div>`;
+  $("aiClose").addEventListener("click", () => dlg.close());
+  $("aiCopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); $("aiCopy").textContent = "✓ Copied"; }
+    catch { $("aiText").focus(); $("aiText").select(); }
+  });
+  dlg.showModal();
+  if (!copied) { $("aiText").focus(); $("aiText").select(); }
+}
+
 /* ===== app.js ===== */
 /* ---------------------------------------------------------------- app state and start-up */
 const state = { tab: "tree", mode: "pedigree", gens: 5, depth: 4, top: "", root: "", sel: "", folded: new Set(), view: { x: 20, y: 20, k: 1 }, dirty: false, bounds: null };
@@ -826,13 +1016,18 @@ async function openVault(h, ask) {
     $("vaultChip").innerHTML = `Vault <b>${esc(h.name)}</b> – needs your permission`;
     return false;
   }
-  vault.root = h; vault.notes.clear(); state.sel = ""; state.root = ""; state.top = ""; state.folded.clear();
+  vault.root = h; vault.sync = null; vault.notes.clear(); state.sel = ""; state.root = ""; state.top = ""; state.folded.clear();
   show("reconnectBtn", false);
   await rememberVault(h);
   setStatus(`Reading <b>${esc(h.name)}</b>…`);
   await refresh(true);
-  show("startView", false); show("tabs", true); show("search", true); show("importBtn", true); $("panel").hidden = true;
-  setTab("tree");
+  try {
+    const wasSetUp = !!caseNote(), added = await ensureFolders();
+    await ensureSync();
+    if (added.length && wasSetUp) setStatus(`The vault was missing ${plural(added.length, "folder")} – put back: ${added.map(f => `<b>${esc(f)}</b>`).join(", ")}. Nothing else was changed.`, "ok");
+  } catch (e) { setStatus("Couldn't check the vault's folders: " + esc(e.message), "err"); }
+  show("startView", false); show("tabs", true); show("search", true); show("importBtn", true); show("aiBtn", true); $("panel").hidden = true;
+  state.refit = true; setTab("tree");
   if (!caseNote()) { $("setupFolder").textContent = h.name; $("sTitle").value = ""; $("sQuestion").value = ""; $("sFor").value = ""; $("setupDlg").showModal(); }
   return true;
 }
@@ -841,6 +1036,7 @@ async function refresh(first, manual) {
   busy = true;
   try {
     const changed = await scanVault();
+    if (!first) { const s = await readSync(); if (s) vault.sync = s; }
     const persons = notesOf("person").length, bad = [...vault.notes.values()].filter(n => n.error);
     $("vaultChip").innerHTML = `<b>${esc(vault.root.name)}</b> · ${plural(persons, "person")}`;
     if (first) setStatus(bad.length ? `${plural(bad.length, "note")} couldn't be read: ${bad.slice(0, 5).map(n => `<b>${esc(n.name)}</b> (${esc(n.error)})`).join(", ")}` : "", bad.length ? "warn" : "");
@@ -867,6 +1063,8 @@ function render() {
   if (!vault.root) return;
   buildFamily();
   $("vaultChip").innerHTML = `<b>${esc(vault.root.name)}</b> · ${plural(notesOf("person").length, "person")}`;
+  const nAnc = ancestryList().length;
+  document.querySelector('#tabs [data-tab="case"]').innerHTML = `Case${nAnc ? ` <span class="pill" title="${plural(nAnc, "person")} not yet on Ancestry">${nAnc}</span>` : ""}`;
   const dl = $("searchList"); dl.innerHTML = notesOf("person").map(p => `<option value="${esc(p.name)}">`).join("");
   if (state.tab === "tree") renderTreeView();
   if (state.tab === "people") renderPeople();
@@ -940,6 +1138,7 @@ function renderCase() {
       <div class="f"><label for="cSt">Status</label><select id="cSt">${opt(c.props.status || "open")}</select></div>
       <div class="f"><label>Main person</label><div>${main ? `<button class="lnk" id="cMain">${esc(nameOf(main))} ${esc(lifeOf(main))}</button>` : "<span class='muted'>not chosen</span>"} <button class="btn small" id="cPick">Choose…</button></div></div>
       <div class="actions"><button class="btn primary" id="cSave">Save</button></div></div>
+    ${ancestryHtml()}
     <div class="box"><h3 style="margin-top:0">The case note</h3><p class="muted">Where we left off, next steps and the candidate list – edit them in Obsidian for now.</p><pre class="body">${esc(c.body)}</pre></div>
     <div class="box"><h3 style="margin-top:0">Log</h3>${logs.length ? `<table class="list"><thead><tr><th>Date</th><th>Entry</th><th>Result</th></tr></thead><tbody>${logs.map(l => `<tr><td>${esc(l.props.date || "")}</td><td>${esc(l.name.replace(/^\d{4}-\d{2}-\d{2}\s*/, ""))}<div class="muted" style="font-size:.82rem;white-space:pre-wrap">${esc(l.body)}</div></td><td>${esc(l.props.result || "")}</td></tr>`).join("")}</tbody></table>` : "<p class='muted'>Nothing logged yet.</p>"}</div>`;
   $("cSave").addEventListener("click", async () => {
@@ -947,7 +1146,26 @@ function renderCase() {
     catch (e) { setStatus(esc(e.message), "err"); render(); }
   });
   $("cPick").addEventListener("click", chooseMain);
+  for (const b of document.querySelectorAll("[data-anc]")) b.addEventListener("click", async () => {
+    const n = vault.notes.get(b.dataset.anc); if (!n) return;
+    try { b.disabled = true; await markOnAncestry(n); setStatus(`<b>${esc(nameOf(n))}</b> is marked as added to Ancestry.`, "ok"); }
+    catch (e) { setStatus(esc(e.message), "err"); }
+    render();
+  });
+  for (const b of document.querySelectorAll("[data-ancgo]")) b.addEventListener("click", () => openPerson(b.dataset.ancgo, true));
   const cm = $("cMain"); if (cm) cm.addEventListener("click", () => openPerson(main.path, true));
+}
+
+/* "Not yet on Ancestry" (0.3): people added or changed in Gen Assist since the GEDCOM import */
+function ancestryHtml() {
+  const list = ancestryList();
+  return `<div class="box" id="ancBox"><h3 style="margin-top:0">Not yet on Ancestry${list.length ? ` (${list.length})` : ""}</h3>
+    <p class="muted" style="font-size:.85rem">Ancestry can't take a GEDCOM into an existing tree, so these have to be entered there by hand. Names, dates, places and family links are compared with the GEDCOM import; DNA data and research notes stay in Gen Assist. Tick a person once they're on Ancestry – a later change puts them back on the list.</p>
+    ${list.length ? `<table class="list"><thead><tr><th>Person</th><th>What</th><th>Details</th><th></th></tr></thead><tbody>${list.map(x => `<tr>
+      <td><button class="lnk" data-ancgo="${esc(x.n.path)}">${esc(nameOf(x.n))}</button> <span class="muted">${esc(lifeOf(x.n))}</span></td>
+      <td>${x.kind === "new" ? "New in Gen Assist" : "Changed"}</td>
+      <td style="font-size:.85rem">${x.kind === "new" ? esc([x.n.props.born && "born " + x.n.props.born, x.n.props.birthPlace, fatherOf(x.n) && "father " + nameOf(fatherOf(x.n)), motherOf(x.n) && "mother " + nameOf(motherOf(x.n))].filter(Boolean).join(" · ")) : x.changes.map(esc).join("<br>")}</td>
+      <td><button class="btn small" data-anc="${esc(x.n.path)}" title="I've entered this on Ancestry – take it off the list">✓ Added to Ancestry</button></td></tr>`).join("")}</tbody></table>` : `<p class="muted">Nothing – Ancestry is up to date with Gen Assist.</p>`}</div>`;
 }
 
 /* ---------------------------------------------------------------- the person panel */
@@ -1077,7 +1295,7 @@ function addParent(child, role) {
     exclude: [child],
     create: async ({ given, patronymic, farm, born }) => {
       const year = yearOf(born), base = personDisplayName({ given, patronymic, farm }) + (year ? " " + year : "");
-      const props = { type: "person", givenName: given, patronymic, farmName: farm, sex: role === "father" ? "M" : "F", born, birthPlace: "", birthFarm: "", birthParish: "", birthCounty: "", baptised: "", died: "", deathPlace: "", father: "", mother: "", partners: [], emigrated: "", treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", thread: "", hunch: "", gedcomId: "", aliases: [] };
+      const props = { type: "person", givenName: given, patronymic, farmName: farm, sex: role === "father" ? "M" : "F", born, birthPlace: "", birthFarm: "", birthParish: "", birthCounty: "", baptised: "", died: "", deathPlace: "", father: "", mother: "", partners: [], emigrated: "", treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", thread: "", hunch: "", gedcomId: "", gaId: newGaId(), aliases: [] };
       try { const p = await createNote("person", base, props, PERSON_KEYS, ""); await link(p); } catch (e) { setStatus(esc(e.message), "err"); }
     },
   });
@@ -1133,6 +1351,7 @@ $("zoomIn").addEventListener("click", () => { const r = $("viewport").getBoundin
 $("zoomOut").addEventListener("click", () => { const r = $("viewport").getBoundingClientRect(); zoomAt(1 / 1.2, r.width / 2, r.height / 2); });
 $("fitBtn").addEventListener("click", fitView);
 $("importBtn").addEventListener("click", () => $("gedFile").click());
+$("aiBtn").addEventListener("click", startAiSession);
 $("gedFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) startImport(f); });
 $("search").addEventListener("change", () => { const n = resolve($("search").value); if (n && n.type === "person") { openPerson(n.path, true); $("search").value = ""; } else if (state.tab === "people") renderPeople(); });
 $("search").addEventListener("input", () => { if (state.tab === "people") renderPeople(); });

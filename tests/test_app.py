@@ -29,7 +29,9 @@ def serve():
     return srv
 
 
-PICKER = """window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('vault', { create: true });"""
+PICKER = """window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle(window.__vaultName || 'vault', { create: true });"""
+DIRS = """async (name) => { const v = await (await navigator.storage.getDirectory()).getDirectoryHandle(name); const out = [];
+  for await (const [n, h] of v.entries()) if (h.kind === 'directory') out.push(n); return out.sort(); }"""
 READ = """async (path) => { let d = await (await navigator.storage.getDirectory()).getDirectoryHandle('vault'); const parts = path.split('/');
   for (const p of parts.slice(0, -1)) d = await d.getDirectoryHandle(p); return await (await (await d.getFileHandle(parts.at(-1))).getFile()).text(); }"""
 LIST = """async (folder) => { let d = await (await navigator.storage.getDirectory()).getDirectoryHandle('vault');
@@ -38,7 +40,7 @@ LIST = """async (folder) => { let d = await (await navigator.storage.getDirector
 WRITE = """async ([path, text]) => { let d = await (await navigator.storage.getDirectory()).getDirectoryHandle('vault'); const parts = path.split('/');
   for (const p of parts.slice(0, -1)) d = await d.getDirectoryHandle(p); const h = await d.getFileHandle(parts.at(-1), { create: true });
   const w = await h.createWritable(); await w.write(text); await w.close(); }"""
-CLEAR = """async () => { const r = await navigator.storage.getDirectory(); try { await r.removeEntry('vault', { recursive: true }); } catch {} indexedDB.deleteDatabase('gen-assist'); }"""
+CLEAR = """async () => { const r = await navigator.storage.getDirectory(); for (const n of ['vault', 'empty2', 'other']) try { await r.removeEntry(n, { recursive: true }); } catch {} indexedDB.deleteDatabase('gen-assist'); }"""
 
 
 def card(pg, name):
@@ -56,7 +58,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/GenAssist.html"
     with sync_playwright() as p:
         br = p.chromium.launch()
-        ctx = br.new_context(viewport={"width": 1500, "height": 900})
+        ctx = br.new_context(viewport={"width": 1500, "height": 900}, permissions=["clipboard-read", "clipboard-write"])
         ctx.add_init_script(PICKER)
         pg = ctx.new_page()
         errors = []
@@ -112,6 +114,9 @@ def main():
         pg.wait_for_selector("#stage .card")
         case = pg.evaluate(READ, "Marie's unknown father.md")
         check("mainPerson: \"[[Per Olav Lien 1952]]\"" in case, "the main person is saved in the case note")
+        check("gaId:" in per, "every imported person gets a Gen Assist id")
+        check(len(pg.evaluate(LIST, ".genassist")) == 1, "the import saves a snapshot for the Not yet on Ancestry list")
+        check(pg.locator("#tabs [data-tab=case] .pill").count() == 0, "right after the import nothing is waiting for Ancestry")
 
         # --- the ancestors view
         check(card(pg, "Per Olav Lien 1952").count() == 1 and "is-main" in card(pg, "Per Olav Lien 1952").get_attribute("class"), "the main person is drawn and marked")
@@ -204,10 +209,65 @@ def main():
         pg.click("#tabs button[data-tab=case]")
         check("GEDCOM import" in pg.inner_text("#caseBody"), "the Case page shows the log")
 
+        # --- Not yet on Ancestry (0.3)
+        anc = pg.inner_text("#ancBox")
+        check("Unknown Farmhand" in anc and "New in Gen Assist" in anc, "a person added in Gen Assist is listed as new")
+        check("Born: 1925-02-02 → 1924-02-02" in anc, "a changed birth date is listed with old and new value")
+        check("Father: none → Unknown Farmhand (1900–)" in anc, "a new father link on an imported person is listed")
+        check("Linda" not in anc and "Anne Hokstad" not in anc, "DNA data and research notes are not listed")
+        check(pg.inner_text("#tabs [data-tab=case] .pill") == "3", "the Case tab shows how many are waiting")
+        shot(pg, "5-not-on-ancestry")
+        pg.click("#ancBox [data-anc='Persons/Johan Olsen Lien 1924.md']")
+        pg.wait_for_function("() => document.getElementById('status').textContent.includes('added to Ancestry')")
+        check("Johan" not in pg.inner_text("#ancBox"), "ticking Added to Ancestry takes the person off the list")
+        check(pg.inner_text("#tabs [data-tab=case] .pill") == "2", "and the count follows")
+
         # --- reopening: the vault is remembered
         pg.reload()
         pg.wait_for_selector("#stage .card", timeout=10000)
         check(card(pg, "Per Olav Lien 1952").count() == 1, "after a reload the last vault opens again")
+        k = int(pg.inner_text("#zoomPct").rstrip("%"))
+        check(k >= 40, f"and the tree is fitted to the screen, not tiny (got {k}%)")
+
+        # --- Start AI session (0.2)
+        pg.click("#aiBtn")
+        pg.wait_for_selector("#pickDlg[open] #aiText")
+        prompt = pg.input_value("#aiText")
+        check("Svar alltid på norsk" in prompt and "gen-assist-update" in prompt, "the start prompt holds the standing instructions and the update-file format")
+        check("Who is the father of Marie Hokstad" in prompt and "Hovedperson:** Per Olav Lien" in prompt, "and the current case: research question and main person")
+        check("## Next steps" in prompt, "and the case note's where-we-left-off and next steps")
+        check(pg.evaluate("navigator.clipboard.readText()") == prompt, "the prompt is copied to the clipboard")
+        check("copied" in pg.inner_text("#pickBody"), "the dialog says it was copied")
+        shot(pg, "4-ai-session")
+        pg.click("#aiClose")
+
+        # --- the vault check (0.2): a missing folder is put back
+        pg.evaluate("async () => (await (await navigator.storage.getDirectory()).getDirectoryHandle('vault')).removeEntry('Sources', { recursive: true })")
+        pg.reload()
+        pg.wait_for_selector("#stage .card", timeout=10000)
+        check("Sources" in pg.evaluate(DIRS, "vault"), "a case vault missing a folder gets it back on opening")
+        check("put back" in pg.inner_text("#status"), "and says so")
+        n_persons = len(pg.evaluate(LIST, "Persons"))
+        check(n_persons == 20, "nothing else in the vault changes")
+        pg.click("#tabs button[data-tab=case]")
+        check("Johan" not in pg.inner_text("#ancBox") and "Unknown Farmhand" in pg.inner_text("#ancBox"), "the list is the same after reopening the vault")
+        pg.click("#tabs button[data-tab=tree]")
+
+        # --- an empty folder gets the standard folders, even if the case setup is skipped
+        pg.evaluate("window.__vaultName = 'empty2'")
+        pg.click("#openBtn")
+        pg.wait_for_selector("#setupDlg[open]")
+        pg.click("#setupForm button[value=cancel]")
+        check(pg.evaluate(DIRS, "empty2") == ["Log", "Persons", "Sources"], "an empty folder gets Persons, Sources and Log straight away")
+
+        # --- a folder with other things in it and no case note is left alone
+        pg.evaluate("""async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('other', { create: true });
+          const h = await d.getFileHandle('holiday.txt', { create: true }); const w = await h.createWritable(); await w.write('x'); await w.close(); }""")
+        pg.evaluate("window.__vaultName = 'other'")
+        pg.click("#openBtn")
+        pg.wait_for_selector("#setupDlg[open]")
+        pg.click("#setupForm button[value=cancel]")
+        check(pg.evaluate(DIRS, "other") == [], "a folder that isn't a vault gets no folders")
 
         check(not errors, "no script errors" + (f": {errors}" if errors else ""))
         br.close()
