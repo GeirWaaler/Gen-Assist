@@ -146,6 +146,7 @@ A header button copies one start prompt to the clipboard, for a new chat with an
 - Import GEDCOM files to get a starter tree from Ancestry, MyHeritage and similar platforms; each individual becomes a person note, with families as parent and partner links.
 - Export the vault back to GEDCOM.
 - The import runs through the duplicate check.
+- **Not yet on Ancestry** (0.3): Ancestry can't merge a GEDCOM into an existing tree, so the Case page lists what must be entered there by hand – people added in Gen Assist, and GEDCOM people changed in Gen Assist with what changed (names, dates, places, emigration, family links; not DNA or research notes). Each has a ✓ Added to Ancestry tick; a later change puts the person back. Every person has a hidden id (`gaId`); the comparison snapshot is `.genassist/ancestry-sync.json` in the vault, taken at import and at each tick.
 
 ## 12. The genealogy Claude Project
 

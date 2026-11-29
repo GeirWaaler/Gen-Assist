@@ -114,6 +114,9 @@ def main():
         pg.wait_for_selector("#stage .card")
         case = pg.evaluate(READ, "Marie's unknown father.md")
         check("mainPerson: \"[[Per Olav Lien 1952]]\"" in case, "the main person is saved in the case note")
+        check("gaId:" in per, "every imported person gets a Gen Assist id")
+        check(len(pg.evaluate(LIST, ".genassist")) == 1, "the import saves a snapshot for the Not yet on Ancestry list")
+        check(pg.locator("#tabs [data-tab=case] .pill").count() == 0, "right after the import nothing is waiting for Ancestry")
 
         # --- the ancestors view
         check(card(pg, "Per Olav Lien 1952").count() == 1 and "is-main" in card(pg, "Per Olav Lien 1952").get_attribute("class"), "the main person is drawn and marked")
@@ -206,6 +209,19 @@ def main():
         pg.click("#tabs button[data-tab=case]")
         check("GEDCOM import" in pg.inner_text("#caseBody"), "the Case page shows the log")
 
+        # --- Not yet on Ancestry (0.3)
+        anc = pg.inner_text("#ancBox")
+        check("Unknown Farmhand" in anc and "New in Gen Assist" in anc, "a person added in Gen Assist is listed as new")
+        check("Born: 1925-02-02 → 1924-02-02" in anc, "a changed birth date is listed with old and new value")
+        check("Father: none → Unknown Farmhand (1900–)" in anc, "a new father link on an imported person is listed")
+        check("Linda" not in anc and "Anne Hokstad" not in anc, "DNA data and research notes are not listed")
+        check(pg.inner_text("#tabs [data-tab=case] .pill") == "3", "the Case tab shows how many are waiting")
+        shot(pg, "5-not-on-ancestry")
+        pg.click("#ancBox [data-anc='Persons/Johan Olsen Lien 1924.md']")
+        pg.wait_for_function("() => document.getElementById('status').textContent.includes('added to Ancestry')")
+        check("Johan" not in pg.inner_text("#ancBox"), "ticking Added to Ancestry takes the person off the list")
+        check(pg.inner_text("#tabs [data-tab=case] .pill") == "2", "and the count follows")
+
         # --- reopening: the vault is remembered
         pg.reload()
         pg.wait_for_selector("#stage .card", timeout=10000)
@@ -233,6 +249,9 @@ def main():
         check("put back" in pg.inner_text("#status"), "and says so")
         n_persons = len(pg.evaluate(LIST, "Persons"))
         check(n_persons == 20, "nothing else in the vault changes")
+        pg.click("#tabs button[data-tab=case]")
+        check("Johan" not in pg.inner_text("#ancBox") and "Unknown Farmhand" in pg.inner_text("#ancBox"), "the list is the same after reopening the vault")
+        pg.click("#tabs button[data-tab=tree]")
 
         # --- an empty folder gets the standard folders, even if the case setup is skipped
         pg.evaluate("window.__vaultName = 'empty2'")

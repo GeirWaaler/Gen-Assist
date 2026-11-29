@@ -1,5 +1,15 @@
 # Changelog
 
+### Gen Assist 0.3 – Not yet on Ancestry · 2026-11-29
+
+- **Not yet on Ancestry**, on the Case page: Ancestry can't take a GEDCOM into an existing tree, so this lists what you have to enter there by hand. It shows people added in Gen Assist, and people from the GEDCOM that you've changed in Gen Assist with what changed (e.g. *Born: 1925-02-02 → 1924-02-02*, *Father: none → …*). Only what belongs in an Ancestry tree is compared: names, dates, places, emigration and family links. DNA data and research notes stay in Gen Assist.
+- Tick **✓ Added to Ancestry** once a person is entered there, and they leave the list until the next change. The Case tab shows how many are waiting.
+- Every person now gets a small hidden id (`gaId`), so they're recognised even after a rename. The comparison snapshot lives in the vault's `.genassist` folder, which Obsidian doesn't show. In a vault from 0.1–0.2, everything already there counts as on Ancestry.
+
+**Try:**
+- [ ] Add a missing parent in the tree, then open the Case page – the person is under *Not yet on Ancestry* as new, and the child as changed
+- [ ] Enter them on Ancestry, then press ✓ Added to Ancestry – they leave the list
+
 ### Gen Assist 0.2 – vault check and Start AI session · 2026-11-29
 
 - **Vault check:** an empty folder gets the folders Persons, Sources and Log as soon as it's opened, even if you skip the case setup. A case vault that's missing one of them gets it back, and the app says so. Nothing is ever moved or deleted. A folder with other things in it and no case note is left alone, in case it's the wrong folder.

@@ -127,7 +127,7 @@ function personDisplayName(p) {
 }
 const PERSON_KEYS = ["type", "givenName", "patronymic", "farmName", "sex", "born", "birthPlace", "birthFarm", "birthParish", "birthCounty",
   "baptised", "died", "deathPlace", "father", "mother", "partners", "emigrated", "treeLinks",
-  "cM", "segments", "estRelationship", "dnaCompany", "dnaUsername", "cluster", "thread", "hunch", "gedcomId", "aliases"];
+  "cM", "segments", "estRelationship", "dnaCompany", "dnaUsername", "cluster", "thread", "hunch", "gedcomId", "gaId", "aliases"];
 function personProps(p, nameOf) {
   const birth = p.birth || p.bapt, bp = placeParts(birth ? birth.place : "");
   return {
@@ -139,7 +139,7 @@ function personProps(p, nameOf) {
     partners: p.partners.map(x => toLink(nameOf(x))),
     emigrated: p.emig ? [yearOf(p.emig.date), p.emig.place].filter(Boolean).join(" ") : "",
     treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", thread: "", hunch: "",
-    gedcomId: p.id.replace(/@/g, ""), aliases: [],
+    gedcomId: p.id.replace(/@/g, ""), gaId: newGaId(), aliases: [],
   };
 }
 
@@ -159,18 +159,19 @@ function planImport(g) {
 }
 async function importGedcom(g, fileName, onProgress) {
   const plan = planImport(g), nameOf = id => plan.names.get(id);
-  let made = 0, i = 0;
+  let made = 0, i = 0; const created = [];
   const total = g.persons.size;
   for (const p of g.persons.values()) {
     i++;
     if (!plan.existing.has(p.id)) {
       const body = p.note ? `## Notes from the GEDCOM file\n\n${p.note}` : "";
-      await createNote("person", nameOf(p.id), personProps(p, nameOf), PERSON_KEYS, body, { noIndex: true });
+      created.push(await createNote("person", nameOf(p.id), personProps(p, nameOf), PERSON_KEYS, body, { noIndex: true }));
       made++;
     }
     if (onProgress && (i % 25 === 0 || i === total)) onProgress(i, total);
   }
   indexNotes();
+  await snapPeople(created.map(n => vault.notes.get(n.path)).filter(Boolean));   /* these are on Ancestry (or wherever the file came from) as they are now */
   const details = [`Imported **${fileName}**${g.source ? ` (from ${g.source})` : ""}.`, "",
     `- ${plural(made, "new person note")}`, `- ${plural(plan.existing.size, "person")} already in the vault (same name and year) – left as they were`,
     `- ${plural(g.families.size, "family")} read`];

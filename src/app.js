@@ -17,13 +17,14 @@ async function openVault(h, ask) {
     $("vaultChip").innerHTML = `Vault <b>${esc(h.name)}</b> – needs your permission`;
     return false;
   }
-  vault.root = h; vault.notes.clear(); state.sel = ""; state.root = ""; state.top = ""; state.folded.clear();
+  vault.root = h; vault.sync = null; vault.notes.clear(); state.sel = ""; state.root = ""; state.top = ""; state.folded.clear();
   show("reconnectBtn", false);
   await rememberVault(h);
   setStatus(`Reading <b>${esc(h.name)}</b>…`);
   await refresh(true);
   try {
     const wasSetUp = !!caseNote(), added = await ensureFolders();
+    await ensureSync();
     if (added.length && wasSetUp) setStatus(`The vault was missing ${plural(added.length, "folder")} – put back: ${added.map(f => `<b>${esc(f)}</b>`).join(", ")}. Nothing else was changed.`, "ok");
   } catch (e) { setStatus("Couldn't check the vault's folders: " + esc(e.message), "err"); }
   show("startView", false); show("tabs", true); show("search", true); show("importBtn", true); show("aiBtn", true); $("panel").hidden = true;
@@ -36,6 +37,7 @@ async function refresh(first, manual) {
   busy = true;
   try {
     const changed = await scanVault();
+    if (!first) { const s = await readSync(); if (s) vault.sync = s; }
     const persons = notesOf("person").length, bad = [...vault.notes.values()].filter(n => n.error);
     $("vaultChip").innerHTML = `<b>${esc(vault.root.name)}</b> · ${plural(persons, "person")}`;
     if (first) setStatus(bad.length ? `${plural(bad.length, "note")} couldn't be read: ${bad.slice(0, 5).map(n => `<b>${esc(n.name)}</b> (${esc(n.error)})`).join(", ")}` : "", bad.length ? "warn" : "");
@@ -62,6 +64,8 @@ function render() {
   if (!vault.root) return;
   buildFamily();
   $("vaultChip").innerHTML = `<b>${esc(vault.root.name)}</b> · ${plural(notesOf("person").length, "person")}`;
+  const nAnc = ancestryList().length;
+  document.querySelector('#tabs [data-tab="case"]').innerHTML = `Case${nAnc ? ` <span class="pill" title="${plural(nAnc, "person")} not yet on Ancestry">${nAnc}</span>` : ""}`;
   const dl = $("searchList"); dl.innerHTML = notesOf("person").map(p => `<option value="${esc(p.name)}">`).join("");
   if (state.tab === "tree") renderTreeView();
   if (state.tab === "people") renderPeople();
@@ -135,6 +139,7 @@ function renderCase() {
       <div class="f"><label for="cSt">Status</label><select id="cSt">${opt(c.props.status || "open")}</select></div>
       <div class="f"><label>Main person</label><div>${main ? `<button class="lnk" id="cMain">${esc(nameOf(main))} ${esc(lifeOf(main))}</button>` : "<span class='muted'>not chosen</span>"} <button class="btn small" id="cPick">Choose…</button></div></div>
       <div class="actions"><button class="btn primary" id="cSave">Save</button></div></div>
+    ${ancestryHtml()}
     <div class="box"><h3 style="margin-top:0">The case note</h3><p class="muted">Where we left off, next steps and the candidate list – edit them in Obsidian for now.</p><pre class="body">${esc(c.body)}</pre></div>
     <div class="box"><h3 style="margin-top:0">Log</h3>${logs.length ? `<table class="list"><thead><tr><th>Date</th><th>Entry</th><th>Result</th></tr></thead><tbody>${logs.map(l => `<tr><td>${esc(l.props.date || "")}</td><td>${esc(l.name.replace(/^\d{4}-\d{2}-\d{2}\s*/, ""))}<div class="muted" style="font-size:.82rem;white-space:pre-wrap">${esc(l.body)}</div></td><td>${esc(l.props.result || "")}</td></tr>`).join("")}</tbody></table>` : "<p class='muted'>Nothing logged yet.</p>"}</div>`;
   $("cSave").addEventListener("click", async () => {
@@ -142,7 +147,26 @@ function renderCase() {
     catch (e) { setStatus(esc(e.message), "err"); render(); }
   });
   $("cPick").addEventListener("click", chooseMain);
+  for (const b of document.querySelectorAll("[data-anc]")) b.addEventListener("click", async () => {
+    const n = vault.notes.get(b.dataset.anc); if (!n) return;
+    try { b.disabled = true; await markOnAncestry(n); setStatus(`<b>${esc(nameOf(n))}</b> is marked as added to Ancestry.`, "ok"); }
+    catch (e) { setStatus(esc(e.message), "err"); }
+    render();
+  });
+  for (const b of document.querySelectorAll("[data-ancgo]")) b.addEventListener("click", () => openPerson(b.dataset.ancgo, true));
   const cm = $("cMain"); if (cm) cm.addEventListener("click", () => openPerson(main.path, true));
+}
+
+/* "Not yet on Ancestry" (0.3): people added or changed in Gen Assist since the GEDCOM import */
+function ancestryHtml() {
+  const list = ancestryList();
+  return `<div class="box" id="ancBox"><h3 style="margin-top:0">Not yet on Ancestry${list.length ? ` (${list.length})` : ""}</h3>
+    <p class="muted" style="font-size:.85rem">Ancestry can't take a GEDCOM into an existing tree, so these have to be entered there by hand. Names, dates, places and family links are compared with the GEDCOM import; DNA data and research notes stay in Gen Assist. Tick a person once they're on Ancestry – a later change puts them back on the list.</p>
+    ${list.length ? `<table class="list"><thead><tr><th>Person</th><th>What</th><th>Details</th><th></th></tr></thead><tbody>${list.map(x => `<tr>
+      <td><button class="lnk" data-ancgo="${esc(x.n.path)}">${esc(nameOf(x.n))}</button> <span class="muted">${esc(lifeOf(x.n))}</span></td>
+      <td>${x.kind === "new" ? "New in Gen Assist" : "Changed"}</td>
+      <td style="font-size:.85rem">${x.kind === "new" ? esc([x.n.props.born && "born " + x.n.props.born, x.n.props.birthPlace, fatherOf(x.n) && "father " + nameOf(fatherOf(x.n)), motherOf(x.n) && "mother " + nameOf(motherOf(x.n))].filter(Boolean).join(" · ")) : x.changes.map(esc).join("<br>")}</td>
+      <td><button class="btn small" data-anc="${esc(x.n.path)}" title="I've entered this on Ancestry – take it off the list">✓ Added to Ancestry</button></td></tr>`).join("")}</tbody></table>` : `<p class="muted">Nothing – Ancestry is up to date with Gen Assist.</p>`}</div>`;
 }
 
 /* ---------------------------------------------------------------- the person panel */
@@ -272,7 +296,7 @@ function addParent(child, role) {
     exclude: [child],
     create: async ({ given, patronymic, farm, born }) => {
       const year = yearOf(born), base = personDisplayName({ given, patronymic, farm }) + (year ? " " + year : "");
-      const props = { type: "person", givenName: given, patronymic, farmName: farm, sex: role === "father" ? "M" : "F", born, birthPlace: "", birthFarm: "", birthParish: "", birthCounty: "", baptised: "", died: "", deathPlace: "", father: "", mother: "", partners: [], emigrated: "", treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", thread: "", hunch: "", gedcomId: "", aliases: [] };
+      const props = { type: "person", givenName: given, patronymic, farmName: farm, sex: role === "father" ? "M" : "F", born, birthPlace: "", birthFarm: "", birthParish: "", birthCounty: "", baptised: "", died: "", deathPlace: "", father: "", mother: "", partners: [], emigrated: "", treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", thread: "", hunch: "", gedcomId: "", gaId: newGaId(), aliases: [] };
       try { const p = await createNote("person", base, props, PERSON_KEYS, ""); await link(p); } catch (e) { setStatus(esc(e.message), "err"); }
     },
   });
