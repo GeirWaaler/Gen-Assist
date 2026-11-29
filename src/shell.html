@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gen Assist</title>
+<style>
+:root {
+  --bg: #f5f3ee; --surface: #fff; --text: #2a2620; --muted: #776f63; --border: #e0dad0; --accent: #4f6b3a; --accent-soft: #e6eddf;
+  --pat: #2f6690; --pat-soft: #e3eef7; --mat: #a1445a; --mat-soft: #f7e6ea; --both: #7b5aa6; --both-soft: #eee7f6;
+  --dna: #1f7a5c; --dna-soft: #ddf2ea; --warn: #9a6a00; --warn-soft: #fbf0d6; --err: #a13b2f; --err-soft: #f9e3df; --radius: 8px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); display: flex; flex-direction: column; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.btn { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 6px 12px; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.small { padding: 3px 9px; font-size: .85rem; }
+.btn:disabled { opacity: .5; cursor: default; }
+.lnk { border: none; background: none; color: var(--accent); text-decoration: underline; padding: 0; }
+header { display: flex; align-items: center; gap: 14px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 8px; }
+.brand b { font-size: 1.15rem; }
+.brand small { color: var(--muted); font-size: .75rem; }
+#vaultChip { color: var(--muted); font-size: .9rem; }
+.tabs { display: flex; gap: 2px; }
+.tabs button { border: none; background: none; padding: 6px 12px; border-radius: var(--radius); color: var(--muted); }
+.tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.grow { flex: 1; }
+#search { padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); width: 220px; }
+.status { padding: 8px 16px; font-size: .9rem; border-bottom: 1px solid var(--border); background: var(--accent-soft); }
+.status.warn { background: var(--warn-soft); } .status.err { background: var(--err-soft); } .status.ok { background: var(--accent-soft); }
+main { flex: 1; display: flex; min-height: 0; }
+.view { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.view[hidden] { display: none; }
+.pad { padding: 20px 24px; overflow: auto; }
+.toolbar { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; font-size: .9rem; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.seg button { border: none; background: var(--surface); padding: 5px 12px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.toolbar select { padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); max-width: 260px; }
+#zoomPct { min-width: 44px; text-align: center; color: var(--muted); }
+#viewport { flex: 1; position: relative; overflow: hidden; cursor: grab; background-image: radial-gradient(circle, #d9d3c7 1px, transparent 1px); background-size: 22px 22px; }
+#viewport.grabbing { cursor: grabbing; }
+#stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.lines path { fill: none; stroke: #a59d90; stroke-width: 1.5; }
+.lines path.partner { stroke: #c6bfb3; stroke-dasharray: 4 3; }
+.lines path.dashed { stroke-dasharray: 3 4; stroke: #c6bfb3; }
+.card { position: absolute; width: 210px; height: 74px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid #c9c2b6; border-radius: var(--radius); padding: 6px 9px; cursor: pointer; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.card.sel { outline: 2px solid var(--accent); }
+.card.paternal { border-left-color: var(--pat); background: var(--pat-soft); }
+.card.maternal { border-left-color: var(--mat); background: var(--mat-soft); }
+.card.both { border-left-color: var(--both); background: var(--both-soft); }
+.card.is-main { border-left-color: var(--accent); background: var(--accent-soft); }
+.card .nm { font-weight: 600; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 16px; }
+.card .yrs { font-size: .76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .pills { margin-top: 4px; display: flex; gap: 3px; flex-wrap: nowrap; overflow: hidden; }
+.card.empty { border: 1px dashed #b9b1a4; border-left: 1px dashed #b9b1a4; background: rgba(255,255,255,.6); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: .85rem; }
+.card.empty:hover { color: var(--accent); border-color: var(--accent); }
+.fold { position: absolute; right: 4px; top: 4px; width: 18px; height: 18px; line-height: 14px; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); font-size: .8rem; color: var(--muted); }
+.pill { display: inline-block; font-size: .68rem; line-height: 1.5; padding: 0 6px; border-radius: 999px; background: #ece8e0; color: var(--muted); white-space: nowrap; }
+.pill.main { background: var(--accent); color: #fff; }
+.pill.pat { background: var(--pat); color: #fff; } .pill.mat { background: var(--mat); color: #fff; } .pill.both { background: var(--both); color: #fff; }
+.pill.dna { background: var(--dna); color: #fff; } .pill.link { background: var(--dna-soft); color: var(--dna); }
+.pill.thread { background: var(--warn-soft); color: var(--warn); } .pill.emig { background: #e4e8ef; color: #44536b; } .pill.dup { background: #efe3c8; color: #7a5a12; }
+.legend { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 4px; flex-wrap: wrap; padding: 5px 8px; background: rgba(255,255,255,.85); border: 1px solid var(--border); border-radius: var(--radius); pointer-events: none; }
+aside#panel { width: 380px; border-left: 1px solid var(--border); background: var(--surface); overflow: auto; padding: 14px 18px 30px; }
+aside#panel[hidden] { display: none; }
+.panel-head { display: flex; align-items: flex-start; gap: 8px; }
+.panel-head h2 { margin: 0; font-size: 1.1rem; flex: 1; }
+.muted { color: var(--muted); }
+fieldset { border: none; padding: 0; margin: 14px 0 0; }
+legend { font-weight: 600; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 6px; padding: 0; }
+.f { display: grid; grid-template-columns: 112px 1fr; gap: 6px; align-items: center; margin-bottom: 5px; font-size: .9rem; }
+.f label { color: var(--muted); font-size: .82rem; }
+.f input, .f select, .f textarea, textarea.wide { width: 100%; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+textarea.wide { min-height: 110px; resize: vertical; }
+.rel { font-size: .9rem; margin: 3px 0; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+dialog { border: none; border-radius: 12px; padding: 0; width: min(620px, 95vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(0,0,0,.3); }
+dialog .dlg { padding: 18px 22px; }
+dialog h2 { margin: 0 0 10px; font-size: 1.15rem; }
+dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.picklist { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); margin-top: 8px; }
+.picklist button { display: block; width: 100%; text-align: left; border: none; border-bottom: 1px solid var(--border); background: var(--surface); padding: 7px 10px; }
+.picklist button:hover { background: var(--accent-soft); }
+table.list { border-collapse: collapse; width: 100%; background: var(--surface); font-size: .9rem; }
+table.list th, table.list td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+table.list th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+table.list tr.clk { cursor: pointer; } table.list tr.clk:hover td { background: var(--accent-soft); }
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; }
+.start { max-width: 640px; margin: 40px auto; }
+.start h1 { margin-top: 0; }
+pre.body { white-space: pre-wrap; font-family: inherit; margin: 0; }
+.progress { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+.progress div { height: 100%; background: var(--accent); width: 0; }
+footer { font-size: .75rem; color: var(--muted); padding: 4px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>🌳 Gen Assist</b><small>v__VERSION__</small></div>
+  <div id="vaultChip">No vault open</div>
+  <nav class="tabs" id="tabs" hidden>
+    <button data-tab="tree" aria-selected="true" title="The family tree">Tree</button>
+    <button data-tab="people" aria-selected="false" title="Every person in the vault, as a list">People</button>
+    <button data-tab="case" aria-selected="false" title="The case: research question, main person, log">Case</button>
+  </nav>
+  <div class="grow"></div>
+  <input type="search" id="search" placeholder="Find a person…" autocomplete="off" hidden list="searchList">
+  <datalist id="searchList"></datalist>
+  <button class="btn" id="importBtn" hidden title="Read a GEDCOM file from Ancestry, MyHeritage or similar into this vault">Import GEDCOM</button>
+  <button class="btn" id="reconnectBtn" hidden title="The browser needs your permission again to use the vault folder">Reconnect</button>
+  <button class="btn" id="openBtn" title="Open a case vault – a folder of Markdown notes">Open vault</button>
+  <input type="file" id="gedFile" accept=".ged,.gedcom,text/plain" hidden>
+</header>
+<div id="status" class="status" hidden></div>
+<main>
+  <section class="view" id="startView">
+    <div class="pad"><div class="start">
+      <h1>Gen Assist</h1>
+      <p>Each case lives in its own <b>vault</b>: a folder of Markdown notes, one per person, source and log entry, that can also be opened in Obsidian.</p>
+      <p><button class="btn primary" id="openBtn2">Open a vault folder</button> <span class="muted">– pick an empty folder to start a new case.</span></p>
+      <div id="recentBox"></div>
+      <p class="muted" style="font-size:.85rem">Use Edge or Chrome on a PC, and open this file directly (not inside Teams).</p>
+    </div></div>
+  </section>
+  <section class="view" id="treeView" hidden>
+    <div class="toolbar">
+      <div class="seg" id="modeSeg"><button data-mode="pedigree" aria-pressed="true" title="Direct ancestors only, fanning out to the right">Ancestors</button><button data-mode="family" aria-pressed="false" title="The whole family below an ancestor: siblings, cousins and their children">Family</button></div>
+      <label id="gensBox">Generations <select id="gens"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <label id="topBox" hidden>From <select id="topSel" title="Whose descendants to show"></select></label>
+      <label id="depthBox" hidden>Generations down <select id="depth"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></label>
+      <span class="grow"></span>
+      <button class="btn small" id="zoomOut" title="Zoom out">−</button><span id="zoomPct">100%</span><button class="btn small" id="zoomIn" title="Zoom in">+</button>
+      <button class="btn small" id="fitBtn" title="Fit the whole tree on screen">Fit</button>
+    </div>
+    <div id="viewport"><div id="stage"></div><div class="legend" title="What the colours and markers mean"><span class="pill main">Main</span><span class="pill pat">Paternal</span><span class="pill mat">Maternal</span><span class="pill both">Both sides</span><span class="pill dna">🧬 DNA match</span><span class="pill link">Connector</span><span class="pill thread">Loose thread</span><span class="pill emig">✈ Emigrated</span><span class="pill dup">↺ Same person</span></div><div id="treeEmpty" class="pad" hidden></div></div>
+  </section>
+  <section class="view" id="peopleView" hidden><div class="pad" id="peopleBody"></div></section>
+  <section class="view" id="caseView" hidden><div class="pad" id="caseBody"></div></section>
+  <aside id="panel" hidden></aside>
+</main>
+<footer>Gen Assist v__VERSION__ · __DATE__ · data stays in your vault folder; nothing is sent anywhere.</footer>
+
+<dialog id="setupDlg"><form class="dlg" method="dialog" id="setupForm">
+  <h2>Set up a new case</h2>
+  <p class="muted">The folder <b id="setupFolder"></b> has no case note yet. This creates one, plus the folders Persons, Sources and Log.</p>
+  <div class="f"><label for="sTitle">Case name</label><input id="sTitle" required placeholder="e.g. Mary's unknown father"></div>
+  <div class="f"><label for="sQuestion">Research question</label><input id="sQuestion" placeholder="e.g. Who is the father of Mary, born 1923 in Melhus?"></div>
+  <div class="f"><label for="sFor">For</label><input id="sFor" placeholder="Client or family member"></div>
+  <div class="row"><button class="btn" value="cancel" formnovalidate>Not now</button><button class="btn primary" value="ok">Create the case</button></div>
+</form></dialog>
+
+<dialog id="importDlg"><div class="dlg" id="importBody"></div></dialog>
+<dialog id="pickDlg"><div class="dlg" id="pickBody"></div></dialog>
+
+<script>
+__SCRIPTS__
+</script>
+</body>
+</html>

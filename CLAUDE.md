@@ -1,9 +1,20 @@
 # Gen Assist — notes for Claude
 
-- Owner: Geir Waaler. Purpose: a personal tool for genealogy research (Norwegian sources: Digitalarkivet, church books, censuses, farm names; DNA tools such as MyHeritage).
-- Plain HTML/CSS/vanilla JS, no build step, no dependencies. Must keep working by opening `GenAssist.html` directly and on GitHub Pages.
-- Data lives in `localStorage` under key `gen-assist-data-v1`; export/import is one JSON file. If the data shape changes, bump `version` and migrate old data in `store.js` — never silently drop user data.
-- Record types and their fields are defined in `js/schema.js`.
-- Keep UI text in English unless Geir asks otherwise.
-- **Read `DESIGN.md` first.** It holds everything agreed with Geir (vault per case, tree, loose threads, round trip with Claude). The current localStorage app is a placeholder to be replaced by the Markdown vault model.
-- Vault access copies Horizons (GeirWaaler/CRM-Horizons, `app3/src/ui.js` `useFolder`/`idb`, `vault.js` `assertUnchanged`/`renameNote`): folder picker, handle kept in IndexedDB with a Reconnect button, 30-second re-read, conflict check before every write, deletes go to `.trash`, renames update links and keep the old name as an alias.
+- Owner: Geir Waaler. Purpose: a personal tool for genealogy research, mainly unknown fathers of births about 100 years ago (Norwegian sources: Digitalarkivet, church books, censuses, farm names; DNA on MyHeritage and Ancestry). Users are not developers – explain changes in plain language. UI text in English.
+- **Read `DESIGN.md` first.** It holds everything agreed with Geir. Keep it current when a decision changes.
+- **Ask before building.** When Geir and Claude agree a new feature or a fix, ask "Build it now" or "Wait – collect it" (clickable choices), listing everything on the waiting list. Ask one question at a time.
+
+## How it's built
+
+- One HTML file, `GenAssist.html`, built from `src/` by `python3 build.py`. Never hand-edit `GenAssist.html`. Plain HTML/CSS/vanilla JS, no libraries, works offline, opened directly in Edge or Chrome.
+- `src/shell.html` (layout + CSS) + `util.js` (helpers, YAML) + `vault.js` (folder access, reading, saving, renaming) + `gedcom.js` (import) + `tree.js` (family model, layouts, drawing, zoom/pan) + `app.js` (UI, runs the start code), concatenated in that order. Version and date: `VERSION`/`VERSION_DATE` in `build.py` – bump with each release and add a CHANGELOG entry.
+- **Data = one vault per case:** a folder of Markdown notes with YAML properties, also openable in Obsidian. Notes are found by `type` (`case`, `person`, `source`, `log`), never by folder. Default folders: `Persons`, `Sources`, `Log`; the case note sits at the top. Person notes are named "full name + birth year".
+- Links are Obsidian links, resolved by file name, then alias. Children, siblings, sides (paternal/maternal) and connectors are worked out, never stored. Keep unknown properties on save. Person properties: `PERSON_KEYS` in `gedcom.js`.
+- **Vault access copies Horizons** (GeirWaaler/CRM-Horizons, `app3/src/ui.js` `useFolder`/`idb`, `vault.js` `assertUnchanged`/`renameNote`): folder picker, handles kept in IndexedDB (recent vaults list) with a Reconnect button, 30-second re-read, conflict check (`assertUnchanged`) before every write, one write at a time, renames update links and keep the old name as an alias.
+- The app never calls an AI service; Claude works through files Geir uploads and downloads (DESIGN.md §8).
+
+## Tests
+
+- `python3 build.py && python3 tests/test_app.py --shots` must print `ALL PASSED`. Look at the screenshots in `tests/screenshots/` after visual changes. The browser's private file system (OPFS) stands in for the vault folder.
+- `tests/sample.ged` is a fictional MyHeritage-style file (patronymics, farm names, æøå, CONC, date ranges, an emigrant, pedigree collapse). Keep it fictional.
+- Work on a branch and open a pull request unless Geir asks to commit straight to `main`.

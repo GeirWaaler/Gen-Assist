@@ -1,0 +1,198 @@
+0 HEAD
+1 SOUR MYHERITAGE
+2 NAME MyHeritage Family Tree Builder
+1 GEDC
+2 VERS 5.5.1
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Per Olav /Lien/
+2 GIVN Per Olav
+2 SURN Lien
+1 SEX M
+1 BIRT
+2 DATE 14 MAR 1952
+2 PLAC Melhus, Sør-Trøndelag, Norway
+1 FAMC @F1@
+1 NOTE Took a DNA test with MyHeritage in 2024. Looking for the father of his mother Marie, born 1928 on
+2 CONC  the farm Hokstad. The family story says he was a farmhand.
+0 @I2@ INDI
+1 NAME Johan Olsen /Lien/
+1 SEX M
+1 BIRT
+2 DATE 2 FEB 1925
+2 PLAC Lien, Melhus, Sør-Trøndelag, Norway
+1 DEAT
+2 DATE 1998
+2 PLAC Trondheim, Sør-Trøndelag, Norway
+1 FAMC @F2@
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Marie /Hokstad/
+1 SEX F
+1 BIRT
+2 DATE 9 SEP 1928
+2 PLAC Hokstad, Melhus, Sør-Trøndelag, Norway
+1 DEAT
+2 DATE 2010
+1 FAMC @F3@
+1 FAMS @F1@
+0 @I4@ INDI
+1 NAME Ola Olsen /Lien/
+1 SEX M
+1 BIRT
+2 DATE ABT 1890
+2 PLAC Melhus, Sør-Trøndelag, Norway
+1 FAMC @F4@
+1 FAMS @F2@
+0 @I5@ INDI
+1 NAME Ingeborg Pedersdatter /Rønning/
+1 SEX F
+1 CHR
+2 DATE 17 MAY 1895
+2 PLAC Horg, Sør-Trøndelag, Norway
+1 FAMC @F5@
+1 FAMS @F2@
+0 @I6@ INDI
+1 NAME Anne /Hokstad/
+1 SEX F
+1 BIRT
+2 DATE 1906
+2 PLAC Hokstad, Melhus, Sør-Trøndelag, Norway
+1 FAMC @F7@
+1 FAMS @F3@
+0 @I7@ INDI
+1 NAME Ole Ellingsen /Lien/
+1 SEX M
+1 BIRT
+2 DATE BET 1858 AND 1861
+2 PLAC Melhus, Sør-Trøndelag, Norway
+1 FAMS @F4@
+0 @I8@ INDI
+1 NAME Marit Ivarsdatter /Gravråk/
+1 SEX F
+1 BIRT
+2 DATE 3 JAN 1865
+2 PLAC Gravråk, Melhus, Sør-Trøndelag, Norway
+1 FAMC @F6@
+1 FAMS @F4@
+0 @I9@ INDI
+1 NAME Peder Ivarsen /Rønning/
+1 SEX M
+1 BIRT
+2 DATE 1862
+2 PLAC Gravråk, Melhus, Sør-Trøndelag, Norway
+1 FAMC @F6@
+1 FAMS @F5@
+0 @I10@ INDI
+1 NAME Kari /Olsdatter/
+1 SEX F
+1 BIRT
+2 DATE 1866
+2 PLAC Horg, Sør-Trøndelag, Norway
+1 FAMS @F5@
+0 @I11@ INDI
+1 NAME Ivar Pedersen /Gravråk/
+1 SEX M
+1 BIRT
+2 DATE 1830
+2 PLAC Melhus, Sør-Trøndelag, Norway
+1 DEAT
+2 DATE 12 DEC 1901
+1 FAMS @F6@
+0 @I12@ INDI
+1 NAME Ingrid Jonsdatter
+1 SEX F
+1 BIRT
+2 DATE 1834
+1 FAMS @F6@
+0 @I13@ INDI
+1 NAME Jon /Hokstad/
+1 SEX M
+1 BIRT
+2 DATE 1875
+1 FAMS @F7@
+0 @I14@ INDI
+1 NAME Beret Larsdatter /Hokstad/
+1 SEX F
+1 BIRT
+2 DATE 1878
+1 FAMS @F7@
+0 @I15@ INDI
+1 NAME Ivar Olsen /Lien/
+1 SEX M
+1 BIRT
+2 DATE 1928
+2 PLAC Lien, Melhus, Sør-Trøndelag, Norway
+1 EMIG
+2 DATE 1950
+2 PLAC USA
+1 FAMC @F2@
+1 FAMS @F8@
+0 @I16@ INDI
+1 NAME Robert /Lien/
+1 SEX M
+1 BIRT
+2 DATE 1955
+2 PLAC Minneapolis, Minnesota, USA
+1 FAMC @F8@
+1 FAMS @F9@
+0 @I17@ INDI
+1 NAME Linda /Lien/
+1 SEX F
+1 BIRT
+2 DATE 1980
+2 PLAC Minneapolis, Minnesota, USA
+1 FAMC @F9@
+0 @I18@ INDI
+1 NAME Anne /Lien/
+1 SEX F
+1 BIRT
+2 DATE 1955
+2 PLAC Melhus, Sør-Trøndelag, Norway
+1 FAMC @F1@
+0 @I19@ INDI
+1 NAME Mary /Johnson/
+1 SEX F
+1 BIRT
+2 DATE 1930
+1 FAMS @F8@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 MARR
+2 DATE 1951
+1 CHIL @I1@
+1 CHIL @I18@
+0 @F2@ FAM
+1 HUSB @I4@
+1 WIFE @I5@
+1 CHIL @I2@
+1 CHIL @I15@
+0 @F3@ FAM
+1 WIFE @I6@
+1 CHIL @I3@
+0 @F4@ FAM
+1 HUSB @I7@
+1 WIFE @I8@
+1 CHIL @I4@
+0 @F5@ FAM
+1 HUSB @I9@
+1 WIFE @I10@
+1 CHIL @I5@
+0 @F6@ FAM
+1 HUSB @I11@
+1 WIFE @I12@
+1 CHIL @I8@
+1 CHIL @I9@
+0 @F7@ FAM
+1 HUSB @I13@
+1 WIFE @I14@
+1 CHIL @I6@
+0 @F8@ FAM
+1 HUSB @I15@
+1 WIFE @I19@
+1 CHIL @I16@
+0 @F9@ FAM
+1 HUSB @I16@
+1 CHIL @I17@
+0 TRLR

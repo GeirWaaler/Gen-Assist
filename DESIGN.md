@@ -1,7 +1,7 @@
 # Gen Assist — Design plan
 
 Agreed with Geir, November 2026 (text chat and voice session, 29 Nov 2026).
-The starter app currently in the repo (one JSON file in the browser's storage) is a placeholder. It will be replaced by the vault model below.
+Version 0.1 (29 Nov 2026) builds sections 1, 2, 5 (both views, without the places view) and 11 (import only). See CHANGELOG.md.
 
 **Purpose.** Today a case is spread over three places: the full tree on Ancestry, DNA matches on MyHeritage and/or Ancestry, and an Obsidian canvas showing only the DNA matches and their close families. Gen Assist gathers all of it in one tool, so Geir can see everything in one place and Claude can help with the thinking, reasoning and pattern-finding that the platforms can't do.
 
