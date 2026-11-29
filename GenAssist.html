@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gen Assist</title>
+<style>
+:root {
+  --bg: #f5f3ee; --surface: #fff; --text: #2a2620; --muted: #776f63; --border: #e0dad0; --accent: #4f6b3a; --accent-soft: #e6eddf;
+  --pat: #2f6690; --pat-soft: #e3eef7; --mat: #a1445a; --mat-soft: #f7e6ea; --both: #7b5aa6; --both-soft: #eee7f6;
+  --dna: #1f7a5c; --dna-soft: #ddf2ea; --warn: #9a6a00; --warn-soft: #fbf0d6; --err: #a13b2f; --err-soft: #f9e3df; --radius: 8px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); display: flex; flex-direction: column; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.btn { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 6px 12px; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.small { padding: 3px 9px; font-size: .85rem; }
+.btn:disabled { opacity: .5; cursor: default; }
+.lnk { border: none; background: none; color: var(--accent); text-decoration: underline; padding: 0; }
+header { display: flex; align-items: center; gap: 14px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 8px; }
+.brand b { font-size: 1.15rem; }
+.brand small { color: var(--muted); font-size: .75rem; }
+#vaultChip { color: var(--muted); font-size: .9rem; }
+.tabs { display: flex; gap: 2px; }
+.tabs button { border: none; background: none; padding: 6px 12px; border-radius: var(--radius); color: var(--muted); }
+.tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.grow { flex: 1; }
+#search { padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); width: 220px; }
+.status { padding: 8px 16px; font-size: .9rem; border-bottom: 1px solid var(--border); background: var(--accent-soft); }
+.status.warn { background: var(--warn-soft); } .status.err { background: var(--err-soft); } .status.ok { background: var(--accent-soft); }
+main { flex: 1; display: flex; min-height: 0; }
+.view { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.view[hidden] { display: none; }
+.pad { padding: 20px 24px; overflow: auto; }
+.toolbar { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; font-size: .9rem; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.seg button { border: none; background: var(--surface); padding: 5px 12px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.toolbar select { padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); max-width: 260px; }
+#zoomPct { min-width: 44px; text-align: center; color: var(--muted); }
+#viewport { flex: 1; position: relative; overflow: hidden; cursor: grab; background-image: radial-gradient(circle, #d9d3c7 1px, transparent 1px); background-size: 22px 22px; }
+#viewport.grabbing { cursor: grabbing; }
+#stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.lines path { fill: none; stroke: #a59d90; stroke-width: 1.5; }
+.lines path.partner { stroke: #c6bfb3; stroke-dasharray: 4 3; }
+.lines path.dashed { stroke-dasharray: 3 4; stroke: #c6bfb3; }
+.card { position: absolute; width: 210px; height: 74px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid #c9c2b6; border-radius: var(--radius); padding: 6px 9px; cursor: pointer; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.card.sel { outline: 2px solid var(--accent); }
+.card.paternal { border-left-color: var(--pat); background: var(--pat-soft); }
+.card.maternal { border-left-color: var(--mat); background: var(--mat-soft); }
+.card.both { border-left-color: var(--both); background: var(--both-soft); }
+.card.is-main { border-left-color: var(--accent); background: var(--accent-soft); }
+.card .nm { font-weight: 600; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 16px; }
+.card .yrs { font-size: .76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .pills { margin-top: 4px; display: flex; gap: 3px; flex-wrap: nowrap; overflow: hidden; }
+.card.empty { border: 1px dashed #b9b1a4; border-left: 1px dashed #b9b1a4; background: rgba(255,255,255,.6); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: .85rem; }
+.card.empty:hover { color: var(--accent); border-color: var(--accent); }
+.fold { position: absolute; right: 4px; top: 4px; width: 18px; height: 18px; line-height: 14px; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); font-size: .8rem; color: var(--muted); }
+.pill { display: inline-block; font-size: .68rem; line-height: 1.5; padding: 0 6px; border-radius: 999px; background: #ece8e0; color: var(--muted); white-space: nowrap; }
+.pill.main { background: var(--accent); color: #fff; }
+.pill.pat { background: var(--pat); color: #fff; } .pill.mat { background: var(--mat); color: #fff; } .pill.both { background: var(--both); color: #fff; }
+.pill.dna { background: var(--dna); color: #fff; } .pill.link { background: var(--dna-soft); color: var(--dna); }
+.pill.thread { background: var(--warn-soft); color: var(--warn); } .pill.emig { background: #e4e8ef; color: #44536b; } .pill.dup { background: #efe3c8; color: #7a5a12; }
+.legend { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 4px; flex-wrap: wrap; padding: 5px 8px; background: rgba(255,255,255,.85); border: 1px solid var(--border); border-radius: var(--radius); pointer-events: none; }
+aside#panel { width: 380px; border-left: 1px solid var(--border); background: var(--surface); overflow: auto; padding: 14px 18px 30px; }
+aside#panel[hidden] { display: none; }
+.panel-head { display: flex; align-items: flex-start; gap: 8px; }
+.panel-head h2 { margin: 0; font-size: 1.1rem; flex: 1; }
+.muted { color: var(--muted); }
+fieldset { border: none; padding: 0; margin: 14px 0 0; }
+legend { font-weight: 600; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 6px; padding: 0; }
+.f { display: grid; grid-template-columns: 112px 1fr; gap: 6px; align-items: center; margin-bottom: 5px; font-size: .9rem; }
+.f label { color: var(--muted); font-size: .82rem; }
+.f input, .f select, .f textarea, textarea.wide { width: 100%; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+textarea.wide { min-height: 110px; resize: vertical; }
+.rel { font-size: .9rem; margin: 3px 0; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+dialog { border: none; border-radius: 12px; padding: 0; width: min(620px, 95vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(0,0,0,.3); }
+dialog .dlg { padding: 18px 22px; }
+dialog h2 { margin: 0 0 10px; font-size: 1.15rem; }
+dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.picklist { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); margin-top: 8px; }
+.picklist button { display: block; width: 100%; text-align: left; border: none; border-bottom: 1px solid var(--border); background: var(--surface); padding: 7px 10px; }
+.picklist button:hover { background: var(--accent-soft); }
+table.list { border-collapse: collapse; width: 100%; background: var(--surface); font-size: .9rem; }
+table.list th, table.list td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+table.list th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+table.list tr.clk { cursor: pointer; } table.list tr.clk:hover td { background: var(--accent-soft); }
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; }
+.start { max-width: 640px; margin: 40px auto; }
+.start h1 { margin-top: 0; }
+pre.body { white-space: pre-wrap; font-family: inherit; margin: 0; }
+.progress { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+.progress div { height: 100%; background: var(--accent); width: 0; }
+footer { font-size: .75rem; color: var(--muted); padding: 4px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>🌳 Gen Assist</b><small>v0.1</small></div>
+  <div id="vaultChip">No vault open</div>
+  <nav class="tabs" id="tabs" hidden>
+    <button data-tab="tree" aria-selected="true" title="The family tree">Tree</button>
+    <button data-tab="people" aria-selected="false" title="Every person in the vault, as a list">People</button>
+    <button data-tab="case" aria-selected="false" title="The case: research question, main person, log">Case</button>
+  </nav>
+  <div class="grow"></div>
+  <input type="search" id="search" placeholder="Find a person…" autocomplete="off" hidden list="searchList">
+  <datalist id="searchList"></datalist>
+  <button class="btn" id="importBtn" hidden title="Read a GEDCOM file from Ancestry, MyHeritage or similar into this vault">Import GEDCOM</button>
+  <button class="btn" id="reconnectBtn" hidden title="The browser needs your permission again to use the vault folder">Reconnect</button>
+  <button class="btn" id="openBtn" title="Open a case vault – a folder of Markdown notes">Open vault</button>
+  <input type="file" id="gedFile" accept=".ged,.gedcom,text/plain" hidden>
+</header>
+<div id="status" class="status" hidden></div>
+<main>
+  <section class="view" id="startView">
+    <div class="pad"><div class="start">
+      <h1>Gen Assist</h1>
+      <p>Each case lives in its own <b>vault</b>: a folder of Markdown notes, one per person, source and log entry, that can also be opened in Obsidian.</p>
+      <p><button class="btn primary" id="openBtn2">Open a vault folder</button> <span class="muted">– pick an empty folder to start a new case.</span></p>
+      <div id="recentBox"></div>
+      <p class="muted" style="font-size:.85rem">Use Edge or Chrome on a PC, and open this file directly (not inside Teams).</p>
+    </div></div>
+  </section>
+  <section class="view" id="treeView" hidden>
+    <div class="toolbar">
+      <div class="seg" id="modeSeg"><button data-mode="pedigree" aria-pressed="true" title="Direct ancestors only, fanning out to the right">Ancestors</button><button data-mode="family" aria-pressed="false" title="The whole family below an ancestor: siblings, cousins and their children">Family</button></div>
+      <label id="gensBox">Generations <select id="gens"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <label id="topBox" hidden>From <select id="topSel" title="Whose descendants to show"></select></label>
+      <label id="depthBox" hidden>Generations down <select id="depth"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></label>
+      <span class="grow"></span>
+      <button class="btn small" id="zoomOut" title="Zoom out">−</button><span id="zoomPct">100%</span><button class="btn small" id="zoomIn" title="Zoom in">+</button>
+      <button class="btn small" id="fitBtn" title="Fit the whole tree on screen">Fit</button>
+    </div>
+    <div id="viewport"><div id="stage"></div><div class="legend" title="What the colours and markers mean"><span class="pill main">Main</span><span class="pill pat">Paternal</span><span class="pill mat">Maternal</span><span class="pill both">Both sides</span><span class="pill dna">🧬 DNA match</span><span class="pill link">Connector</span><span class="pill thread">Loose thread</span><span class="pill emig">✈ Emigrated</span><span class="pill dup">↺ Same person</span></div><div id="treeEmpty" class="pad" hidden></div></div>
+  </section>
+  <section class="view" id="peopleView" hidden><div class="pad" id="peopleBody"></div></section>
+  <section class="view" id="caseView" hidden><div class="pad" id="caseBody"></div></section>
+  <aside id="panel" hidden></aside>
+</main>
+<footer>Gen Assist v0.1 · 2026-11-29 · data stays in your vault folder; nothing is sent anywhere.</footer>
+
+<dialog id="setupDlg"><form class="dlg" method="dialog" id="setupForm">
+  <h2>Set up a new case</h2>
+  <p class="muted">The folder <b id="setupFolder"></b> has no case note yet. This creates one, plus the folders Persons, Sources and Log.</p>
+  <div class="f"><label for="sTitle">Case name</label><input id="sTitle" required placeholder="e.g. Mary's unknown father"></div>
+  <div class="f"><label for="sQuestion">Research question</label><input id="sQuestion" placeholder="e.g. Who is the father of Mary, born 1923 in Melhus?"></div>
+  <div class="f"><label for="sFor">For</label><input id="sFor" placeholder="Client or family member"></div>
+  <div class="row"><button class="btn" value="cancel" formnovalidate>Not now</button><button class="btn primary" value="ok">Create the case</button></div>
+</form></dialog>
+
+<dialog id="importDlg"><div class="dlg" id="importBody"></div></dialog>
+<dialog id="pickDlg"><div class="dlg" id="pickBody"></div></dialog>
+
+<script>
+/* ===== util.js ===== */
+/* ---------------------------------------------------------------- small helpers */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad2 = n => String(n).padStart(2, "0");
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const nowISO = () => { const d = new Date(); return `${todayISO()}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
+const asList = v => Array.isArray(v) ? v : (v === undefined || v === null || v === "" ? [] : [v]);
+const asText = v => Array.isArray(v) ? v.join(", ") : (v ?? "");
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const yearOf = s => { const m = String(s ?? "").match(/\b(\d{4})\b/); return m ? m[1] : ""; };
+
+/* Obsidian links: [[Target]], [[Target|Alias]], [[Target#Heading]] */
+const LINK_RE = /\[\[([^\]|#\n]+)(?:#[^\]|\n]*)?(?:\|([^\]\n]*))?\]\]/g;
+const linkTargets = s => { const out = []; String(s ?? "").replace(LINK_RE, (_, t) => { out.push(t.trim()); return ""; }); return out; };
+const firstLink = v => linkTargets(asText(v))[0] || "";
+const toLink = name => name ? `[[${name}]]` : "";
+const stripLinks = s => String(s ?? "").replace(LINK_RE, (_, t, a) => (a || t).trim());
+function safeFileName(s) {
+  return stripLinks(s).replace(/[\\/:*?"<>|#^[\]]+/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "").slice(0, 100) || "Untitled";
+}
+
+/* ---------------------------------------------------------------- YAML front matter (the subset Obsidian writes; same as Horizons) */
+function unquote(v) {
+  v = v.trim();
+  if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) return v.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+  if (v.length >= 2 && v.startsWith("'") && v.endsWith("'")) return v.slice(1, -1).replace(/''/g, "'");
+  return v;
+}
+function splitInline(s) {
+  const out = []; let cur = "", q = null, depth = 0;
+  for (const ch of s) {
+    if (q) { cur += ch; if (ch === q) q = null; continue; }
+    if (ch === '"' || ch === "'") { q = ch; cur += ch; continue; }
+    if (ch === "[") depth++; if (ch === "]") depth--;
+    if (ch === "," && depth === 0) { out.push(cur); cur = ""; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur);
+  return out.map(unquote).filter(x => x !== "");
+}
+function parseNote(text) {
+  const t = text.replace(/^﻿/, "");
+  const m = t.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)([\s\S]*)$/);
+  if (!m) return { props: {}, keys: [], body: t.replace(/\s+$/, "") };
+  const props = {}, keys = [], emptyKeys = new Set();
+  let listKey = null;
+  for (const raw of m[1].split(/\r?\n/)) {
+    if (!raw.trim() || raw.trim().startsWith("#")) continue;
+    const item = raw.match(/^\s+-\s?(.*)$/) || (listKey && raw.match(/^-\s(.*)$/));
+    if (item && listKey) { const v = unquote(item[1]); if (v !== "") { props[listKey].push(v); emptyKeys.delete(listKey); } continue; }
+    const kv = raw.match(/^([^\s:][^:]*):(?:\s(.*)|)$/);
+    if (!kv) throw new Error(`unreadable property line: ${raw}`);
+    const k = kv[1].trim(), v = (kv[2] ?? "").trim();
+    if (!keys.includes(k)) keys.push(k);
+    listKey = null;
+    if (v === "") { props[k] = []; listKey = k; emptyKeys.add(k); }
+    else if (v.startsWith("[") && v.endsWith("]") && !v.startsWith("[[")) props[k] = splitInline(v.slice(1, -1));
+    else props[k] = unquote(v);
+  }
+  for (const k of emptyKeys) if (Array.isArray(props[k]) && props[k].length === 0) props[k] = "";
+  return { props, keys, body: m[2].replace(/^\r?\n/, "").replace(/\s+$/, "") };
+}
+function yamlScalar(v) {
+  const s = String(v ?? "");
+  if (s === "") return '""';
+  if (/^[A-Za-z0-9ÆØÅæøåÄÖÜäöüé][A-Za-z0-9ÆØÅæøåÄÖÜäöüé _./()+@-]*$/.test(s) && !/^(true|false|null|yes|no|~)$/i.test(s) && !s.includes(": ")) return s;
+  return '"' + s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, " ") + '"';
+}
+function serializeNote(props, keys, body) {
+  const order = [...keys, ...Object.keys(props).filter(k => !keys.includes(k))];
+  const lines = ["---"];
+  for (const k of order) {
+    if (!(k in props)) continue;
+    const v = props[k];
+    if (Array.isArray(v)) { if (!v.length) lines.push(`${k}: []`); else { lines.push(`${k}:`); for (const x of v) lines.push(`  - ${yamlScalar(x)}`); } }
+    else lines.push(v === "" || v === undefined || v === null ? `${k}:` : `${k}: ${yamlScalar(v)}`);
+  }
+  lines.push("---", "");
+  return lines.join("\n") + (body && body.trim() ? body.replace(/\s+$/, "") + "\n" : "");
+}
+
+/* ---------------------------------------------------------------- status line */
+function setStatus(html, kind) {
+  const s = $("status"); if (!s) return;
+  s.hidden = !html; s.className = "status " + (kind || ""); s.innerHTML = html || "";
+}
+
+/* ===== vault.js ===== */
+/* ---------------------------------------------------------------- the vault: one folder of Markdown notes per case
+   Copies the Horizons approach: the folder handle is kept in IndexedDB, every write first checks that the
+   file on disk is still the one we read, renames update links and keep the old name as an alias. */
+const FOLDERS = { person: "Persons", source: "Sources", log: "Log", case: "" };
+const vault = { root: null, notes: new Map(), byName: new Map(), byAlias: new Map(), writing: 0, scanning: false, demo: false };
+
+const allNotes = () => [...vault.notes.values()].filter(n => !n.error);
+const notesOf = type => allNotes().filter(n => n.type === type);
+const caseNote = () => notesOf("case")[0] || null;
+function resolve(target) {
+  if (!target) return null;
+  const k = String(target).trim().toLowerCase().replace(/\.md$/, "");
+  const base = k.includes("/") ? k.split("/").pop() : k;
+  return vault.byName.get(base) || vault.byAlias.get(base) || null;
+}
+const resolveProp = (n, key) => n ? resolve(firstLink(n.props[key])) : null;
+const resolveList = (n, key) => n ? asList(n.props[key]).flatMap(linkTargets).map(resolve).filter(Boolean) : [];
+
+function indexNotes() {
+  vault.byName.clear(); vault.byAlias.clear();
+  for (const n of allNotes()) vault.byName.set(n.name.toLowerCase(), n);
+  for (const n of allNotes()) for (const a of asList(n.props.aliases)) { const k = String(a).toLowerCase(); if (!vault.byName.has(k) && !vault.byAlias.has(k)) vault.byAlias.set(k, n); }
+}
+
+/* ---------------------------------------------------------------- remembered folders (IndexedDB) */
+function idb(mode, fn) {
+  return new Promise((res, rej) => {
+    try {
+      const rq = indexedDB.open("gen-assist", 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore("kv");
+      rq.onsuccess = () => { try { const tx = rq.result.transaction("kv", mode); const r = fn(tx.objectStore("kv")); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); } catch (e) { rej(e); } };
+      rq.onerror = () => rej(rq.error);
+    } catch (e) { rej(e); }
+  });
+}
+/* the recent vaults: [{ name, handle, opened }] – newest first */
+async function recentVaults() { try { return (await idb("readonly", st => st.get("recent"))) || []; } catch { return []; } }
+async function rememberVault(h) {
+  if (vault.demo) return;
+  const list = await recentVaults(), out = [{ name: h.name, handle: h, opened: Date.now() }];
+  for (const v of list) { let same = false; try { same = await v.handle.isSameEntry(h); } catch {} if (!same) out.push(v); }
+  try { await idb("readwrite", st => st.put(out.slice(0, 12), "recent")); } catch {}
+}
+async function forgetVault(i) { const list = await recentVaults(); list.splice(i, 1); try { await idb("readwrite", st => st.put(list, "recent")); } catch {} }
+async function permitted(h, ask) {
+  if (!h.queryPermission) return true;
+  let p = await h.queryPermission({ mode: "readwrite" });
+  if (p !== "granted" && ask) p = await h.requestPermission({ mode: "readwrite" });
+  return p === "granted";
+}
+
+/* ---------------------------------------------------------------- reading */
+async function readNoteFile(path, dirPath, dir, fileName, handle) {
+  const file = await handle.getFile();
+  const old = vault.notes.get(path);
+  if (old && old.lastModified === file.lastModified && old.size === file.size) return false;
+  const text = await file.text();
+  const n = { path, dirPath, dir, handle, fileName, name: fileName.replace(/\.md$/i, ""), lastModified: file.lastModified, size: file.size, text };
+  try { const p = parseNote(text); n.props = p.props; n.keys = p.keys; n.body = p.body; n.type = String(p.props.type || "note").toLowerCase(); }
+  catch (e) { n.error = e.message; n.props = {}; n.keys = []; n.body = ""; n.type = "?"; }
+  vault.notes.set(path, n);
+  return true;
+}
+async function scanVault() {
+  if (!vault.root || vault.scanning) return 0;
+  vault.scanning = true;
+  let changed = 0; const seen = new Set();
+  try {
+    const walk = async (dir, dirPath) => {
+      for await (const [name, h] of dir.entries()) {
+        if (name.startsWith(".")) continue;                    /* .obsidian, .trash */
+        const path = dirPath ? `${dirPath}/${name}` : name;
+        if (h.kind === "directory") await walk(h, path);
+        else if (/\.md$/i.test(name)) { seen.add(path); if (await readNoteFile(path, dirPath, dir, name, h)) changed++; }
+      }
+    };
+    await walk(vault.root, "");
+    for (const p of [...vault.notes.keys()]) if (!seen.has(p)) { vault.notes.delete(p); changed++; }
+    indexNotes();
+  } finally { vault.scanning = false; }
+  return changed;
+}
+
+/* ---------------------------------------------------------------- writing */
+class ConflictError extends Error { constructor(note) { super(`"${note.name}" was changed somewhere else (Obsidian or another PC) after it was read. It has been reloaded – please make your change again.`); this.note = note; } }
+async function writeFile(handle, text) { const w = await handle.createWritable(); await w.write(text); await w.close(); }
+async function dirFor(path, create = true) {
+  let d = vault.root;
+  for (const part of String(path).split("/").filter(Boolean)) d = await d.getDirectoryHandle(part, { create });
+  return d;
+}
+async function writeLock(fn) { while (vault.writing) await new Promise(r => setTimeout(r, 20)); vault.writing++; try { return await fn(); } finally { vault.writing--; } }
+
+/* Is the file on disk still the one we read? If not, re-read it and throw ConflictError. */
+async function assertUnchanged(n) {
+  const file = await n.handle.getFile();
+  if (file.lastModified === n.lastModified && file.size === n.size) return;
+  const text = await file.text();
+  if (text === n.text) { n.lastModified = file.lastModified; n.size = file.size; return; }
+  vault.notes.delete(n.path);
+  await readNoteFile(n.path, n.dirPath, n.dir, n.fileName, n.handle); indexNotes();
+  throw new ConflictError(vault.notes.get(n.path));
+}
+async function uniqueName(dir, base, taken) {
+  for (let i = 1; ; i++) {
+    const name = `${base}${i === 1 ? "" : ` (${i})`}.md`;
+    if (taken && taken.has(name.toLowerCase())) continue;
+    try { await dir.getFileHandle(name); } catch { return name; }
+  }
+}
+/* a new note in the folder for its kind; returns the note */
+async function createNote(type, base, props, keys, body, opts = {}) {
+  return writeLock(async () => {
+    const dirPath = opts.folder ?? FOLDERS[type] ?? "";
+    const dir = dirPath ? await dirFor(dirPath) : vault.root;
+    const fileName = await uniqueName(dir, safeFileName(base), opts.taken);
+    if (opts.taken) opts.taken.add(fileName.toLowerCase());
+    const handle = await dir.getFileHandle(fileName, { create: true });
+    await writeFile(handle, serializeNote(props, keys, body));
+    const path = dirPath ? `${dirPath}/${fileName}` : fileName;
+    await readNoteFile(path, dirPath, dir, fileName, handle);
+    if (!opts.noIndex) indexNotes();
+    return vault.notes.get(path);
+  });
+}
+/* change properties (and optionally the body) of a note – never without the conflict check */
+async function saveNote(n, changes, body) {
+  return writeLock(async () => {
+    await assertUnchanged(n);
+    const props = Object.assign({}, n.props, changes);
+    for (const [k, v] of Object.entries(changes)) if (v === undefined) delete props[k];
+    await writeFile(n.handle, serializeNote(props, n.keys, body === undefined ? n.body : body));
+    vault.notes.delete(n.path);
+    await readNoteFile(n.path, n.dirPath, n.dir, n.fileName, n.handle); indexNotes();
+    return vault.notes.get(n.path);
+  });
+}
+/* rename the file; every link to it follows, and the old name stays as an alias */
+async function renameNote(n, newBase) {
+  return writeLock(async () => {
+    newBase = safeFileName(newBase);
+    if (newBase === n.name) return { note: n, updated: 0, failed: [] };
+    const clash = vault.byName.get(newBase.toLowerCase());
+    if (clash && clash !== n) throw new Error(`There is already a note called "${newBase}".`);
+    await assertUnchanged(n);
+    const oldName = n.name, re = new RegExp(`\\[\\[${oldName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=[\\]|#])`, "gi");
+    const linkers = allNotes().filter(x => x !== n && linkTargets(x.text).some(t => t.toLowerCase() === oldName.toLowerCase()));
+    const props = Object.assign({}, n.props);
+    const al = asList(props.aliases).map(String); if (!al.some(a => a.toLowerCase() === oldName.toLowerCase())) props.aliases = [...al, oldName];
+    const keys = n.keys.includes("aliases") ? n.keys : [...n.keys, "aliases"];
+    const fileName = await uniqueName(n.dir, newBase), handle = await n.dir.getFileHandle(fileName, { create: true });
+    await writeFile(handle, serializeNote(props, keys, n.body).replace(re, `[[${fileName.replace(/\.md$/, "")}`));
+    await n.dir.removeEntry(n.fileName);
+    vault.notes.delete(n.path);
+    const path = n.dirPath ? `${n.dirPath}/${fileName}` : fileName;
+    await readNoteFile(path, n.dirPath, n.dir, fileName, handle);
+    let updated = 0; const failed = [];
+    for (const l of linkers) {
+      try {
+        await assertUnchanged(l);
+        const text = l.text.replace(re, `[[${fileName.replace(/\.md$/, "")}`);
+        if (text !== l.text) { await writeFile(l.handle, text); vault.notes.delete(l.path); await readNoteFile(l.path, l.dirPath, l.dir, l.fileName, l.handle); updated++; }
+      } catch { failed.push(l.name); }
+    }
+    indexNotes();
+    return { note: vault.notes.get(path), updated, failed };
+  });
+}
+
+/* ---------------------------------------------------------------- a new case vault */
+const CASE_KEYS = ["type", "title", "status", "question", "for", "mainPerson", "knownSide", "created"];
+async function setUpVault(title, question, forWhom) {
+  for (const f of Object.values(FOLDERS)) if (f) await dirFor(f);
+  const props = { type: "case", title, status: "open", question, for: forWhom, mainPerson: "", knownSide: "", created: todayISO() };
+  const body = "## Where we left off\n\n\n## Next steps\n\n- [ ] \n\n## Candidates for the father\n\n| Candidate | Status | Reason |\n| --- | --- | --- |\n";
+  return createNote("case", title, props, CASE_KEYS, body);
+}
+/* a log entry, linked to the case */
+async function addLog(title, result, details) {
+  const c = caseNote();
+  const props = { type: "log", date: todayISO(), case: c ? toLink(c.name) : "", result };
+  return createNote("log", `${todayISO()} ${title}`, props, ["type", "date", "case", "result"], details);
+}
+
+/* ===== gedcom.js ===== */
+/* ---------------------------------------------------------------- GEDCOM import
+   Reads a GEDCOM 5.5 / 5.5.1 file (as exported by Ancestry, MyHeritage, Geni, FamilySearch …) into
+   individuals and families, then turns each individual into a person note. */
+
+/* the text, whatever the file's encoding: UTF-8 (with or without BOM), UTF-16, or Windows-1252/ANSI */
+function decodeGedcom(buf) {
+  const b = new Uint8Array(buf);
+  if (b[0] === 0xFF && b[1] === 0xFE) return { text: new TextDecoder("utf-16le").decode(b), enc: "UTF-16" };
+  if (b[0] === 0xFE && b[1] === 0xFF) return { text: new TextDecoder("utf-16be").decode(b), enc: "UTF-16" };
+  const head = new TextDecoder("latin1").decode(b.slice(0, 4000));
+  const ch = (head.match(/\n\s*1\s+CHAR\s+(\S+)/i) || [])[1] || "";
+  if (/ANSI|WINDOWS|1252|IBMPC|ASCII/i.test(ch) && !/UTF/i.test(ch)) return { text: new TextDecoder("windows-1252").decode(b), enc: ch.toUpperCase() };
+  try { return { text: new TextDecoder("utf-8", { fatal: true }).decode(b), enc: ch.toUpperCase() || "UTF-8" }; }
+  catch { return { text: new TextDecoder("windows-1252").decode(b), enc: (ch || "unknown").toUpperCase() + " (read as Windows-1252)", odd: true }; }
+}
+
+/* lines → a tree of records: { tag, xref, value, kids: [] } */
+function parseGedcomTree(text) {
+  const top = [], stack = [];
+  for (const raw of text.replace(/^﻿/, "").split(/\r\n|\r|\n/)) {
+    const line = raw.replace(/^\s+/, "");
+    if (!line) continue;
+    const m = line.match(/^(\d+)\s+(?:(@[^@]+@)\s+)?(\S+)(?:\s(.*))?$/);
+    if (!m) continue;
+    const level = +m[1], node = { tag: m[3].toUpperCase(), xref: m[2] || "", value: m[4] ?? "", kids: [] };
+    if (node.tag === "CONC" || node.tag === "CONT") {
+      const parent = stack[level - 1];
+      if (parent) parent.value += (node.tag === "CONT" ? "\n" : "") + node.value;
+      continue;
+    }
+    stack.length = level; stack[level] = node;
+    if (level === 0) top.push(node); else if (stack[level - 1]) stack[level - 1].kids.push(node);
+  }
+  return top;
+}
+const kid = (n, tag) => n && n.kids.find(k => k.tag === tag);
+const kids = (n, tag) => n ? n.kids.filter(k => k.tag === tag) : [];
+const val = (n, tag) => { const k = kid(n, tag); return k ? k.value.trim() : ""; };
+
+/* GEDCOM dates → ISO where they are exact, readable text otherwise */
+const MONTHS = { JAN: "01", FEB: "02", MAR: "03", APR: "04", MAY: "05", JUN: "06", JUL: "07", AUG: "08", SEP: "09", OCT: "10", NOV: "11", DEC: "12" };
+function gedDate(s) {
+  s = String(s || "").trim().toUpperCase().replace(/\s+/g, " ");
+  if (!s) return "";
+  const one = t => {
+    let m = t.match(/^(\d{1,2}) ([A-Z]{3}) (\d{3,4})$/); if (m && MONTHS[m[2]]) return `${m[3].padStart(4, "0")}-${MONTHS[m[2]]}-${pad2(m[1])}`;
+    m = t.match(/^([A-Z]{3}) (\d{3,4})$/); if (m && MONTHS[m[1]]) return `${m[2].padStart(4, "0")}-${MONTHS[m[1]]}`;
+    m = t.match(/^(\d{3,4})$/); if (m) return m[1];
+    return t.toLowerCase();
+  };
+  let m = s.match(/^(ABT|ABOUT|CIRCA|CA|EST|CAL|BEF|AFT)\.? (.+)$/);
+  if (m) return `${{ ABT: "abt.", ABOUT: "abt.", CIRCA: "abt.", CA: "abt.", EST: "est.", CAL: "calc.", BEF: "bef.", AFT: "aft." }[m[1]]} ${one(m[2])}`;
+  m = s.match(/^BET (.+) AND (.+)$/); if (m) return `${one(m[1])}–${one(m[2])}`;
+  m = s.match(/^FROM (.+) TO (.+)$/); if (m) return `${one(m[1])}–${one(m[2])}`;
+  return one(s);
+}
+
+/* "Gravråk, Melhus, Sør-Trøndelag, Norway" → farm, parish, county (a best guess – editable later) */
+const COUNTRIES = /^(norway|norge|noreg|sweden|sverige|denmark|danmark|usa|united states( of america)?|america)$/i;
+function placeParts(place) {
+  const parts = String(place || "").split(",").map(s => s.trim()).filter(Boolean);
+  if (parts.length > 1 && COUNTRIES.test(parts[parts.length - 1])) parts.pop();
+  if (parts.length >= 3) return { farm: parts[0], parish: parts[1], county: parts[parts.length - 1] };
+  if (parts.length === 2) return { farm: "", parish: parts[0], county: parts[1] };
+  return { farm: "", parish: parts[0] || "", county: "" };
+}
+
+/* "Ole Olsen /Tronstad/" → given Ole, patronymic Olsen, farm name Tronstad */
+const PATRONYMIC = /(sen|søn|sön|son|ssøn|datter|dotter|dtr\.?|dattr)$/i;
+function splitName(nameRec) {
+  const raw = nameRec ? nameRec.value : "";
+  let given = val(nameRec, "GIVN"), surname = val(nameRec, "SURN");
+  const m = raw.match(/^([^/]*)\/([^/]*)\/?(.*)$/);
+  if (!given && !surname) {
+    if (m) { given = m[1].trim(); surname = m[2].trim(); } else given = raw.trim();
+  }
+  let patronymic = "", farm = surname;
+  const g = given.split(/\s+/).filter(Boolean);
+  if (g.length > 1 && PATRONYMIC.test(g[g.length - 1])) patronymic = g.pop();
+  if (!patronymic && farm && PATRONYMIC.test(farm) && !/\s/.test(farm)) { patronymic = farm; farm = ""; }
+  return { given: g.join(" "), patronymic, farm };
+}
+
+function parseGedcom(text) {
+  const recs = parseGedcomTree(text);
+  const indi = new Map(), fam = new Map(), warnings = [];
+  for (const r of recs) {
+    if (r.tag === "INDI" && r.xref) indi.set(r.xref, r);
+    else if (r.tag === "FAM" && r.xref) fam.set(r.xref, r);
+  }
+  const head = recs.find(r => r.tag === "HEAD");
+  const source = head ? (val(kid(head, "SOUR"), "NAME") || val(head, "SOUR")) : "";
+  const event = (r, ...tags) => { for (const t of tags) { const e = kid(r, t); if (e) return { date: gedDate(val(e, "DATE")), place: val(e, "PLAC"), tag: t }; } return null; };
+  const persons = new Map();
+  for (const [id, r] of indi) {
+    const nm = splitName(kid(r, "NAME"));
+    const birth = event(r, "BIRT"), bapt = event(r, "CHR", "BAPM"), death = event(r, "DEAT"), burial = event(r, "BURI"), emig = event(r, "EMIG");
+    persons.set(id, { id, ...nm, sex: val(r, "SEX").toUpperCase().slice(0, 1), birth, bapt, death, burial, emig,
+      famc: kids(r, "FAMC").map(k => ({ fam: k.value.trim(), pedi: val(k, "PEDI").toLowerCase() })), fams: kids(r, "FAMS").map(k => k.value.trim()),
+      note: kids(r, "NOTE").map(k => k.value.startsWith("@") ? "" : k.value).filter(Boolean).join("\n\n") });
+  }
+  const families = new Map();
+  for (const [id, r] of fam) {
+    const f = { id, husb: val(r, "HUSB"), wife: val(r, "WIFE"), chil: kids(r, "CHIL").map(k => k.value.trim()), marr: event(r, "MARR") };
+    for (const p of [f.husb, f.wife, ...f.chil]) if (p && !persons.has(p)) warnings.push(`Family ${id} points to ${p}, who isn't in the file.`);
+    families.set(id, f);
+  }
+  /* parents: the first birth family (not adopted/foster); partners: the other spouse in each own family */
+  for (const p of persons.values()) {
+    const fc = p.famc.find(x => !/adopt|foster/.test(x.pedi)) || p.famc[0];
+    const f = fc && families.get(fc.fam);
+    p.father = f && persons.has(f.husb) ? f.husb : ""; p.mother = f && persons.has(f.wife) ? f.wife : "";
+    p.partners = [];
+    for (const fid of p.fams) { const f2 = families.get(fid); if (!f2) continue; const o = f2.husb === p.id ? f2.wife : f2.husb; if (o && persons.has(o) && !p.partners.includes(o)) p.partners.push(o); }
+    /* a child listed only in the family record (no FAMC on the person) */
+  }
+  for (const f of families.values()) for (const c of f.chil) {
+    const p = persons.get(c); if (!p || p.father || p.mother) continue;
+    p.father = persons.has(f.husb) ? f.husb : ""; p.mother = persons.has(f.wife) ? f.wife : "";
+  }
+  return { persons, families, warnings, source };
+}
+
+/* the note name: full name + birth (or baptism) year */
+function personDisplayName(p) {
+  return [p.given || p.givenName, p.patronymic, p.farm || p.farmName].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() || "Unknown";
+}
+const PERSON_KEYS = ["type", "givenName", "patronymic", "farmName", "sex", "born", "birthPlace", "birthFarm", "birthParish", "birthCounty",
+  "baptised", "died", "deathPlace", "father", "mother", "partners", "emigrated", "treeLinks",
+  "cM", "segments", "estRelationship", "dnaCompany", "dnaUsername", "cluster", "thread", "hunch", "gedcomId", "aliases"];
+function personProps(p, nameOf) {
+  const birth = p.birth || p.bapt, bp = placeParts(birth ? birth.place : "");
+  return {
+    type: "person", givenName: p.given, patronymic: p.patronymic, farmName: p.farm, sex: p.sex,
+    born: birth ? birth.date : "", birthPlace: birth ? birth.place : "", birthFarm: bp.farm, birthParish: bp.parish, birthCounty: bp.county,
+    baptised: p.bapt ? p.bapt.date : "",
+    died: p.death ? p.death.date : (p.burial ? p.burial.date : ""), deathPlace: p.death ? p.death.place : (p.burial ? p.burial.place : ""),
+    father: p.father ? toLink(nameOf(p.father)) : "", mother: p.mother ? toLink(nameOf(p.mother)) : "",
+    partners: p.partners.map(x => toLink(nameOf(x))),
+    emigrated: p.emig ? [yearOf(p.emig.date), p.emig.place].filter(Boolean).join(" ") : "",
+    treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", thread: "", hunch: "",
+    gedcomId: p.id.replace(/@/g, ""), aliases: [],
+  };
+}
+
+/* What an import would do: the note name for each person, and who is already in the vault (same name) */
+function planImport(g) {
+  const names = new Map(), taken = new Set(allNotes().map(n => n.name.toLowerCase())), plannedNames = new Set(), existing = new Map();
+  for (const p of g.persons.values()) {
+    const year = yearOf((p.birth || p.bapt || {}).date);
+    const base = safeFileName(personDisplayName(p) + (year ? " " + year : ""));
+    const already = vault.byName.get(base.toLowerCase());
+    if (already && already.type === "person" && !plannedNames.has(base.toLowerCase())) { existing.set(p.id, already); names.set(p.id, already.name); plannedNames.add(base.toLowerCase()); continue; }
+    let name = base;
+    for (let i = 2; taken.has(name.toLowerCase()) || plannedNames.has(name.toLowerCase()); i++) name = `${base} (${i})`;
+    plannedNames.add(name.toLowerCase()); names.set(p.id, name);
+  }
+  return { names, existing };
+}
+async function importGedcom(g, fileName, onProgress) {
+  const plan = planImport(g), nameOf = id => plan.names.get(id);
+  let made = 0, i = 0;
+  const total = g.persons.size;
+  for (const p of g.persons.values()) {
+    i++;
+    if (!plan.existing.has(p.id)) {
+      const body = p.note ? `## Notes from the GEDCOM file\n\n${p.note}` : "";
+      await createNote("person", nameOf(p.id), personProps(p, nameOf), PERSON_KEYS, body, { noIndex: true });
+      made++;
+    }
+    if (onProgress && (i % 25 === 0 || i === total)) onProgress(i, total);
+  }
+  indexNotes();
+  const details = [`Imported **${fileName}**${g.source ? ` (from ${g.source})` : ""}.`, "",
+    `- ${plural(made, "new person note")}`, `- ${plural(plan.existing.size, "person")} already in the vault (same name and year) – left as they were`,
+    `- ${plural(g.families.size, "family")} read`];
+  if (g.warnings.length) details.push("", "Warnings:", ...g.warnings.slice(0, 50).map(w => `- ${w}`));
+  await addLog("GEDCOM import", `${made} persons added`, details.join("\n"));
+  return { made, skipped: plan.existing.size };
+}
+
+/* ===== tree.js ===== */
+/* ---------------------------------------------------------------- the family model (worked out from the notes, never stored) */
+const fam = { children: new Map(), side: new Map(), connector: new Set(), main: null };
+const fatherOf = n => { const f = resolveProp(n, "father"); return f && f.type === "person" ? f : null; };
+const motherOf = n => { const m = resolveProp(n, "mother"); return m && m.type === "person" ? m : null; };
+const partnersOf = n => {
+  const out = resolveList(n, "partners").filter(p => p.type === "person");
+  /* the other parent of a child counts as a partner too, even if not listed */
+  for (const c of childrenOf(n)) { const o = fatherOf(c) === n ? motherOf(c) : fatherOf(c); if (o && !out.includes(o)) out.push(o); }
+  for (const p of notesOf("person")) if (p !== n && resolveList(p, "partners").includes(n) && !out.includes(p)) out.push(p);
+  return out;
+};
+const childrenOf = n => fam.children.get(n.path) || [];
+const isMatch = n => !!String(n.props.cM ?? "").trim();
+const nameOf = n => personDisplayName({ given: n.props.givenName, patronymic: n.props.patronymic, farm: n.props.farmName }) || n.name;
+const lifeOf = n => { const b = yearOf(n.props.born) || (n.props.born ? "?" : ""), d = yearOf(n.props.died) || (n.props.died ? "?" : ""); return b || d ? `${b}–${d}` : ""; };
+const byBirth = (a, b) => String(yearOf(a.props.born) || "9999").localeCompare(String(yearOf(b.props.born) || "9999")) || nameOf(a).localeCompare(nameOf(b));
+
+function ancestorsOf(n, max = 40) {
+  const out = new Set(), walk = (p, d) => { if (!p || d > max || out.has(p)) return; out.add(p); walk(fatherOf(p), d + 1); walk(motherOf(p), d + 1); };
+  walk(fatherOf(n), 1); walk(motherOf(n), 1);
+  return out;
+}
+function descendantsOf(set) {
+  const out = new Set(), stack = [...set];
+  while (stack.length) { const p = stack.pop(); for (const c of childrenOf(p)) if (!out.has(c)) { out.add(c); stack.push(c); } }
+  return out;
+}
+function buildFamily() {
+  fam.children.clear(); fam.side.clear(); fam.connector.clear();
+  const people = notesOf("person");
+  for (const p of people) for (const par of [fatherOf(p), motherOf(p)]) if (par) { if (!fam.children.has(par.path)) fam.children.set(par.path, []); fam.children.get(par.path).push(p); }
+  for (const l of fam.children.values()) l.sort(byBirth);
+  const c = caseNote(); fam.main = c ? resolveProp(c, "mainPerson") : null;
+  const main = fam.main && fam.main.type === "person" ? fam.main : null;
+  if (!main) return;
+  /* paternal / maternal: anyone on the father's or mother's side – the ancestors and everyone descending from them */
+  const f = fatherOf(main), m = motherOf(main);
+  const pat = f ? new Set([f, ...ancestorsOf(f)]) : new Set(), mat = m ? new Set([m, ...ancestorsOf(m)]) : new Set();
+  const patAll = new Set([...pat, ...descendantsOf(pat)]), matAll = new Set([...mat, ...descendantsOf(mat)]);
+  for (const p of people) {
+    if (p === main) continue;
+    const a = patAll.has(p) && !pat.has(p) && matAll.has(p) ? "both" : pat.has(p) ? "paternal" : mat.has(p) ? "maternal" : patAll.has(p) && matAll.has(p) ? "both" : patAll.has(p) ? "paternal" : matAll.has(p) ? "maternal" : "";
+    if (a) fam.side.set(p.path, a);
+  }
+  /* connectors: the people on the line between the main person and each DNA match, through their common ancestors */
+  const mainUp = new Set([main, ...ancestorsOf(main)]);
+  for (const match of people.filter(isMatch)) {
+    const up = new Set([match, ...ancestorsOf(match)]);
+    const common = [...up].filter(a => mainUp.has(a));
+    for (const a of common) {
+      const below = descendantsOf(new Set([a]));
+      for (const x of up) if (x !== match && (x === a || below.has(x))) fam.connector.add(x.path);
+      for (const x of mainUp) if (x !== main && (x === a || below.has(x)) && ancestorsOf(main).has(x)) fam.connector.add(x.path);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- layouts */
+const CARD_W = 210, CARD_H = 74, COL_W = 270, ROW_H = 88, GAP_X = 24, GEN_H = 150;
+
+/* Horizontal: the root on the left, ancestors fanning out to the right */
+function layoutPedigree(root, maxGen, folded) {
+  const items = [], lines = []; let next = 0;
+  const place = (p, gen, role, childItem) => {
+    const it = { p, gen, role, x: gen * COL_W, y: 0 };
+    items.push(it);
+    const showParents = p && gen < maxGen && !folded.has(p.path);
+    const par = [];
+    if (showParents) {
+      const f = fatherOf(p), m = motherOf(p);
+      if (f || m || gen < maxGen) { par.push(place(f, gen + 1, "father", it)); par.push(place(m, gen + 1, "mother", it)); }
+    }
+    it.canFold = p && (fatherOf(p) || motherOf(p)) && gen < maxGen;
+    if (par.length) { it.y = (par[0].y + par[par.length - 1].y) / 2; for (const q of par) lines.push({ from: it, to: q, kind: "ped" }); }
+    else { it.y = next * ROW_H; next++; }
+    it.child = childItem;
+    return it;
+  };
+  place(root, 0, "root", null);
+  /* empty slots only one step beyond a known person */
+  return { items: items.filter(it => it.p || (it.child && it.child.p)), lines: lines.filter(l => l.to.p || l.from.p), mode: "pedigree" };
+}
+
+/* Vertical: a person (and partners) at the top, every descendant below – siblings, cousins and their children */
+function layoutFamily(top, maxDepth, folded) {
+  const items = [], lines = []; let cursor = 0;
+  const seenOnPath = new Set();
+  const shift = (node, d) => { node.x += d; for (const k of node.kids) shift(k, d); };
+  const place = (p, depth) => {
+    const partners = partnersOf(p), w = CARD_W + partners.length * (CARD_W + 8);
+    const node = { p, partners, depth, w, kids: [] }, start = cursor;
+    const kidsOf = (!folded.has(p.path) && depth < maxDepth && !seenOnPath.has(p)) ? childrenOf(p) : [];
+    seenOnPath.add(p);
+    node.kids = kidsOf.map(c => place(c, depth + 1));
+    seenOnPath.delete(p);
+    if (node.kids.length) {
+      const first = node.kids[0], last = node.kids[node.kids.length - 1];
+      const centre = (first.x + CARD_W / 2 + last.x + CARD_W / 2) / 2;
+      node.x = centre - w / 2;
+      if (node.x < start) { const d = start - node.x; shift(node, d); cursor += d; }
+      cursor = Math.max(cursor, node.x + w + GAP_X);
+    } else { node.x = cursor; cursor += w + GAP_X; }
+    node.canFold = childrenOf(p).length > 0 && depth < maxDepth;
+    return node;
+  };
+  const rootNode = place(top, 0);
+  const emit = node => {
+    const y = node.depth * GEN_H;
+    const it = { p: node.p, x: node.x, y, canFold: node.canFold, role: node.depth === 0 ? "top" : "" };
+    items.push(it);
+    node.partners.forEach((q, i) => { const pi = { p: q, x: node.x + (i + 1) * (CARD_W + 8), y, partner: true }; items.push(pi); lines.push({ from: it, to: pi, kind: "partner" }); });
+    for (const k of node.kids) { const ki = emit(k); lines.push({ from: it, to: ki, kind: "desc", partner: partnerFor(node, k.p, it) }); }
+    return it;
+  };
+  const partnerFor = (node, child, it) => { const o = fatherOf(child) === node.p ? motherOf(child) : fatherOf(child); const i = node.partners.indexOf(o); return i >= 0 ? i : -1; };
+  emit(rootNode);
+  return { items, lines, mode: "family" };
+}
+
+/* ---------------------------------------------------------------- drawing */
+function cardHtml(it) {
+  if (!it.p) {
+    const role = it.role === "father" ? "father" : "mother";
+    return `<div class="card empty" style="left:${it.x}px;top:${it.y}px" data-add="${role}" data-child="${esc(it.child.p.path)}" title="Add the ${role} of ${esc(nameOf(it.child.p))} – a new person or one already in the vault">＋ Add ${role}</div>`;
+  }
+  const n = it.p, side = fam.side.get(n.path) || "", main = fam.main === n;
+  const pills = [];
+  if (main) pills.push(`<span class="pill main" title="The main person of this case">Main</span>`);
+  if (side === "paternal") pills.push(`<span class="pill pat" title="On the main person's father's side">Paternal</span>`);
+  if (side === "maternal") pills.push(`<span class="pill mat" title="On the main person's mother's side">Maternal</span>`);
+  if (side === "both") pills.push(`<span class="pill both" title="Related through both the father's and the mother's side">Both sides</span>`);
+  if (isMatch(n)) pills.push(`<span class="pill dna" title="DNA match – shared cM and estimated relationship">🧬 ${esc(n.props.cM)} cM${n.props.estRelationship ? " · " + esc(n.props.estRelationship) : ""}</span>`);
+  else if (fam.connector.has(n.path)) pills.push(`<span class="pill link" title="Connector – on the line between the main person and a DNA match">Connector</span>`);
+  if (String(n.props.thread || "").trim()) pills.push(`<span class="pill thread" title="Loose thread: ${esc(n.props.thread)}">Loose thread</span>`);
+  if (String(n.props.emigrated || "").trim()) pills.push(`<span class="pill emig" title="Emigrated: ${esc(n.props.emigrated)}">✈ ${esc(n.props.emigrated)}</span>`);
+  if (it.dup) pills.push(`<span class="pill dup" title="Pedigree collapse – this person appears ${it.dup} times in this tree">↺ ×${it.dup}</span>`);
+  const place = n.props.birthParish || n.props.birthPlace || "";
+  const fold = it.canFold ? `<button class="fold" data-fold="${esc(n.path)}" title="${it.folded ? "Show" : "Hide"} this branch">${it.folded ? "+" : "−"}</button>` : "";
+  return `<div class="card sex-${esc(String(n.props.sex || "").toLowerCase())} ${side} ${main ? "is-main" : ""} ${it.partner ? "partner" : ""} ${state.sel === n.path ? "sel" : ""}" style="left:${it.x}px;top:${it.y}px" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – click to see and edit">
+    <div class="nm">${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}${place ? " · " + esc(place) : ""}</div><div class="pills">${pills.join("")}</div>${fold}</div>`;
+}
+function linePath(l, mode) {
+  const a = l.from, b = l.to;
+  if (l.kind === "ped") { const x1 = a.x + CARD_W, y1 = a.y + CARD_H / 2, x2 = b.x, y2 = b.y + CARD_H / 2, mx = (x1 + x2) / 2; return `M${x1},${y1} H${mx} V${y2} H${x2}`; }
+  if (l.kind === "partner") { const y = a.y + CARD_H / 2; return `M${a.x + CARD_W},${y} H${b.x}`; }
+  const sx = l.partner >= 0 ? a.x + CARD_W + 4 + l.partner * (CARD_W + 8) : a.x + CARD_W / 2, sy = l.partner >= 0 ? a.y + CARD_H / 2 : a.y + CARD_H;
+  const x2 = b.x + CARD_W / 2, y2 = b.y, my = a.y + CARD_H + (GEN_H - CARD_H) / 2;
+  return `M${sx},${sy} V${my} H${x2} V${y2}`;
+}
+function renderTree(layout) {
+  /* pedigree collapse: the same person drawn more than once */
+  const count = new Map(); for (const it of layout.items) if (it.p) count.set(it.p.path, (count.get(it.p.path) || 0) + 1);
+  for (const it of layout.items) { if (it.p && count.get(it.p.path) > 1) it.dup = count.get(it.p.path); if (it.p) it.folded = state.folded.has(it.p.path); }
+  const maxX = Math.max(0, ...layout.items.map(i => i.x)) + CARD_W + 40, maxY = Math.max(0, ...layout.items.map(i => i.y)) + CARD_H + 40;
+  const st = $("stage");
+  st.style.width = maxX + "px"; st.style.height = maxY + "px";
+  st.innerHTML = `<svg class="lines" width="${maxX}" height="${maxY}">${layout.lines.map(l => `<path class="${l.kind}${l.to.p ? "" : " dashed"}" d="${linePath(l, layout.mode)}"/>`).join("")}</svg>` + layout.items.map(cardHtml).join("");
+  state.bounds = { w: maxX, h: maxY };
+  applyView();
+}
+
+/* ---------------------------------------------------------------- zoom and pan, like an Obsidian canvas */
+function applyView() { const v = state.view; $("stage").style.transform = `translate(${v.x}px,${v.y}px) scale(${v.k})`; $("zoomPct").textContent = Math.round(v.k * 100) + "%"; }
+function fitView() {
+  const vp = $("viewport").getBoundingClientRect(), b = state.bounds || { w: 1, h: 1 };
+  const k = Math.min(1.2, Math.max(0.15, Math.min((vp.width - 40) / b.w, (vp.height - 40) / b.h)));
+  state.view = { k, x: (vp.width - b.w * k) / 2, y: Math.max(20, (vp.height - b.h * k) / 2) }; applyView();
+}
+function zoomAt(f, cx, cy) {
+  const v = state.view, k = Math.min(2.5, Math.max(0.1, v.k * f));
+  v.x = cx - (cx - v.x) * (k / v.k); v.y = cy - (cy - v.y) * (k / v.k); v.k = k; applyView();
+}
+function centreOn(path) {
+  const el = document.querySelector(`#stage .card[data-path="${CSS.escape(path)}"]`); if (!el) return;
+  const vp = $("viewport").getBoundingClientRect(), v = state.view;
+  v.x = vp.width / 2 - (parseFloat(el.style.left) + CARD_W / 2) * v.k; v.y = vp.height / 2 - (parseFloat(el.style.top) + CARD_H / 2) * v.k; applyView();
+}
+function wirePanZoom() {
+  const vp = $("viewport");
+  vp.addEventListener("wheel", e => { e.preventDefault(); const r = vp.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  let drag = null;
+  vp.addEventListener("pointerdown", e => { if (e.target.closest(".card")) return; drag = { x: e.clientX, y: e.clientY, vx: state.view.x, vy: state.view.y }; vp.setPointerCapture(e.pointerId); vp.classList.add("grabbing"); });
+  vp.addEventListener("pointermove", e => { if (!drag) return; state.view.x = drag.vx + e.clientX - drag.x; state.view.y = drag.vy + e.clientY - drag.y; applyView(); });
+  const end = () => { drag = null; vp.classList.remove("grabbing"); };
+  vp.addEventListener("pointerup", end); vp.addEventListener("pointercancel", end);
+}
+
+/* ===== app.js ===== */
+/* ---------------------------------------------------------------- app state and start-up */
+const state = { tab: "tree", mode: "pedigree", gens: 5, depth: 4, top: "", root: "", sel: "", folded: new Set(), view: { x: 20, y: 20, k: 1 }, dirty: false, bounds: null };
+let busy = false;
+
+function show(id, on) { $(id).hidden = !on; }
+function setTab(t) {
+  state.tab = t;
+  for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === t));
+  show("treeView", t === "tree"); show("peopleView", t === "people"); show("caseView", t === "case");
+  render();
+}
+
+/* ---------------------------------------------------------------- opening a vault */
+async function openVault(h, ask) {
+  if (!(await permitted(h, ask))) {
+    vault.pending = h; show("reconnectBtn", true);
+    $("vaultChip").innerHTML = `Vault <b>${esc(h.name)}</b> – needs your permission`;
+    return false;
+  }
+  vault.root = h; vault.notes.clear(); state.sel = ""; state.root = ""; state.top = ""; state.folded.clear();
+  show("reconnectBtn", false);
+  await rememberVault(h);
+  setStatus(`Reading <b>${esc(h.name)}</b>…`);
+  await refresh(true);
+  show("startView", false); show("tabs", true); show("search", true); show("importBtn", true); $("panel").hidden = true;
+  setTab("tree");
+  if (!caseNote()) { $("setupFolder").textContent = h.name; $("sTitle").value = ""; $("sQuestion").value = ""; $("sFor").value = ""; $("setupDlg").showModal(); }
+  return true;
+}
+async function refresh(first, manual) {
+  if (!vault.root || busy || vault.writing) return;
+  busy = true;
+  try {
+    const changed = await scanVault();
+    const persons = notesOf("person").length, bad = [...vault.notes.values()].filter(n => n.error);
+    $("vaultChip").innerHTML = `<b>${esc(vault.root.name)}</b> · ${plural(persons, "person")}`;
+    if (first) setStatus(bad.length ? `${plural(bad.length, "note")} couldn't be read: ${bad.slice(0, 5).map(n => `<b>${esc(n.name)}</b> (${esc(n.error)})`).join(", ")}` : "", bad.length ? "warn" : "");
+    if ((changed && !state.dirty) || first) render();
+    if (manual) setStatus(changed ? `${plural(changed, "note")} changed.` : "No changes.", "ok");
+  } catch (e) { setStatus("Couldn't read the vault: " + esc(e.message), "err"); }
+  finally { busy = false; }
+}
+setInterval(() => { if (vault.root && document.visibilityState === "visible") refresh(false); }, 30000);
+
+async function renderRecent() {
+  const list = await recentVaults();
+  $("recentBox").innerHTML = list.length ? `<h3>Recent vaults</h3><div class="picklist">${list.map((v, i) => `<button type="button" data-recent="${i}" title="Open ${esc(v.name)} again">📁 <b>${esc(v.name)}</b> <span class="muted">– opened ${new Date(v.opened).toLocaleDateString()}</span></button>`).join("")}</div>` : "";
+  for (const b of document.querySelectorAll("[data-recent]")) b.addEventListener("click", async () => { const v = (await recentVaults())[+b.dataset.recent]; if (v) await openVault(v.handle, true); });
+}
+async function pickFolder() {
+  if (!window.showDirectoryPicker) { setStatus("This browser can't open folders. Use <b>Edge</b> or <b>Chrome</b> on a PC and open this file directly.", "err"); return; }
+  try { await openVault(await window.showDirectoryPicker({ id: "gen-assist-vault", mode: "readwrite" }), true); }
+  catch (e) { if (e.name !== "AbortError") setStatus("Couldn't open the folder: " + esc(e.message), "err"); }
+}
+
+/* ---------------------------------------------------------------- rendering */
+function render() {
+  if (!vault.root) return;
+  buildFamily();
+  $("vaultChip").innerHTML = `<b>${esc(vault.root.name)}</b> · ${plural(notesOf("person").length, "person")}`;
+  const dl = $("searchList"); dl.innerHTML = notesOf("person").map(p => `<option value="${esc(p.name)}">`).join("");
+  if (state.tab === "tree") renderTreeView();
+  if (state.tab === "people") renderPeople();
+  if (state.tab === "case") renderCase();
+  if (state.sel && !state.dirty) renderPanel();
+}
+function renderTreeView() {
+  const people = notesOf("person"), empty = $("treeEmpty"), c = caseNote();
+  show("gensBox", state.mode === "pedigree"); show("topBox", state.mode === "family"); show("depthBox", state.mode === "family");
+  for (const b of document.querySelectorAll("#modeSeg button")) b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode));
+  const main = fam.main && fam.main.type === "person" ? fam.main : null;
+  if (!people.length || !main) {
+    $("stage").innerHTML = ""; empty.hidden = false;
+    empty.innerHTML = !people.length
+      ? `<div class="box start"><h2>No people yet</h2><p>Start with a GEDCOM file exported from Ancestry or MyHeritage.</p><button class="btn primary" id="impHere">Import GEDCOM</button></div>`
+      : `<div class="box start"><h2>Choose the main person</h2><p>The tree is drawn from the main person's point of view: usually the person whose unknown parent you're looking for, or the one who took the DNA test.</p><button class="btn primary" id="mainHere">Choose the main person</button></div>`;
+    const ih = $("impHere"); if (ih) ih.addEventListener("click", () => $("gedFile").click());
+    const mh = $("mainHere"); if (mh) mh.addEventListener("click", chooseMain);
+    if (!c) empty.innerHTML += `<p class="muted start">No case note yet – <button class="lnk" id="setupHere">set up the case</button>.</p>`;
+    const sh = $("setupHere"); if (sh) sh.addEventListener("click", () => { $("setupFolder").textContent = vault.root.name; $("setupDlg").showModal(); });
+    return;
+  }
+  empty.hidden = true;
+  let layout;
+  if (state.mode === "pedigree") {
+    const root = (state.root && vault.notes.get(state.root)) || main;
+    layout = layoutPedigree(root, state.gens - 1, state.folded);
+  } else {
+    fillTopSelect(main);
+    const top = vault.notes.get(state.top) || main;
+    layout = layoutFamily(top, state.depth, state.folded);
+  }
+  const first = !state.bounds;
+  renderTree(layout);
+  if (first || state.refit) { state.refit = false; fitView(); }
+}
+/* the "From" list in the family view: the main person's ancestors, nearest first */
+function fillTopSelect(main) {
+  const opts = [], seen = new Set(), walk = (p, label, d) => {
+    if (!p || seen.has(p) || d > 8) return; seen.add(p);
+    opts.push({ p, label: `${label}: ${nameOf(p)} ${lifeOf(p)}`, d });
+    walk(fatherOf(p), d === 0 ? "Father" : "Ancestor", d + 1); walk(motherOf(p), d === 0 ? "Mother" : "Ancestor", d + 1);
+  };
+  walk(main, "Main person", 0);
+  const gen = d => d === 0 ? "Main person" : d === 1 ? "Parents" : d === 2 ? "Grandparents" : d === 3 ? "Great-grandparents" : `${"Great-".repeat(d - 2)}grandparents`;
+  if (!state.top || !vault.notes.get(state.top)) { const gp = opts.find(o => o.d === 2) || opts.find(o => o.d === 1) || opts[0]; state.top = gp.p.path; }
+  const cur = vault.notes.get(state.top);
+  if (cur && !opts.some(o => o.p === cur)) opts.push({ p: cur, label: `${nameOf(cur)} ${lifeOf(cur)}`, d: 99 });
+  const groups = new Map(); for (const o of opts) { const g = o.d === 99 ? "Chosen" : gen(o.d); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(o); }
+  $("topSel").innerHTML = [...groups].map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(o => `<option value="${esc(o.p.path)}" ${o.p.path === state.top ? "selected" : ""}>${esc(nameOf(o.p) + " " + lifeOf(o.p))}</option>`).join("")}</optgroup>`).join("");
+}
+
+function renderPeople() {
+  const q = $("search").value.trim().toLowerCase();
+  const people = notesOf("person").filter(p => !q || p.name.toLowerCase().includes(q) || String(p.props.birthPlace || "").toLowerCase().includes(q)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  const nm = n => n ? esc(nameOf(n)) : "";
+  $("peopleBody").innerHTML = `<p class="muted">${plural(people.length, "person")}${q ? ` matching “${esc(q)}”` : ""}. Click a row to open the person in the tree.</p>
+    <table class="list"><thead><tr><th>Name</th><th>Born</th><th>Birth place</th><th>Died</th><th>Father</th><th>Mother</th><th>Side</th></tr></thead><tbody>
+    ${people.map(p => `<tr class="clk" data-path="${esc(p.path)}"><td>${esc(nameOf(p))}</td><td>${esc(p.props.born || "")}</td><td>${esc(p.props.birthPlace || "")}</td><td>${esc(p.props.died || "")}</td><td>${nm(fatherOf(p))}</td><td>${nm(motherOf(p))}</td><td>${esc(fam.side.get(p.path) || (fam.main === p ? "main" : ""))}</td></tr>`).join("")}
+    </tbody></table>`;
+  for (const tr of document.querySelectorAll("#peopleBody tr.clk")) tr.addEventListener("click", () => openPerson(tr.dataset.path, true));
+}
+function renderCase() {
+  const c = caseNote();
+  if (!c) { $("caseBody").innerHTML = `<div class="box start"><h2>No case note</h2><p>This vault has no case note yet.</p><button class="btn primary" id="setupCase">Set up the case</button></div>`; $("setupCase").addEventListener("click", () => { $("setupFolder").textContent = vault.root.name; $("setupDlg").showModal(); }); return; }
+  const main = resolveProp(c, "mainPerson"), logs = notesOf("log").sort((a, b) => String(b.props.date || "").localeCompare(String(a.props.date || "")) || b.name.localeCompare(a.name));
+  const opt = v => ["open", "waiting", "solved", "paused"].map(s => `<option ${s === v ? "selected" : ""}>${s}</option>`).join("");
+  $("caseBody").innerHTML = `<div class="box"><h2 style="margin-top:0">${esc(c.props.title || c.name)}</h2>
+      <div class="f"><label for="cQ">Research question</label><input id="cQ" value="${esc(c.props.question || "")}"></div>
+      <div class="f"><label for="cFor">For</label><input id="cFor" value="${esc(c.props.for || "")}"></div>
+      <div class="f"><label for="cSt">Status</label><select id="cSt">${opt(c.props.status || "open")}</select></div>
+      <div class="f"><label>Main person</label><div>${main ? `<button class="lnk" id="cMain">${esc(nameOf(main))} ${esc(lifeOf(main))}</button>` : "<span class='muted'>not chosen</span>"} <button class="btn small" id="cPick">Choose…</button></div></div>
+      <div class="actions"><button class="btn primary" id="cSave">Save</button></div></div>
+    <div class="box"><h3 style="margin-top:0">The case note</h3><p class="muted">Where we left off, next steps and the candidate list – edit them in Obsidian for now.</p><pre class="body">${esc(c.body)}</pre></div>
+    <div class="box"><h3 style="margin-top:0">Log</h3>${logs.length ? `<table class="list"><thead><tr><th>Date</th><th>Entry</th><th>Result</th></tr></thead><tbody>${logs.map(l => `<tr><td>${esc(l.props.date || "")}</td><td>${esc(l.name.replace(/^\d{4}-\d{2}-\d{2}\s*/, ""))}<div class="muted" style="font-size:.82rem;white-space:pre-wrap">${esc(l.body)}</div></td><td>${esc(l.props.result || "")}</td></tr>`).join("")}</tbody></table>` : "<p class='muted'>Nothing logged yet.</p>"}</div>`;
+  $("cSave").addEventListener("click", async () => {
+    try { await saveNote(c, { question: $("cQ").value.trim(), for: $("cFor").value.trim(), status: $("cSt").value }); setStatus("Case saved.", "ok"); render(); }
+    catch (e) { setStatus(esc(e.message), "err"); render(); }
+  });
+  $("cPick").addEventListener("click", chooseMain);
+  const cm = $("cMain"); if (cm) cm.addEventListener("click", () => openPerson(main.path, true));
+}
+
+/* ---------------------------------------------------------------- the person panel */
+const FIELDS = [
+  ["Name", [["givenName", "Given name(s)"], ["patronymic", "Patronymic"], ["farmName", "Farm / surname"], ["sex", "Sex", ["", "M", "F", "U"]]]],
+  ["Life", [["born", "Born"], ["birthPlace", "Birth place"], ["birthFarm", "Birth farm"], ["birthParish", "Birth parish"], ["birthCounty", "Birth county"], ["baptised", "Baptised"], ["died", "Died"], ["deathPlace", "Death place"], ["emigrated", "Emigrated (year, country)"]]],
+  ["DNA", [["cM", "Shared cM"], ["segments", "Segments"], ["estRelationship", "Est. relationship"], ["dnaCompany", "Company"], ["dnaUsername", "Username"], ["cluster", "Cluster"]]],
+  ["Research", [["thread", "Loose thread status"], ["hunch", "Hunch"]]],
+];
+function openPerson(path, centre) {
+  state.sel = path; state.dirty = false;
+  if (centre && state.tab !== "tree") setTab("tree"); else render();
+  renderPanel();
+  if (centre) { const n = vault.notes.get(path); if (n && !document.querySelector(`#stage .card[data-path="${CSS.escape(path)}"]`)) { state.root = path; state.mode = "pedigree"; render(); } centreOn(path); }
+}
+function renderPanel() {
+  const n = vault.notes.get(state.sel), P = $("panel");
+  if (!n) { P.hidden = true; return; }
+  P.hidden = false;
+  const link = x => x ? `<button class="lnk" data-go="${esc(x.path)}">${esc(nameOf(x))}</button> <span class="muted">${esc(lifeOf(x))}</span>` : "";
+  const f = fatherOf(n), m = motherOf(n), kids = childrenOf(n), parts = partnersOf(n);
+  const sibs = new Set(); for (const par of [f, m]) if (par) for (const c of childrenOf(par)) if (c !== n) sibs.add(c);
+  const links = asList(n.props.treeLinks).map(String).filter(Boolean);
+  const host = u => { try { const h = new URL(u).hostname.replace(/^www\./, ""); return /ancestry/.test(h) ? "Ancestry" : /myheritage/.test(h) ? "MyHeritage" : /familysearch/.test(h) ? "FamilySearch" : /geni/.test(h) ? "Geni" : h; } catch { return "Link"; } };
+  const back = allNotes().filter(x => x !== n && x.type !== "person" && linkTargets(x.text).some(t => resolve(t) === n));
+  P.innerHTML = `<div class="panel-head"><h2>${esc(nameOf(n))}</h2><button class="btn small" id="pClose" title="Close the panel">✕</button></div>
+    <div class="muted" style="font-size:.85rem">${esc(n.name)}.md · ${esc(fam.main === n ? "main person" : fam.side.get(n.path) || "not related to the main person (yet)")}</div>
+    <div class="actions">
+      ${fam.main !== n ? `<button class="btn small" id="pMain" title="Draw the tree from this person's point of view">Set as main person</button>` : ""}
+      <button class="btn small" id="pRoot" title="Show this person's ancestors">Ancestors from here</button>
+      <button class="btn small" id="pTop" title="Show everyone descending from this person">Family from here</button>
+    </div>
+    ${links.length ? `<div class="actions">${links.map(u => `<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))} ↗</a>`).join("")}</div>` : ""}
+    <fieldset><legend>Family</legend>
+      <div class="rel">Father: ${f ? link(f) : `<button class="lnk" data-addrel="father">＋ add</button>`}</div>
+      <div class="rel">Mother: ${m ? link(m) : `<button class="lnk" data-addrel="mother">＋ add</button>`}</div>
+      ${parts.length ? `<div class="rel">Partner${parts.length > 1 ? "s" : ""}: ${parts.map(link).join(", ")}</div>` : ""}
+      ${kids.length ? `<div class="rel">Children: ${kids.map(link).join(", ")}</div>` : ""}
+      ${sibs.size ? `<div class="rel">Siblings: ${[...sibs].sort(byBirth).map(link).join(", ")}</div>` : ""}
+    </fieldset>
+    <form id="pForm">${FIELDS.map(([g, fs]) => `<fieldset><legend>${g}</legend>${fs.map(([k, label, opts]) => `<div class="f"><label for="p_${k}">${esc(label)}</label>${opts
+      ? `<select id="p_${k}" name="${k}">${opts.map(o => `<option ${String(n.props[k] || "") === o ? "selected" : ""}>${o}</option>`).join("")}</select>`
+      : `<input id="p_${k}" name="${k}" value="${esc(asText(n.props[k]))}">`}</div>`).join("")}</fieldset>`).join("")}
+      <fieldset><legend>Family trees online</legend><textarea class="wide" name="treeLinks" id="p_treeLinks" style="min-height:50px" placeholder="One web address per line">${esc(links.join("\n"))}</textarea></fieldset>
+      <fieldset><legend>Notes</legend><textarea class="wide" name="body" id="p_body">${esc(n.body)}</textarea></fieldset>
+      <div class="actions"><button class="btn primary" type="submit" id="pSave">Save</button><span class="muted" id="pHint" style="font-size:.82rem"></span></div>
+    </form>
+    ${back.length ? `<fieldset><legend>Linked from</legend>${back.map(b => `<div class="rel">${esc(b.name)} <span class="muted">(${esc(b.type)})</span></div>`).join("")}</fieldset>` : ""}`;
+  $("pClose").addEventListener("click", () => { state.sel = ""; state.dirty = false; P.hidden = true; render(); });
+  const pm = $("pMain"); if (pm) pm.addEventListener("click", () => setMain(n));
+  $("pRoot").addEventListener("click", () => { state.root = n.path; state.mode = "pedigree"; state.refit = true; render(); });
+  $("pTop").addEventListener("click", () => { state.top = n.path; state.mode = "family"; state.refit = true; render(); });
+  for (const b of P.querySelectorAll("[data-go]")) b.addEventListener("click", () => openPerson(b.dataset.go, true));
+  for (const b of P.querySelectorAll("[data-addrel]")) b.addEventListener("click", () => addParent(n, b.dataset.addrel));
+  $("pForm").addEventListener("input", () => { state.dirty = true; $("pHint").textContent = "Not saved yet"; });
+  $("pForm").addEventListener("submit", e => { e.preventDefault(); savePerson(n); });
+}
+async function savePerson(n) {
+  const fd = new FormData($("pForm")), changes = {};
+  for (const [, fs] of FIELDS) for (const [k] of fs) changes[k] = String(fd.get(k) ?? "").trim();
+  changes.treeLinks = String(fd.get("treeLinks") || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  try {
+    let saved = await saveNote(n, changes, String(fd.get("body") || ""));
+    /* the file name follows the name and birth year; links follow the file name */
+    const year = yearOf(saved.props.born);
+    const want = safeFileName(personDisplayName({ given: saved.props.givenName, patronymic: saved.props.patronymic, farm: saved.props.farmName }) + (year ? " " + year : ""));
+    const curBase = saved.name.replace(/ \(\d+\)$/, "");
+    let msg = "Saved.";
+    if (want !== curBase) {
+      let target = want; for (let i = 2; vault.byName.get(target.toLowerCase()) && vault.byName.get(target.toLowerCase()) !== saved; i++) target = `${want} (${i})`;
+      const r = await renameNote(saved, target); saved = r.note;
+      msg = `Saved and renamed to <b>${esc(saved.name)}</b> – ${plural(r.updated, "link")} updated${r.failed.length ? `; couldn't update ${esc(r.failed.join(", "))}` : ""}.`;
+    }
+    state.sel = saved.path; state.dirty = false; setStatus(msg, "ok"); render();
+  } catch (e) { state.dirty = false; setStatus(esc(e.message), "err"); render(); }
+}
+async function setMain(n) {
+  const c = caseNote();
+  if (!c) { setStatus("Set up the case first (Case tab).", "warn"); return; }
+  try { await saveNote(c, { mainPerson: toLink(n.name) }); state.root = ""; state.top = ""; state.refit = true; state.mode = "pedigree"; setStatus(`<b>${esc(nameOf(n))}</b> is now the main person.`, "ok"); render(); }
+  catch (e) { setStatus(esc(e.message), "err"); }
+}
+
+/* ---------------------------------------------------------------- picking a person (main person, a parent) */
+function pickPerson(title, intro, onPick, opts = {}) {
+  const dlg = $("pickDlg");
+  $("pickBody").innerHTML = `<h2>${esc(title)}</h2><p class="muted">${intro}</p>
+    <input id="pickQ" placeholder="Type a name, a year or a place…" style="width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:8px" autocomplete="off">
+    <div class="picklist" id="pickList"></div>
+    ${opts.create ? `<fieldset><legend>Or add a new person</legend>
+      <div class="f"><label for="nGiven">Given name(s)</label><input id="nGiven"></div>
+      <div class="f"><label for="nPatr">Patronymic</label><input id="nPatr"></div>
+      <div class="f"><label for="nFarm">Farm / surname</label><input id="nFarm"></div>
+      <div class="f"><label for="nBorn">Born</label><input id="nBorn" placeholder="e.g. 1890 or 1890-05-17"></div>
+      <div class="actions"><button class="btn primary" id="nCreate">Add new person</button></div></fieldset>` : ""}
+    <div class="row"><button class="btn" id="pickCancel">Cancel</button></div>`;
+  const list = () => {
+    const words = $("pickQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const all = notesOf("person").filter(p => !opts.exclude || !opts.exclude.includes(p));
+    const hits = all.filter(p => { const s = `${p.name} ${p.props.birthPlace || ""}`.toLowerCase(); return words.every(w => s.includes(w)); }).sort((a, b) => nameOf(a).localeCompare(nameOf(b))).slice(0, 60);
+    $("pickList").innerHTML = hits.length ? hits.map(p => `<button type="button" data-pick="${esc(p.path)}"><b>${esc(nameOf(p))}</b> <span class="muted">${esc(lifeOf(p))} ${esc(p.props.birthPlace || "")}</span></button>`).join("") : `<div class="muted" style="padding:8px">${all.length ? "No match." : "No people in the vault yet."}</div>`;
+    for (const b of $("pickList").querySelectorAll("[data-pick]")) b.addEventListener("click", () => { dlg.close(); onPick(vault.notes.get(b.dataset.pick)); });
+  };
+  $("pickQ").addEventListener("input", list);
+  if (opts.create) {
+    const sync = () => { $("pickQ").value = [$("nGiven").value, $("nPatr").value, $("nFarm").value].join(" ").trim(); list(); };   /* the duplicate check as you type */
+    for (const id of ["nGiven", "nPatr", "nFarm"]) $(id).addEventListener("input", sync);
+    $("nCreate").addEventListener("click", async () => {
+      const given = $("nGiven").value.trim(), patronymic = $("nPatr").value.trim(), farm = $("nFarm").value.trim(), born = $("nBorn").value.trim();
+      if (!given && !farm) { $("nGiven").focus(); return; }
+      dlg.close(); await opts.create({ given, patronymic, farm, born });
+    });
+  }
+  $("pickCancel").addEventListener("click", () => dlg.close());
+  list(); dlg.showModal(); $("pickQ").focus();
+}
+function chooseMain() {
+  pickPerson("Choose the main person", "Whose tree is this? Usually the person whose unknown parent you're looking for, or the DNA tester.", setMain);
+}
+function addParent(child, role) {
+  const link = async p => {
+    try { await saveNote(vault.notes.get(child.path), { [role]: toLink(p.name) }); setStatus(`<b>${esc(nameOf(p))}</b> added as ${role} of <b>${esc(nameOf(child))}</b>.`, "ok"); }
+    catch (e) { setStatus(esc(e.message), "err"); }
+    render();
+  };
+  pickPerson(`Add the ${role} of ${nameOf(child)}`, "Pick someone already in the vault – check here first, so nobody is added twice – or add a new person below.", link, {
+    exclude: [child],
+    create: async ({ given, patronymic, farm, born }) => {
+      const year = yearOf(born), base = personDisplayName({ given, patronymic, farm }) + (year ? " " + year : "");
+      const props = { type: "person", givenName: given, patronymic, farmName: farm, sex: role === "father" ? "M" : "F", born, birthPlace: "", birthFarm: "", birthParish: "", birthCounty: "", baptised: "", died: "", deathPlace: "", father: "", mother: "", partners: [], emigrated: "", treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", thread: "", hunch: "", gedcomId: "", aliases: [] };
+      try { const p = await createNote("person", base, props, PERSON_KEYS, ""); await link(p); } catch (e) { setStatus(esc(e.message), "err"); }
+    },
+  });
+}
+
+/* ---------------------------------------------------------------- GEDCOM import */
+async function startImport(file) {
+  const dlg = $("importDlg"), body = $("importBody");
+  let g, dec;
+  try { dec = decodeGedcom(await file.arrayBuffer()); g = parseGedcom(dec.text); }
+  catch (e) { setStatus("Couldn't read that file: " + esc(e.message), "err"); return; }
+  if (!g.persons.size) { setStatus(`<b>${esc(file.name)}</b> has no people in it – is it a GEDCOM file?`, "err"); return; }
+  const plan = planImport(g), sample = [...g.persons.values()].slice(0, 8);
+  const withParents = [...g.persons.values()].filter(p => p.father || p.mother).length;
+  body.innerHTML = `<h2>Import ${esc(file.name)}</h2>
+    <table class="list"><tbody>
+      <tr><td>From</td><td>${esc(g.source || "unknown program")} · ${esc(dec.enc || "")}</td></tr>
+      <tr><td>People</td><td><b>${g.persons.size}</b> (${withParents} with at least one parent)</td></tr>
+      <tr><td>Families</td><td>${g.families.size}</td></tr>
+      <tr><td>Already in the vault</td><td>${plan.existing.size} (same name and birth year – left as they are)</td></tr>
+      <tr><td>New notes</td><td><b>${g.persons.size - plan.existing.size}</b>, in the folder Persons</td></tr>
+    </tbody></table>
+    ${dec.odd ? `<p class="status warn">The file's text encoding wasn't clear. Check that æ, ø and å look right below.</p>` : ""}
+    ${g.warnings.length ? `<p class="status warn">${plural(g.warnings.length, "warning")}: ${g.warnings.slice(0, 3).map(esc).join(" ")}</p>` : ""}
+    <p class="muted" style="margin-bottom:4px">The first few people:</p>
+    <div class="picklist">${sample.map(p => `<div style="padding:5px 10px;border-bottom:1px solid var(--border)"><b>${esc(plan.names.get(p.id))}</b> <span class="muted">${esc((p.birth || p.bapt || {}).place || "")}</span></div>`).join("")}</div>
+    <div class="progress" id="impProg" hidden><div></div></div>
+    <div class="row"><button class="btn" id="impCancel">Cancel</button><button class="btn primary" id="impGo">Import ${g.persons.size - plan.existing.size} people</button></div>`;
+  $("impCancel").addEventListener("click", () => dlg.close());
+  $("impGo").addEventListener("click", async () => {
+    $("impGo").disabled = true; $("impCancel").disabled = true; $("impProg").hidden = false;
+    try {
+      const r = await importGedcom(g, file.name, (i, t) => { $("impProg").firstElementChild.style.width = Math.round(i / t * 100) + "%"; });
+      dlg.close();
+      setStatus(`Imported <b>${plural(r.made, "person")}</b> from ${esc(file.name)}${r.skipped ? ` – ${r.skipped} were already in the vault` : ""}. It's logged in the case.`, "ok");
+      state.refit = true; render();
+      if (!fam.main) chooseMain();
+    } catch (e) { dlg.close(); setStatus("The import stopped: " + esc(e.message) + ". The notes written so far are in the vault.", "err"); await refresh(false); }
+  });
+  dlg.showModal();
+}
+
+/* ---------------------------------------------------------------- wiring */
+$("openBtn").addEventListener("click", pickFolder);
+$("openBtn2").addEventListener("click", pickFolder);
+$("reconnectBtn").addEventListener("click", () => vault.pending && openVault(vault.pending, true));
+for (const b of document.querySelectorAll("#tabs button")) b.addEventListener("click", () => setTab(b.dataset.tab));
+for (const b of document.querySelectorAll("#modeSeg button")) b.addEventListener("click", () => { state.mode = b.dataset.mode; state.refit = true; render(); });
+$("gens").addEventListener("change", () => { state.gens = +$("gens").value; state.refit = true; render(); });
+$("depth").addEventListener("change", () => { state.depth = +$("depth").value; state.refit = true; render(); });
+$("topSel").addEventListener("change", () => { state.top = $("topSel").value; state.refit = true; render(); });
+$("zoomIn").addEventListener("click", () => { const r = $("viewport").getBoundingClientRect(); zoomAt(1.2, r.width / 2, r.height / 2); });
+$("zoomOut").addEventListener("click", () => { const r = $("viewport").getBoundingClientRect(); zoomAt(1 / 1.2, r.width / 2, r.height / 2); });
+$("fitBtn").addEventListener("click", fitView);
+$("importBtn").addEventListener("click", () => $("gedFile").click());
+$("gedFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) startImport(f); });
+$("search").addEventListener("change", () => { const n = resolve($("search").value); if (n && n.type === "person") { openPerson(n.path, true); $("search").value = ""; } else if (state.tab === "people") renderPeople(); });
+$("search").addEventListener("input", () => { if (state.tab === "people") renderPeople(); });
+$("stage").addEventListener("click", e => {
+  const fb = e.target.closest("[data-fold]");
+  if (fb) { const p = fb.dataset.fold; state.folded.has(p) ? state.folded.delete(p) : state.folded.add(p); render(); return; }
+  const add = e.target.closest("[data-add]");
+  if (add) { const c = vault.notes.get(add.dataset.child); if (c) addParent(c, add.dataset.add); return; }
+  const card = e.target.closest(".card[data-path]");
+  if (card) { state.sel = card.dataset.path; state.dirty = false; render(); renderPanel(); }
+});
+$("stage").addEventListener("dblclick", e => {
+  const card = e.target.closest(".card[data-path]");
+  if (card) { if (state.mode === "pedigree") state.root = card.dataset.path; else state.top = card.dataset.path; state.refit = true; render(); }
+});
+$("setupForm").addEventListener("submit", async e => {
+  if (e.submitter && e.submitter.value !== "ok") return;
+  try { await setUpVault($("sTitle").value.trim(), $("sQuestion").value.trim(), $("sFor").value.trim()); setStatus("The case is set up. Next: import a GEDCOM file.", "ok"); render(); }
+  catch (err) { setStatus("Couldn't set up the case: " + esc(err.message), "err"); }
+});
+window.addEventListener("beforeunload", e => { if (state.dirty) { e.preventDefault(); e.returnValue = ""; } });
+wirePanZoom();
+
+/* on start: reconnect the last vault if the browser still allows it, otherwise show the recent list */
+(async () => {
+  await renderRecent();
+  const last = (await recentVaults())[0];
+  if (last) {
+    try { if (await permitted(last.handle, false)) { await openVault(last.handle, false); return; } } catch {}
+    vault.pending = last.handle; show("reconnectBtn", true);
+    $("vaultChip").innerHTML = `Last vault: <b>${esc(last.name)}</b> – press Reconnect`;
+  }
+})();
+
+</script>
+</body>
+</html>

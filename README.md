@@ -1,31 +1,24 @@
 # Gen Assist
 
-A lightweight HTML app to support genealogy research (slektsforskning): keep track of research cases, the people involved, the sources consulted and a log of what has been searched.
+A tool for genealogy research (slektsforskning): one place for the family tree, DNA matches, loose threads and research notes, with Claude helping to find patterns. See **DESIGN.md** for the full plan.
 
-## Running it
+## Using it
 
-No build step and no server needed — open `index.html` in a browser.
-It can also be hosted on GitHub Pages (Settings → Pages → deploy from `main`, root folder).
+1. Download `GenAssist.html` and open it in **Edge or Chrome** on a PC (directly, not inside Teams).
+2. **Open a vault folder.** Each case has its own folder of Markdown notes, which can also be opened in Obsidian. Pick an empty folder to start a new case.
+3. **Import GEDCOM**: export your tree from Ancestry or MyHeritage as a GEDCOM file and import it. You see a preview before anything is written.
+4. Choose the **main person**. The tree is drawn from their point of view.
 
-## Features (v0.1)
+Everything stays in your folder; nothing is sent anywhere.
 
-- **Cases** – one per research question or client (e.g. "Unknown father of …")
-- **Persons** – name, birth/death dates and places, linked to a case
-- **Sources** – church books, censuses, DNA matches, archive records, with link and citation
-- **Research log** – dated entries of what was searched and the result, so nothing is searched twice
-- Search across the current list
-- **Export / Import** as a single JSON file (backup or move between computers)
-
-Data is stored in the browser's `localStorage` only — export regularly.
-
-## Structure
+## For developers
 
 ```
-index.html        page layout
-css/styles.css    styling
-js/store.js       localStorage data store + export/import
-js/schema.js      field definitions for each record type
-js/app.js         UI: tabs, cards, editor dialog
+src/            the app's source (shell.html + JS files)
+build.py        builds GenAssist.html from src/
+tests/          browser tests and a fictional sample GEDCOM
+DESIGN.md       everything agreed about what the app does
+CHANGELOG.md    what changed in each version
 ```
 
-To add or change fields, edit `js/schema.js` — the forms and cards follow automatically.
+`python3 build.py && python3 tests/test_app.py --shots`
