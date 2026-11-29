@@ -4,8 +4,8 @@ A lightweight HTML app to support genealogy research (slektsforskning): keep tra
 
 ## Running it
 
-No build step and no server needed — open `index.html` in a browser.
-It can also be hosted on GitHub Pages (Settings → Pages → deploy from `main`, root folder).
+No build step and no server needed — open `GenAssist.html` in a browser.
+It can also be hosted on GitHub Pages (Settings → Pages → deploy from `main`, root folder) — the app is then at `.../Gen-Assist/GenAssist.html`.
 
 ## Features (v0.1)
 
@@ -21,7 +21,7 @@ Data is stored in the browser's `localStorage` only — export regularly.
 ## Structure
 
 ```
-index.html        page layout
+GenAssist.html    the app (page layout)
 css/styles.css    styling
 js/store.js       localStorage data store + export/import
 js/schema.js      field definitions for each record type
