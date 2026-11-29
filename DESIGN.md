@@ -159,6 +159,7 @@ A separate Claude Project with standing instructions, so every chat knows how Ge
 ## 14. Agreed, waiting to be built
 
 - **Vault check** (29 Nov 2026): opening an empty folder creates the standard folders (Persons, Sources, Log) straight away, even if the case setup is skipped. An existing vault that is missing one of them gets it put back. Nothing is ever moved or deleted.
+- **Start AI session button** (29 Nov 2026): copies one start prompt to the clipboard, for a new chat with any AI service or to reset a session. It holds the standing instructions (role, Norwegian, methods, update-file format, as in §12) plus the current case: research question, main person, where we left off and next steps.
 
 Decided, not to be built: view settings (generations, view mode and so on) stay in the app/browser, not in a settings note in the vault.
 
