@@ -12,6 +12,7 @@
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); display: flex; flex-direction: column; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -183,10 +184,24 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <section class="view" id="startView">
     <div class="pad"><div class="start">
       <h1>Gen Assist</h1>
-      <p>Each case lives in its own <b>vault</b>: a folder of Markdown notes, one per person, source and log entry, that can also be opened in Obsidian.</p>
-      <p><button class="btn primary" id="openBtn2">Open a vault folder</button> <span class="muted">– pick an empty folder to start a new case.</span></p>
-      <div id="recentBox"></div>
-      <p class="muted" style="font-size:.85rem">Use Edge or Chrome on a PC, and open this file directly (not inside Teams).</p>
+      <div id="loadBox" class="box" hidden>
+        <h2 style="margin-top:0">Opening <span id="loadName"></span>…</h2>
+        <div class="progress"><div id="loadBar"></div></div>
+        <p id="loadText" class="muted">Looking for notes…</p>
+      </div>
+      <div id="reconBox" class="box" hidden>
+        <h2 style="margin-top:0">Welcome back</h2>
+        <p>The browser wants your OK before Gen Assist opens <b id="reconName"></b> again.</p>
+        <p><button class="btn primary" id="reconBig" style="font-size:1.1rem;padding:10px 18px">Reconnect to <span id="reconName2"></span></button></p>
+        <p class="muted" style="font-size:.85rem">A click anywhere on the page does the same. When the browser asks, choose <b>“Allow on every visit”</b> – then the vault opens by itself next time, with no click at all.</p>
+        <p style="font-size:.85rem"><button class="lnk" id="otherVault">Open another vault instead</button></p>
+      </div>
+      <div id="startMain">
+        <p>Each case lives in its own <b>vault</b>: a folder of Markdown notes, one per person, source and log entry, that can also be opened in Obsidian.</p>
+        <p><button class="btn primary" id="openBtn2">Open a vault folder</button> <span class="muted">– pick an empty folder to start a new case.</span></p>
+        <div id="recentBox"></div>
+        <p class="muted" style="font-size:.85rem">Use Edge or Chrome on a PC, and open this file directly (not inside Teams).</p>
+      </div>
     </div></div>
   </section>
   <section class="view" id="treeView" hidden>

@@ -1,5 +1,16 @@
 # Changelog
 
+### Gen Assist 0.4.1 – reconnects by itself, with progress · 2026-11-29
+
+- **Reopens the last vault by itself**, showing *Opening … – Read x of N notes* with a progress bar. Before, the start page with "Open a vault folder" stayed on screen while thousands of notes were read, so it looked as if nothing was happening. Picking a folder then could leave the app showing only the few notes read so far.
+- **One opening at a time:** a second Open vault while one is still reading is ignored.
+- **When the browser wants your OK first** (it does after a restart unless you chose "Allow on every visit"), the start page shows one big *Reconnect to …* button instead of the folder picker, and a click anywhere on the page reconnects.
+- **Faster:** notes are read 16 at a time, so 17,000 notes open in about 7 seconds in our test.
+
+**Try:**
+- [ ] Reload the page – you should see *Read x of N notes* counting up, then the tree
+- [ ] When the browser asks for access to the folder, choose **Allow on every visit** – the next time it opens with no click at all
+
 ### Gen Assist 0.4 – menu, tree tools, relationships, loose segments, backups · 2026-11-29
 
 - **Left-hand menu** (as in Horizons): Tree, People, Case, Loose segments, Missing information, Not yet on Ancestry and Settings, with counts. The vault name now sits next to Open vault, top right.

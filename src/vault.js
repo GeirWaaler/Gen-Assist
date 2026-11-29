@@ -69,20 +69,31 @@ async function readNoteFile(path, dirPath, dir, fileName, handle) {
   vault.notes.set(path, n);
   return true;
 }
-async function scanVault() {
+/* Read the vault: first list every note, then read them 16 at a time. onProgress(done, total) lets the
+   app show "Read x of N notes" – with 17,000 notes the first read takes a while. (0.4.1) */
+async function scanVault(onProgress) {
   if (!vault.root || vault.scanning) return 0;
   vault.scanning = true;
-  let changed = 0; const seen = new Set();
+  const root = vault.root;
+  let changed = 0; const seen = new Set(), files = [];
   try {
     const walk = async (dir, dirPath) => {
       for await (const [name, h] of dir.entries()) {
-        if (name.startsWith(".")) continue;                    /* .obsidian, .trash */
+        if (name.startsWith(".") || (!dirPath && name === "Backups")) continue;      /* .obsidian, .trash, .genassist; the backups */
         const path = dirPath ? `${dirPath}/${name}` : name;
         if (h.kind === "directory") await walk(h, path);
-        else if (/\.md$/i.test(name)) { seen.add(path); if (await readNoteFile(path, dirPath, dir, name, h)) changed++; }
+        else if (/\.md$/i.test(name)) { seen.add(path); files.push([path, dirPath, dir, name, h]); if (onProgress && files.length % 500 === 0) onProgress(0, files.length, true); }
       }
     };
-    await walk(vault.root, "");
+    await walk(root, "");
+    if (onProgress) onProgress(0, files.length);
+    for (let i = 0; i < files.length; i += 16) {
+      if (vault.root !== root) return 0;                                             /* another vault was opened meanwhile */
+      const res = await Promise.all(files.slice(i, i + 16).map(f => readNoteFile(...f)));
+      changed += res.filter(Boolean).length;
+      if (onProgress && (i % 400 === 0 || i + 16 >= files.length)) onProgress(Math.min(i + 16, files.length), files.length);
+    }
+    if (vault.root !== root) return 0;
     for (const p of [...vault.notes.keys()]) if (!seen.has(p)) { vault.notes.delete(p); changed++; }
     indexNotes();
   } finally { vault.scanning = false; }

@@ -29,6 +29,8 @@ def serve():
     return srv
 
 
+SIMPROMPT = """if (localStorage.getItem('simPrompt')) { FileSystemHandle.prototype.queryPermission = async function () { return window.__granted ? 'granted' : 'prompt'; };
+  FileSystemHandle.prototype.requestPermission = async function () { window.__granted = true; return 'granted'; }; }"""
 PICKER = """window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle(window.__vaultName || 'vault', { create: true });"""
 DIRS = """async (name) => { const v = await (await navigator.storage.getDirectory()).getDirectoryHandle(name); const out = [];
   for await (const [n, h] of v.entries()) if (h.kind === 'directory') out.push(n); return out.sort(); }"""
@@ -59,7 +61,7 @@ def main():
     with sync_playwright() as p:
         br = p.chromium.launch()
         ctx = br.new_context(viewport={"width": 1500, "height": 900}, permissions=["clipboard-read", "clipboard-write"])
-        ctx.add_init_script(PICKER)
+        ctx.add_init_script(PICKER); ctx.add_init_script(SIMPROMPT)
         pg = ctx.new_page()
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
@@ -227,8 +229,19 @@ def main():
         pg.reload()
         pg.wait_for_selector("#stage .card", timeout=10000)
         check(card(pg, "Per Olav Lien 1952").count() == 1, "after a reload the last vault opens again")
+        import re
+        check(re.search(r"Read (\d+) of \1 notes", pg.inner_text("#loadText") if pg.locator("#loadText").count() else "") is not None, f"opening shows 'Read x of N notes' ({pg.text_content('#loadText')})")
         k = int(pg.inner_text("#zoomPct").rstrip("%"))
         check(k >= 40, f"and the tree is fitted to the screen, not tiny (got {k}%)")
+
+        # --- 0.4.1: when the browser wants permission again, one click anywhere reconnects
+        pg.evaluate("localStorage.setItem('simPrompt', '1')"); pg.reload()
+        pg.wait_for_selector("#reconBox:not([hidden])")
+        check("Reconnect to vault" in pg.inner_text("#reconBox") and pg.locator("#startMain").is_hidden(), "the start page offers one big Reconnect button, not the folder picker")
+        pg.mouse.click(700, 600)
+        pg.wait_for_selector("#stage .card", timeout=10000)
+        check(card(pg, "Per Olav Lien 1952").count() == 1 and pg.locator("#menu").is_visible(), "a click anywhere reconnects to the last vault")
+        pg.evaluate("localStorage.removeItem('simPrompt')")
 
         # ================================================================ 0.4
         pg.click("#menu [data-page=tree]")

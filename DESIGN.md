@@ -21,9 +21,9 @@ Version 0.1 (29 Nov 2026) builds sections 1, 2, 5 (both views, without the place
 ## 2. Opening the vault (copied from Horizons)
 
 - **Open vault** uses the browser's folder picker (`showDirectoryPicker`, read and write). It works in Edge or Chrome on a PC, with the HTML file opened directly, not inside Teams.
-- The folder handle is remembered in the browser (IndexedDB). On the next start the app asks for permission again with a **Reconnect** button, since browsers ask for that each session.
+- The folder handle is remembered in the browser (IndexedDB). On the next start the app **reopens the last vault by itself**, showing *Read x of N notes* (0.4.1). If the browser wants permission first (it does after a restart unless "Allow on every visit" was chosen), the start page shows one big **Reconnect** button, and any first click reconnects. Only one opening runs at a time.
 - Gen Assist keeps a **list of recent vaults** (one per case) and switches with one click.
-- The app reads the vault again every 30 seconds while the page is visible, so changes made in Obsidian show up.
+- The app reads the vault again every 5 minutes while the page is visible (0.4), so changes made in Obsidian show up. Notes are read 16 at a time.
 - **Safe saving.** Before writing a note, the app checks that the file on disk hasn't changed since it was read. If it has, the app reloads it and warns instead of overwriting. Saves are done one at a time.
 - **Deleting** moves the note to the vault's `.trash` folder, as Obsidian does, so it can be restored.
 - **Vault check** (0.2): an empty folder gets the standard folders (Persons, Sources, Log) straight away, even if the case setup is skipped. A case vault that is missing one of them gets it back. Nothing is ever moved or deleted. A folder with other content and no case note is left alone.

@@ -12,6 +12,7 @@
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); display: flex; flex-direction: column; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -152,7 +153,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 </head>
 <body>
 <header>
-  <div class="brand"><b>🌳 Gen Assist</b><small>v0.4</small></div>
+  <div class="brand"><b>🌳 Gen Assist</b><small>v0.4.1</small></div>
   <div class="grow"></div>
   <div class="searchbox" id="searchBox" hidden>
     <input type="search" id="search" placeholder="Find a person…  /" autocomplete="off" title="Find a person by name – press / to jump here">
@@ -183,10 +184,24 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <section class="view" id="startView">
     <div class="pad"><div class="start">
       <h1>Gen Assist</h1>
-      <p>Each case lives in its own <b>vault</b>: a folder of Markdown notes, one per person, source and log entry, that can also be opened in Obsidian.</p>
-      <p><button class="btn primary" id="openBtn2">Open a vault folder</button> <span class="muted">– pick an empty folder to start a new case.</span></p>
-      <div id="recentBox"></div>
-      <p class="muted" style="font-size:.85rem">Use Edge or Chrome on a PC, and open this file directly (not inside Teams).</p>
+      <div id="loadBox" class="box" hidden>
+        <h2 style="margin-top:0">Opening <span id="loadName"></span>…</h2>
+        <div class="progress"><div id="loadBar"></div></div>
+        <p id="loadText" class="muted">Looking for notes…</p>
+      </div>
+      <div id="reconBox" class="box" hidden>
+        <h2 style="margin-top:0">Welcome back</h2>
+        <p>The browser wants your OK before Gen Assist opens <b id="reconName"></b> again.</p>
+        <p><button class="btn primary" id="reconBig" style="font-size:1.1rem;padding:10px 18px">Reconnect to <span id="reconName2"></span></button></p>
+        <p class="muted" style="font-size:.85rem">A click anywhere on the page does the same. When the browser asks, choose <b>“Allow on every visit”</b> – then the vault opens by itself next time, with no click at all.</p>
+        <p style="font-size:.85rem"><button class="lnk" id="otherVault">Open another vault instead</button></p>
+      </div>
+      <div id="startMain">
+        <p>Each case lives in its own <b>vault</b>: a folder of Markdown notes, one per person, source and log entry, that can also be opened in Obsidian.</p>
+        <p><button class="btn primary" id="openBtn2">Open a vault folder</button> <span class="muted">– pick an empty folder to start a new case.</span></p>
+        <div id="recentBox"></div>
+        <p class="muted" style="font-size:.85rem">Use Edge or Chrome on a PC, and open this file directly (not inside Teams).</p>
+      </div>
     </div></div>
   </section>
   <section class="view" id="treeView" hidden>
@@ -229,7 +244,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <section class="view" id="settingsView" hidden><div class="pad" id="settingsBody"></div></section>
   <aside id="panel" hidden></aside>
 </main>
-<footer>Gen Assist v0.4 · 2026-11-29 · data stays in your vault folder; nothing is sent anywhere.</footer>
+<footer>Gen Assist v0.4.1 · 2026-11-29 · data stays in your vault folder; nothing is sent anywhere.</footer>
 <div id="ctxMenu" hidden></div>
 
 <dialog id="setupDlg"><form class="dlg" method="dialog" id="setupForm">
@@ -405,20 +420,31 @@ async function readNoteFile(path, dirPath, dir, fileName, handle) {
   vault.notes.set(path, n);
   return true;
 }
-async function scanVault() {
+/* Read the vault: first list every note, then read them 16 at a time. onProgress(done, total) lets the
+   app show "Read x of N notes" – with 17,000 notes the first read takes a while. (0.4.1) */
+async function scanVault(onProgress) {
   if (!vault.root || vault.scanning) return 0;
   vault.scanning = true;
-  let changed = 0; const seen = new Set();
+  const root = vault.root;
+  let changed = 0; const seen = new Set(), files = [];
   try {
     const walk = async (dir, dirPath) => {
       for await (const [name, h] of dir.entries()) {
-        if (name.startsWith(".")) continue;                    /* .obsidian, .trash */
+        if (name.startsWith(".") || (!dirPath && name === "Backups")) continue;      /* .obsidian, .trash, .genassist; the backups */
         const path = dirPath ? `${dirPath}/${name}` : name;
         if (h.kind === "directory") await walk(h, path);
-        else if (/\.md$/i.test(name)) { seen.add(path); if (await readNoteFile(path, dirPath, dir, name, h)) changed++; }
+        else if (/\.md$/i.test(name)) { seen.add(path); files.push([path, dirPath, dir, name, h]); if (onProgress && files.length % 500 === 0) onProgress(0, files.length, true); }
       }
     };
-    await walk(vault.root, "");
+    await walk(root, "");
+    if (onProgress) onProgress(0, files.length);
+    for (let i = 0; i < files.length; i += 16) {
+      if (vault.root !== root) return 0;                                             /* another vault was opened meanwhile */
+      const res = await Promise.all(files.slice(i, i + 16).map(f => readNoteFile(...f)));
+      changed += res.filter(Boolean).length;
+      if (onProgress && (i % 400 === 0 || i + 16 >= files.length)) onProgress(Math.min(i + 16, files.length), files.length);
+    }
+    if (vault.root !== root) return 0;
     for (const p of [...vault.notes.keys()]) if (!seen.has(p)) { vault.notes.delete(p); changed++; }
     indexNotes();
   } finally { vault.scanning = false; }
@@ -1439,18 +1465,51 @@ function setPage(p) {
 
 /* ---------------------------------------------------------------- opening a vault */
 async function openVault(h, ask) {
-  if (!(await permitted(h, ask))) {
-    vault.pending = h; show("reconnectBtn", true);
-    $("vaultChip").innerHTML = `<b>${esc(h.name)}</b> – needs your permission`;
-    return false;
+  if (vault.opening) return false;                         /* one opening at a time (0.4.1) */
+  if (!(await permitted(h, ask))) { showReconnect(h); return false; }
+  vault.opening = true;
+  try { return await openVaultNow(h); } finally { vault.opening = false; }
+}
+/* the start page while a vault is read: "Read x of N notes" (0.4.1) */
+function showLoading(name) {
+  show("startView", true); show("startMain", false); show("reconBox", false); show("loadBox", true);
+  for (const id of ["menu", "searchBox", "importBtn", "aiBtn", "reconnectBtn"]) show(id, false);
+  for (const v of PAGES) show(v + "View", false);
+  $("panel").hidden = true;
+  $("loadName").textContent = name; $("loadBar").style.width = "0"; $("loadText").textContent = "Looking for notes…";
+  $("vaultChip").innerHTML = `📁 <b>${esc(name)}</b> · opening…`;
+}
+function loadProgress(done, total, finding) {
+  $("loadText").textContent = finding ? `Found ${total.toLocaleString()} notes so far…` : `Read ${done.toLocaleString()} of ${total.toLocaleString()} notes`;
+  $("loadBar").style.width = total ? Math.round(done / total * 100) + "%" : "0";
+}
+/* the browser wants a click before it gives the folder back: one big button, and any first click does it (0.4.1) */
+function showReconnect(h) {
+  vault.pending = h;
+  show("startView", true); show("startMain", false); show("loadBox", false); show("reconBox", true); show("reconnectBtn", true);
+  $("reconName").textContent = h.name; $("reconName2").textContent = h.name;
+  $("vaultChip").innerHTML = `📁 <b>${esc(h.name)}</b> – click to reconnect`;
+  if (!vault.armed) {
+    vault.armed = true;
+    const go = e => {
+      if (!vault.pending || vault.root === vault.pending || vault.opening) return;
+      if (e.target.closest && e.target.closest("#otherVault, #openBtn, #openBtn2, dialog")) return;
+      document.removeEventListener("pointerdown", go, true); document.removeEventListener("keydown", go, true); vault.armed = false;
+      openVault(vault.pending, true);
+    };
+    document.addEventListener("pointerdown", go, true); document.addEventListener("keydown", go, true);
   }
+}
+async function openVaultNow(h) {
+  showLoading(h.name);
   vault.root = h; vault.sync = null; vault.notes.clear(); vault.version = (vault.version || 0) + 1;
   Object.assign(state, { sel: "", root: "", top: "", link: null, segment: null });
   state.folded.clear(); state.foldedUp.clear(); state.hideSibs.clear();
   show("reconnectBtn", false);
   await rememberVault(h);
-  setStatus(`Reading <b>${esc(h.name)}</b>…`);
+  setStatus("");
   await refresh(true);
+  show("loadBox", false); show("startMain", true);
   state.recent = loadRecent();
   let note = "";
   try {
@@ -1465,10 +1524,11 @@ async function openVault(h, ask) {
   return true;
 }
 async function refresh(first, manual) {
+  if (first) while (busy || vault.writing) await new Promise(r => setTimeout(r, 50));   /* never skip the first read of a vault */
   if (!vault.root || busy || vault.writing) return;
   busy = true;
   try {
-    const changed = await scanVault();
+    const changed = await scanVault(first ? loadProgress : null);
     if (!first) { const s = await readSync(); if (s && JSON.stringify(s) !== JSON.stringify(vault.sync)) { vault.sync = s; vault.syncVersion = (vault.syncVersion || 0) + 1; } }
     const bad = [...vault.notes.values()].filter(n => n.error);
     if (first) setStatus(bad.length ? `${plural(bad.length, "note")} couldn't be read: ${bad.slice(0, 5).map(n => `<b>${esc(n.name)}</b> (${esc(n.error)})`).join(", ")}` : "", bad.length ? "warn" : "");
@@ -2143,6 +2203,8 @@ document.addEventListener("keydown", e => {
 $("openBtn").addEventListener("click", pickFolder);
 $("openBtn2").addEventListener("click", pickFolder);
 $("reconnectBtn").addEventListener("click", () => vault.pending && openVault(vault.pending, true));
+$("reconBig").addEventListener("click", () => vault.pending && openVault(vault.pending, true));
+$("otherVault").addEventListener("click", () => { show("reconBox", false); show("startMain", true); pickFolder(); });
 for (const b of document.querySelectorAll("#menu [data-page]")) b.addEventListener("click", () => setPage(b.dataset.page));
 for (const b of document.querySelectorAll("#modeSeg button")) b.addEventListener("click", () => { Object.assign(state, { mode: b.dataset.mode, link: null, segment: b.dataset.mode === "pedigree" ? null : state.segment, refit: true }); render(); });
 $("gens").addEventListener("change", () => { state.gens = +$("gens").value; saveSettings(); state.refit = true; render(); });
@@ -2202,8 +2264,7 @@ wirePanZoom();
   const last = (await recentVaults())[0];
   if (last) {
     try { if (await permitted(last.handle, false)) { await openVault(last.handle, false); return; } } catch {}
-    vault.pending = last.handle; show("reconnectBtn", true);
-    $("vaultChip").innerHTML = `Last vault: <b>${esc(last.name)}</b> – press Reconnect`;
+    showReconnect(last.handle);
   }
 })();
 

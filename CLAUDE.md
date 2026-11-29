@@ -12,7 +12,7 @@
 - **Performance matters:** real vaults hold 17,000+ people. Anything computed over all people goes through `cached()` (keyed on `vault.version`, bumped by `indexNotes()`) or is only done in `buildFamily()`, which also skips work when nothing changed. Never loop over all people per card.
 - Settings (view choices, backup folder, recent people) are kept in the browser (localStorage/IndexedDB), not in the vault – agreed with Geir.
 - Links are Obsidian links, resolved by file name, then alias. Children, siblings, sides (paternal/maternal) and connectors are worked out, never stored. Keep unknown properties on save. Person properties: `PERSON_KEYS` in `gedcom.js`.
-- **Vault access copies Horizons** (GeirWaaler/CRM-Horizons, `app3/src/ui.js` `useFolder`/`idb`, `vault.js` `assertUnchanged`/`renameNote`): folder picker, handles kept in IndexedDB (recent vaults list) with a Reconnect button, 30-second re-read, conflict check (`assertUnchanged`) before every write, one write at a time, renames update links and keep the old name as an alias.
+- **Vault access copies Horizons** (GeirWaaler/CRM-Horizons, `app3/src/ui.js` `useFolder`/`idb`, `vault.js` `assertUnchanged`/`renameNote`): folder picker, handles kept in IndexedDB (recent vaults list); the last vault reopens by itself with a "Read x of N notes" loader, or a Reconnect screen where any first click reconnects (0.4.1); one opening at a time; 5-minute re-read, conflict check (`assertUnchanged`) before every write, one write at a time, renames update links and keep the old name as an alias.
 - The app never calls an AI service; Claude works through files Geir uploads and downloads (DESIGN.md §8).
 
 ## Tests

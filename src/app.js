@@ -23,18 +23,51 @@ function setPage(p) {
 
 /* ---------------------------------------------------------------- opening a vault */
 async function openVault(h, ask) {
-  if (!(await permitted(h, ask))) {
-    vault.pending = h; show("reconnectBtn", true);
-    $("vaultChip").innerHTML = `<b>${esc(h.name)}</b> – needs your permission`;
-    return false;
+  if (vault.opening) return false;                         /* one opening at a time (0.4.1) */
+  if (!(await permitted(h, ask))) { showReconnect(h); return false; }
+  vault.opening = true;
+  try { return await openVaultNow(h); } finally { vault.opening = false; }
+}
+/* the start page while a vault is read: "Read x of N notes" (0.4.1) */
+function showLoading(name) {
+  show("startView", true); show("startMain", false); show("reconBox", false); show("loadBox", true);
+  for (const id of ["menu", "searchBox", "importBtn", "aiBtn", "reconnectBtn"]) show(id, false);
+  for (const v of PAGES) show(v + "View", false);
+  $("panel").hidden = true;
+  $("loadName").textContent = name; $("loadBar").style.width = "0"; $("loadText").textContent = "Looking for notes…";
+  $("vaultChip").innerHTML = `📁 <b>${esc(name)}</b> · opening…`;
+}
+function loadProgress(done, total, finding) {
+  $("loadText").textContent = finding ? `Found ${total.toLocaleString()} notes so far…` : `Read ${done.toLocaleString()} of ${total.toLocaleString()} notes`;
+  $("loadBar").style.width = total ? Math.round(done / total * 100) + "%" : "0";
+}
+/* the browser wants a click before it gives the folder back: one big button, and any first click does it (0.4.1) */
+function showReconnect(h) {
+  vault.pending = h;
+  show("startView", true); show("startMain", false); show("loadBox", false); show("reconBox", true); show("reconnectBtn", true);
+  $("reconName").textContent = h.name; $("reconName2").textContent = h.name;
+  $("vaultChip").innerHTML = `📁 <b>${esc(h.name)}</b> – click to reconnect`;
+  if (!vault.armed) {
+    vault.armed = true;
+    const go = e => {
+      if (!vault.pending || vault.root === vault.pending || vault.opening) return;
+      if (e.target.closest && e.target.closest("#otherVault, #openBtn, #openBtn2, dialog")) return;
+      document.removeEventListener("pointerdown", go, true); document.removeEventListener("keydown", go, true); vault.armed = false;
+      openVault(vault.pending, true);
+    };
+    document.addEventListener("pointerdown", go, true); document.addEventListener("keydown", go, true);
   }
+}
+async function openVaultNow(h) {
+  showLoading(h.name);
   vault.root = h; vault.sync = null; vault.notes.clear(); vault.version = (vault.version || 0) + 1;
   Object.assign(state, { sel: "", root: "", top: "", link: null, segment: null });
   state.folded.clear(); state.foldedUp.clear(); state.hideSibs.clear();
   show("reconnectBtn", false);
   await rememberVault(h);
-  setStatus(`Reading <b>${esc(h.name)}</b>…`);
+  setStatus("");
   await refresh(true);
+  show("loadBox", false); show("startMain", true);
   state.recent = loadRecent();
   let note = "";
   try {
@@ -49,10 +82,11 @@ async function openVault(h, ask) {
   return true;
 }
 async function refresh(first, manual) {
+  if (first) while (busy || vault.writing) await new Promise(r => setTimeout(r, 50));   /* never skip the first read of a vault */
   if (!vault.root || busy || vault.writing) return;
   busy = true;
   try {
-    const changed = await scanVault();
+    const changed = await scanVault(first ? loadProgress : null);
     if (!first) { const s = await readSync(); if (s && JSON.stringify(s) !== JSON.stringify(vault.sync)) { vault.sync = s; vault.syncVersion = (vault.syncVersion || 0) + 1; } }
     const bad = [...vault.notes.values()].filter(n => n.error);
     if (first) setStatus(bad.length ? `${plural(bad.length, "note")} couldn't be read: ${bad.slice(0, 5).map(n => `<b>${esc(n.name)}</b> (${esc(n.error)})`).join(", ")}` : "", bad.length ? "warn" : "");
@@ -727,6 +761,8 @@ document.addEventListener("keydown", e => {
 $("openBtn").addEventListener("click", pickFolder);
 $("openBtn2").addEventListener("click", pickFolder);
 $("reconnectBtn").addEventListener("click", () => vault.pending && openVault(vault.pending, true));
+$("reconBig").addEventListener("click", () => vault.pending && openVault(vault.pending, true));
+$("otherVault").addEventListener("click", () => { show("reconBox", false); show("startMain", true); pickFolder(); });
 for (const b of document.querySelectorAll("#menu [data-page]")) b.addEventListener("click", () => setPage(b.dataset.page));
 for (const b of document.querySelectorAll("#modeSeg button")) b.addEventListener("click", () => { Object.assign(state, { mode: b.dataset.mode, link: null, segment: b.dataset.mode === "pedigree" ? null : state.segment, refit: true }); render(); });
 $("gens").addEventListener("change", () => { state.gens = +$("gens").value; saveSettings(); state.refit = true; render(); });
@@ -786,7 +822,6 @@ wirePanZoom();
   const last = (await recentVaults())[0];
   if (last) {
     try { if (await permitted(last.handle, false)) { await openVault(last.handle, false); return; } } catch {}
-    vault.pending = last.handle; show("reconnectBtn", true);
-    $("vaultChip").innerHTML = `Last vault: <b>${esc(last.name)}</b> – press Reconnect`;
+    showReconnect(last.handle);
   }
 })();

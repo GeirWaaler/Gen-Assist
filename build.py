@@ -4,7 +4,7 @@ Run:  python3 build.py
 """
 import os
 
-VERSION = "0.4"
+VERSION = "0.4.1"
 VERSION_DATE = "2026-11-29"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
