@@ -22,8 +22,12 @@ async function openVault(h, ask) {
   await rememberVault(h);
   setStatus(`Reading <b>${esc(h.name)}</b>…`);
   await refresh(true);
-  show("startView", false); show("tabs", true); show("search", true); show("importBtn", true); $("panel").hidden = true;
-  setTab("tree");
+  try {
+    const wasSetUp = !!caseNote(), added = await ensureFolders();
+    if (added.length && wasSetUp) setStatus(`The vault was missing ${plural(added.length, "folder")} – put back: ${added.map(f => `<b>${esc(f)}</b>`).join(", ")}. Nothing else was changed.`, "ok");
+  } catch (e) { setStatus("Couldn't check the vault's folders: " + esc(e.message), "err"); }
+  show("startView", false); show("tabs", true); show("search", true); show("importBtn", true); show("aiBtn", true); $("panel").hidden = true;
+  state.refit = true; setTab("tree");
   if (!caseNote()) { $("setupFolder").textContent = h.name; $("sTitle").value = ""; $("sQuestion").value = ""; $("sFor").value = ""; $("setupDlg").showModal(); }
   return true;
 }
@@ -324,6 +328,7 @@ $("zoomIn").addEventListener("click", () => { const r = $("viewport").getBoundin
 $("zoomOut").addEventListener("click", () => { const r = $("viewport").getBoundingClientRect(); zoomAt(1 / 1.2, r.width / 2, r.height / 2); });
 $("fitBtn").addEventListener("click", fitView);
 $("importBtn").addEventListener("click", () => $("gedFile").click());
+$("aiBtn").addEventListener("click", startAiSession);
 $("gedFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) startImport(f); });
 $("search").addEventListener("change", () => { const n = resolve($("search").value); if (n && n.type === "person") { openPerson(n.path, true); $("search").value = ""; } else if (state.tab === "people") renderPeople(); });
 $("search").addEventListener("input", () => { if (state.tab === "people") renderPeople(); });

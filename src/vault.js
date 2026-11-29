@@ -167,6 +167,24 @@ async function renameNote(n, newBase) {
   });
 }
 
+/* ---------------------------------------------------------------- the vault check (0.2)
+   An empty folder gets the standard folders straight away; a case vault that is missing one gets it back.
+   A folder with other content and no case note is left alone (it may be the wrong folder). Only adds – never moves or deletes. */
+async function folderIsEmpty() {
+  for await (const [name] of vault.root.entries()) if (!name.startsWith(".")) return false;
+  return true;
+}
+async function ensureFolders() {
+  if (!vault.root) return [];
+  if (!caseNote() && !(await folderIsEmpty())) return [];
+  const added = [];
+  for (const f of new Set(Object.values(FOLDERS).filter(Boolean))) {
+    try { await vault.root.getDirectoryHandle(f); }
+    catch { await vault.root.getDirectoryHandle(f, { create: true }); added.push(f); }
+  }
+  return added;
+}
+
 /* ---------------------------------------------------------------- a new case vault */
 const CASE_KEYS = ["type", "title", "status", "question", "for", "mainPerson", "knownSide", "created"];
 async function setUpVault(title, question, forWhom) {

@@ -26,6 +26,7 @@ Version 0.1 (29 Nov 2026) builds sections 1, 2, 5 (both views, without the place
 - The app reads the vault again every 30 seconds while the page is visible, so changes made in Obsidian show up.
 - **Safe saving.** Before writing a note, the app checks that the file on disk hasn't changed since it was read. If it has, the app reloads it and warns instead of overwriting. Saves are done one at a time.
 - **Deleting** moves the note to the vault's `.trash` folder, as Obsidian does, so it can be restored.
+- **Vault check** (0.2): an empty folder gets the standard folders (Persons, Sources, Log) straight away, even if the case setup is skipped. A case vault that is missing one of them gets it back. Nothing is ever moved or deleted. A folder with other content and no case note is left alone.
 
 ## 3. Note kinds and properties
 
@@ -115,6 +116,9 @@ Geir uploads screenshots (e.g. a MyHeritage match with shared cM, or a church-bo
 - **Review:** the app shows every change on its own line (new and changed in different colours), with Claude's reason and certainty. Geir goes through the whole update in one sitting, accepting or rejecting each change. Anything left undecided goes to an **Unsettled** list to review later. Only approved changes reach the vault.
 - Every import writes a **log entry** in the case: what was imported, from where, and what changed.
 
+### Start AI session (0.2)
+A header button copies one start prompt to the clipboard, for a new chat with any AI service or to reset a session: the standing instructions (§12, in Norwegian) plus where the current case stands (research question, main person and parents, where we left off, next steps, candidates). The prompt also describes a first version (v1) of the update file: JSON with the kinds of change above (`newPerson`, `updatePerson`, `newSource`, `thread`, `merge`), each with reason and certainty, plus case fields. Its text lives in `src/ai.js`.
+
 ### What Claude helps with
 - **What to research next** in each loose thread: the most promising person to trace back, and where to look (church book, census, bygdebok).
 - **Comparing threads:** farms, parishes and surnames that overlap between threads.
@@ -158,13 +162,14 @@ A separate Claude Project with standing instructions, so every chat knows how Ge
 
 ## 14. Agreed, waiting to be built
 
-- **Vault check** (29 Nov 2026): opening an empty folder creates the standard folders (Persons, Sources, Log) straight away, even if the case setup is skipped. An existing vault that is missing one of them gets it put back. Nothing is ever moved or deleted.
-- **Start AI session button** (29 Nov 2026): copies one start prompt to the clipboard, for a new chat with any AI service or to reset a session. It holds the standing instructions (role, Norwegian, methods, update-file format, as in §12) plus the current case: research question, main person, where we left off and next steps.
+(Nothing at the moment.)
+
+Built in 0.2: the vault check (§2) and the Start AI session button (§8).
 
 Decided, not to be built: view settings (generations, view mode and so on) stay in the app/browser, not in a settings note in the vault.
 
 ## 15. Still to decide
 
-- The exact format of the case brief and the update file (fields, file type).
+- The exact format of the case brief, and whether the update file's v1 (JSON, see §8) is right before the import is built.
 - The exact property names in each note template.
 - Build order (suggestion: vault + person notes → tree → GEDCOM import → round trip → canvas).

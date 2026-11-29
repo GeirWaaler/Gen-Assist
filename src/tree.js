@@ -163,6 +163,7 @@ function renderTree(layout) {
 function applyView() { const v = state.view; $("stage").style.transform = `translate(${v.x}px,${v.y}px) scale(${v.k})`; $("zoomPct").textContent = Math.round(v.k * 100) + "%"; }
 function fitView() {
   const vp = $("viewport").getBoundingClientRect(), b = state.bounds || { w: 1, h: 1 };
+  if (vp.width < 50 || vp.height < 50) { state.refit = true; return; }   /* the tree isn't on screen yet – fit when it is */
   const k = Math.min(1.2, Math.max(0.15, Math.min((vp.width - 40) / b.w, (vp.height - 40) / b.h)));
   state.view = { k, x: (vp.width - b.w * k) / 2, y: Math.max(20, (vp.height - b.h * k) / 2) }; applyView();
 }

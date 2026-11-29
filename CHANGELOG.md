@@ -1,5 +1,16 @@
 # Changelog
 
+### Gen Assist 0.2 – vault check and Start AI session · 2026-11-29
+
+- **Vault check:** an empty folder gets the folders Persons, Sources and Log as soon as it's opened, even if you skip the case setup. A case vault that's missing one of them gets it back, and the app says so. Nothing is ever moved or deleted. A folder with other things in it and no case note is left alone, in case it's the wrong folder.
+- **Start AI session:** a new button in the header copies a start prompt to the clipboard, ready to paste into a new chat with Claude or another AI service, or to reset a session. It holds the standing instructions in Norwegian (role, methods, how to reason about an unknown father, the update-file format) and where the case stands: research question, main person and parents, and the case note's where-we-left-off, next steps and candidates. You see the prompt before you paste it.
+- Fixed: when the app reopened the last vault by itself, the tree started out tiny; it is now fitted to the screen.
+
+**Try:**
+- [ ] Press **Start AI session** and paste into a new Claude chat – Claude should answer in Norwegian and ask where to start
+- [ ] Open an empty folder and press "Not now" at the case setup – the folders Persons, Sources and Log are there
+- [ ] In a case vault, delete the Sources folder and open the vault again – the folder is back, and the app says so
+
 ### Gen Assist 0.1 – first version: vault, GEDCOM import and the tree · 2026-11-29
 
 - **Vaults:** open a case folder (Edge/Chrome), with a list of recent vaults and Reconnect. A new folder gets a case note and the folders Persons, Sources and Log. The vault is read again every 30 seconds, so changes made in Obsidian show up. A save never overwrites a change made elsewhere.
