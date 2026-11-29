@@ -167,7 +167,7 @@ A separate Claude Project with standing instructions, so every chat knows how Ge
 
 Built in 0.2: the vault check (§2) and the Start AI session button (§8).
 
-Decided, not to be built: view settings (generations, view mode and so on) stay in the app/browser, not in a settings note in the vault.
+Decided, not to be built: view settings (generations, view mode and so on) stay in the app/browser, not in a settings note in the vault. Zip files are not imported; unzip and import the .ged file (29 Nov 2026).
 
 ## 15. Still to decide
 
