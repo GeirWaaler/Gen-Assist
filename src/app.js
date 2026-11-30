@@ -2,22 +2,24 @@
 const SETTINGS_KEY = "ga-settings";
 const saved = (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch { return {}; } })();
 const state = {
-  page: "tree", mode: "pedigree", gens: saved.gens || 5, depth: saved.depth || 4, top: "", root: "", sel: "",
+  page: "home", mode: "pedigree", gens: saved.gens || 5, depth: saved.depth || 4, top: "", root: "", sel: "",
   folded: new Set(), foldedUp: new Set(), hideSibs: new Set(), view: { x: 20, y: 20, k: 1 }, dirty: false, bounds: null, layout: null,
-  filters: { pat: false, mat: false, dna: false, conn: false, thread: false, place: "" }, filterMode: saved.filterMode || "dim", colourBy: saved.colourBy || "side",
+  filters: { main: false, pat: false, mat: false, both: false, dna: false, conn: false, thread: false, emig: false, dup: false, groups: new Set(), place: "" },
+  filterMode: saved.filterMode || "dim", colourBy: saved.colourBy || "side", views: saved.views || {},
   link: null, segment: null, recent: [],
 };
 const RESCAN_MS = 5 * 60 * 1000;     /* the vault is read again every 5 minutes (changes made in Obsidian) */
 let busy = false;
-function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ gens: state.gens, depth: state.depth, filterMode: state.filterMode, colourBy: state.colourBy })); } catch {} }
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ gens: state.gens, depth: state.depth, filterMode: state.filterMode, colourBy: state.colourBy, views: state.views })); } catch {} }
 
 function show(id, on) { $(id).hidden = !on; }
-const PAGES = ["tree", "people", "case", "loose", "missing", "ancestry", "settings"];
+const PAGES = ["home", "tree", "people", "dna", "explore", "case", "loose", "missing", "ancestry", "settings"];
 function setPage(p) {
   state.page = p; closeMenus();
   for (const b of document.querySelectorAll("#menu [data-page]")) b.setAttribute("aria-current", b.dataset.page === p ? "page" : "false");
   for (const x of PAGES) show(x + "View", x === p);
   if (p !== "tree") $("panel").hidden = true;
+  if (p === "tree") state.refit = true;           /* every tree you open fills the space (0.5) */
   render();
 }
 
@@ -76,7 +78,7 @@ async function openVaultNow(h) {
     if (added.length && wasSetUp) { note = `The vault was missing ${plural(added.length, "folder")} – put back: ${added.map(f => `<b>${esc(f)}</b>`).join(", ")}. Nothing else was changed.`; setStatus(note, "ok"); }
   } catch (e) { setStatus("Couldn't check the vault's folders: " + esc(e.message), "err"); }
   show("startView", false); show("menu", true); show("searchBox", true); show("importBtn", true); show("aiBtn", true); $("panel").hidden = true;
-  state.refit = true; setPage("tree");
+  state.refit = true; setPage(mainPerson() || !notesOf("person").length ? "home" : "tree");
   if (!caseNote()) { $("setupFolder").textContent = h.name; $("sTitle").value = ""; $("sQuestion").value = ""; $("sFor").value = ""; $("setupDlg").showModal(); }
   else await remindBackup(note);
   return true;
@@ -115,8 +117,9 @@ function render() {
   $("vaultChip").innerHTML = `📁 <b>${esc(vault.root.name)}</b> · ${plural(notesOf("person").length, "person")}`;
   $("vaultChip").title = `The open vault: ${vault.root.name}`;
   const cnt = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
-  cnt("cntAnc", ancestryList().length); cnt("cntLoose", looseSegments().length); cnt("cntMissing", missingList().filter(r => r.gaps.length).length);
-  ({ tree: renderTreeView, people: renderPeople, case: renderCase, loose: renderLoose, missing: renderMissing, ancestry: renderAncestry, settings: renderSettings })[state.page]();
+  cnt("cntAnc", ancestryList().length); cnt("cntLoose", looseSegments().length); cnt("cntMissing", missingList().filter(r => r.gaps.length).length); cnt("cntDna", notesOf("person").filter(isMatch).length);
+  renderRecentNav();
+  ({ home: renderHome, tree: renderTreeView, people: renderPeople, dna: renderDna, explore: renderExplore, case: renderCase, loose: renderLoose, missing: renderMissing, ancestry: renderAncestry, settings: renderSettings })[state.page]();
   if (state.page === "tree" && state.sel && !state.dirty) renderPanel();
 }
 function renderTreeView() {
@@ -124,15 +127,10 @@ function renderTreeView() {
   const banner = $("treeBanner"); banner.hidden = true;
   show("gensBox", state.mode === "pedigree" && !state.link); show("topBox", state.mode === "family" && !state.link && !state.segment); show("depthBox", state.mode === "family" && !state.link);
   for (const b of document.querySelectorAll("#modeSeg button")) b.setAttribute("aria-pressed", String(!state.link && b.dataset.mode === state.mode));
-  for (const b of document.querySelectorAll("#filterMode button")) b.setAttribute("aria-pressed", String(b.dataset.fm === state.filterMode));
-  for (const i of document.querySelectorAll("[data-filter]")) i.checked = !!state.filters[i.dataset.filter];
+  $("modeSeg").querySelector("[data-mode=fan]").setAttribute("aria-pressed", String(!state.link && state.mode === "fan"));
   $("colourBy").value = state.colourBy;
+  renderPillBar();
   const keepAll = filterKeep();
-  $("filterBtn").setAttribute("aria-pressed", String(!!keepAll));
-  $("filterBtn").textContent = keepAll ? `Filter (${state.filterMode === "hide" ? "hiding" : "dimming"}) ▾` : "Filter ▾";
-  $("legend").innerHTML = state.colourBy === "side"
-    ? `<span class="pill main">Main</span><span class="pill pat">Paternal</span><span class="pill mat">Maternal</span><span class="pill both">Both sides</span><span class="pill dna">🧬 DNA match</span><span class="pill link">Connector</span><span class="pill thread">Loose thread</span><span class="pill emig">✈ Emigrated</span><span class="pill dup">↺ Same person</span>`
-    : `<span class="muted" style="font-size:.8rem">Same colour = born in the same ${state.colourBy === "county" ? "county" : "parish"}</span>`;
   if (!people.length || (!main && !state.segment)) {
     $("stage").innerHTML = ""; state.layout = null; empty.hidden = false;
     empty.innerHTML = !people.length
@@ -164,6 +162,11 @@ function renderTreeView() {
     banner.hidden = false;
     banner.innerHTML = `<b>Loose segment:</b> ${plural(seg.members.length, "person")}, not connected to the main person${seg.matches.length ? ` – ${plural(seg.matches.length, "DNA match")}` : ""}. <button class="btn small" id="segBack" title="Back to the whole tree  [Esc]">Back to the tree</button>`;
     $("segBack").addEventListener("click", () => { state.segment = null; state.refit = true; render(); });
+  } else if (state.mode === "fan") {
+    const root = (state.root && vault.notes.get(state.root)) || main;
+    renderFan(root, state.gens - 1);
+    if (state.refit || !state.bounds) { state.refit = false; fitView(); }
+    return;
   } else if (state.mode === "pedigree") {
     const root = (state.root && vault.notes.get(state.root)) || main;
     layout = layoutPedigree(root, state.gens - 1, state.foldedUp, keep || new Set(), state.filterMode === "hide" && !!keep);
@@ -175,6 +178,17 @@ function renderTreeView() {
   renderTree(layout, keep && state.filterMode === "dim" ? keep : null);
   if (state.refit || !state.bounds) { state.refit = false; fitView(); }
 }
+/* the pill filters with their counts, on top of the tree (0.5) */
+function renderPillBar() {
+  const { c, g } = pillCounts(), f = state.filters, labels = groupLabels();
+  $("pillBar").innerHTML = (state.colourBy !== "side" ? `<span class="muted" style="font-size:.8rem">Colours: same colour = born in the same ${state.colourBy === "county" ? "county" : "parish"} ·</span> ` : "")
+    + PILLS.map(([k, label, cls, title]) => `<button class="fpill ${cls}${f[k] ? " on" : ""}" data-pf="${k}" title="${esc(title)} – click to show only these${["pat", "mat", "dna", "conn", "thread"].includes(k) ? `  [${["pat", "mat", "dna", "conn", "thread"].indexOf(k) + 1}]` : ""}" aria-pressed="${!!f[k]}">${k === "dna" ? "🧬 " : k === "emig" ? "✈ " : k === "dup" ? "↺ " : ""}${label} <b>${(c[k] || 0).toLocaleString()}</b></button>`).join("")
+    + Object.keys(g).sort().map(x => `<button class="fpill grp${f.groups.has(x) ? " on" : ""}" data-pg="${x}" title="Colour group ${esc(groupTitle(x))}" aria-pressed="${f.groups.has(x)}"><span class="gdot" style="background:${GROUP_COLOURS[x]}"></span>${esc(labels[x] || x)} <b>${g[x]}</b></button>`).join("")
+    + `<span class="bar-sep"></span><div class="seg" id="filterMode"><button data-fm="dim" aria-pressed="${state.filterMode === "dim"}" title="Others are faded out">Dim the rest</button><button data-fm="hide" aria-pressed="${state.filterMode === "hide"}" title="Others are left out of the tree  [H]">Hide the rest</button></div>
+      <input id="filterPlace" value="${esc(f.place)}" placeholder="Born in…" title="Show only people born in a place, parish or county" style="width:120px">
+      ${filterKeep() ? `<button class="lnk" id="filterClear">Clear</button>` : ""}`;
+}
+
 /* the "From" list in the family view: the main person's ancestors, nearest first */
 function fillTopSelect(main) {
   const opts = [], seen = new Set(), walk = (p, d) => {
@@ -197,46 +211,26 @@ function viewAround(n) {
     if (state.mode === "family") { const par = fatherOf(n) || motherOf(n); state.top = (par || n).path; }
     else state.root = n.path;
   }
-  state.sel = n.path; pushRecent(n.path);
+  state.sel = n.path; pushRecent(n.path); state.refit = true;
   if (state.page !== "tree") setPage("tree"); else render();
   centreOn(n.path);
 }
+/* ⌂ – back to the main person, whatever view you're in (0.5) */
+function goHome() {
+  const main = mainPerson(); if (!main) return;
+  Object.assign(state, { root: "", top: "", link: null, segment: null, sel: main.path, refit: true });
+  if (state.page !== "tree") setPage("tree"); else render();
+}
 
 /* ---------------------------------------------------------------- the other pages */
-function renderPeople() {
-  const q = $("search").value.trim().toLowerCase();
-  const all = notesOf("person"), people = all.filter(p => !q || p.name.toLowerCase().includes(q) || String(p.props.birthPlace || "").toLowerCase().includes(q)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
-  const nm = n => n ? esc(nameOf(n)) : "", shown = people.slice(0, 500);
-  $("peopleBody").innerHTML = `<p class="muted">${plural(people.length, "person")}${q ? ` matching “${esc(q)}”` : ""}${people.length > shown.length ? ` – the first ${shown.length} are shown; type in the search box to narrow down` : ""}. Click a row to open the person in the tree.</p>
-    <table class="list"><thead><tr><th>Name</th><th>Born</th><th>Birth place</th><th>Died</th><th>Father</th><th>Mother</th><th>Side</th></tr></thead><tbody>
-    ${shown.map(p => `<tr class="clk" data-path="${esc(p.path)}"><td>${esc(nameOf(p))}</td><td>${esc(p.props.born || "")}</td><td>${esc(p.props.birthPlace || "")}</td><td>${esc(p.props.died || "")}</td><td>${nm(fatherOf(p))}</td><td>${nm(motherOf(p))}</td><td>${esc(fam.side.get(p.path) || (fam.main === p ? "main" : fam.comp.get(p.path) !== fam.mainComp ? "loose" : ""))}</td></tr>`).join("")}
-    </tbody></table>`;
-  for (const tr of document.querySelectorAll("#peopleBody tr.clk")) tr.addEventListener("click", () => openPerson(tr.dataset.path, true));
-}
 /* how far back a side goes, counting the parent as generation 1 */
 function depthOf(p) { let best = 0; const walk = (x, d) => { if (!x || d > 40) return; best = Math.max(best, d); walk(fatherOf(x), d + 1); walk(motherOf(x), d + 1); }; walk(p, 1); return best; }
-function statsHtml() {
-  const people = notesOf("person"), main = mainPerson(), matches = people.filter(isMatch);
-  const placed = matches.filter(m => fam.mainComp !== null && fam.comp.get(m.path) === fam.mainComp).length;
-  const threads = people.filter(p => isThread(p) && !/connected/i.test(p.props.thread)).length;
-  const st = (n, label, title, page) => `<div class="stat" title="${esc(title)}"${page ? ` data-goto="${page}" style="cursor:pointer"` : ""}><b>${n}</b><span>${esc(label)}</span></div>`;
-  return `<div class="stats" id="stats">
-    ${st(people.length, "people in the vault", "Every person note in this case")}
-    ${st(`${placed}/${matches.length}`, "DNA matches placed in the tree", "DNA matches connected to the main person, out of all DNA matches", "")}
-    ${st(looseSegments().length, "loose segments", "Groups of people not yet connected to the main person", "loose")}
-    ${st(threads, "loose threads open", "People marked as a loose thread that isn't connected yet")}
-    ${st(main ? depthOf(fatherOf(main)) : "–", "generations, paternal side", "How far back the father's side goes")}
-    ${st(main ? depthOf(motherOf(main)) : "–", "generations, maternal side", "How far back the mother's side goes")}
-    ${st(missingList().filter(r => r.gaps.length).length, "with missing information", "Gaps for the people who matter most", "missing")}
-    ${st(ancestryList().length, "not yet on Ancestry", "Added or changed here, still to be entered on Ancestry", "ancestry")}
-  </div>`;
-}
 function renderCase() {
   const c = caseNote();
   if (!c) { $("caseBody").innerHTML = `<div class="box start"><h2>No case note</h2><p>This vault has no case note yet.</p><button class="btn primary" id="setupCase">Set up the case</button></div>`; $("setupCase").addEventListener("click", () => { $("setupFolder").textContent = vault.root.name; $("setupDlg").showModal(); }); return; }
   const main = resolveProp(c, "mainPerson"), logs = notesOf("log").sort((a, b) => String(b.props.date || "").localeCompare(String(a.props.date || "")) || b.name.localeCompare(a.name));
   const opt = v => ["open", "waiting", "solved", "paused"].map(s => `<option ${s === v ? "selected" : ""}>${s}</option>`).join("");
-  $("caseBody").innerHTML = `${statsHtml()}<div class="box"><h2 style="margin-top:0">${esc(c.props.title || c.name)}</h2>
+  $("caseBody").innerHTML = `<div class="box"><h2 style="margin-top:0">${esc(c.props.title || c.name)}</h2>
       <div class="f"><label for="cQ">Research question</label><input id="cQ" value="${esc(c.props.question || "")}"></div>
       <div class="f"><label for="cFor">For</label><input id="cFor" value="${esc(c.props.for || "")}"></div>
       <div class="f"><label for="cSt">Status</label><select id="cSt">${opt(c.props.status || "open")}</select></div>
@@ -263,20 +257,6 @@ function looseSegmentsNow() {
     const roots = members.filter(p => !fatherOf(p) && !motherOf(p) && !partnersOf(p).some(q => fatherOf(q) || motherOf(q)) ).filter((p, i, a) => !partnersOf(p).some(q => a.indexOf(q) > -1 && a.indexOf(q) < i));
     return { id, members, roots: roots.length ? roots : [members[0]], matches: members.filter(isMatch) };
   }).sort((a, b) => (b.matches.length > 0) - (a.matches.length > 0) || b.members.length - a.members.length);
-}
-function renderLoose() {
-  const main = mainPerson(), segs = looseSegments();
-  $("looseBody").innerHTML = `<h2 style="margin-top:0">Loose segments</h2>
-    <p class="muted">Groups of people who are connected to each other but not (yet) to ${main ? `<b>${esc(nameOf(main))}</b>` : "the main person"} – often a DNA match and their family, waiting to be joined to the tree. Groups with DNA matches come first.</p>
-    ${!main ? `<p class="status warn">Choose the main person first – everything else is measured from them.</p>` : !segs.length ? `<p class="muted">None – everyone is connected to the main person.</p>`
-    : `<table class="list"><thead><tr><th>People</th><th>Size</th><th>DNA matches</th><th>Hunch</th><th></th></tr></thead><tbody>${segs.map(s => `<tr>
-        <td>${s.members.slice(0, 4).map(p => `<button class="lnk" data-segp="${esc(p.path)}">${esc(nameOf(p))}</button> <span class="muted">${esc(lifeOf(p))}</span>`).join(", ")}${s.members.length > 4 ? ` <span class="muted">and ${s.members.length - 4} more</span>` : ""}</td>
-        <td>${s.members.length}</td>
-        <td>${s.matches.map(m => `<span class="pill dna">🧬 ${esc(nameOf(m))} ${esc(m.props.cM)} cM</span>`).join(" ") || "<span class='muted'>–</span>"}</td>
-        <td style="font-size:.85rem">${esc(s.members.map(p => p.props.hunch).filter(Boolean).join("; "))}</td>
-        <td><button class="btn small" data-seg="${s.id}" title="Draw this group on its own in the Family view">Show in tree</button></td></tr>`).join("")}</tbody></table>`}`;
-  for (const b of document.querySelectorAll("[data-seg]")) b.addEventListener("click", () => { state.segment = +b.dataset.seg; state.link = null; state.mode = "family"; state.refit = true; setPage("tree"); });
-  for (const b of document.querySelectorAll("[data-segp]")) b.addEventListener("click", () => openPerson(b.dataset.segp, true));
 }
 
 /* Missing information (0.4): only the people who matter – three generations back, the DNA matches and the connectors */
@@ -305,32 +285,20 @@ function missingListNow() {
   return rows.sort((a, b) => a.order - b.order || byBirth(a.p, b.p));
 }
 function renderMissing() {
-  const rows = missingList(), gaps = rows.filter(r => r.gaps.length);
-  $("missingBody").innerHTML = `<h2 style="margin-top:0">Missing information</h2>
-    <p class="muted">A light helper, not a to-do list: gaps only for the main person and three generations back, the DNA matches and the connectors between them. Everyone else in the tree is left out.</p>
+  const tab = state.missingTab === "check" ? "check" : "missing", rows = missingList(), gaps = rows.filter(r => r.gaps.length), issues = consistencyList();
+  const tabs = `<div class="seg" style="margin-bottom:12px"><button data-mtab="missing" aria-pressed="${tab === "missing"}">Missing information <span class="muted">${gaps.length}</span></button><button data-mtab="check" aria-pressed="${tab === "check"}">Consistency check <span class="muted">${issues.length}</span></button></div>`;
+  $("missingBody").innerHTML = `<h2 style="margin-top:0">Missing information</h2>${tabs}` + (tab === "missing"
+    ? `<p class="muted">A light helper, not a to-do list: gaps only for the main person and three generations back, the DNA matches and the connectors between them. Everyone else in the tree is left out.</p>
     ${!mainPerson() ? `<p class="status warn">Choose the main person first.</p>` : !gaps.length ? `<p class="muted">Nothing missing for these ${plural(rows.length, "person")}.</p>`
-    : `<table class="list"><thead><tr><th>Person</th><th>Who</th><th>Missing</th></tr></thead><tbody>${gaps.map(r => `<tr class="clk" data-path="${esc(r.p.path)}"><td>${esc(nameOf(r.p))} <span class="muted">${esc(lifeOf(r.p))}</span></td><td>${esc(r.rel)}</td><td>${r.gaps.map(g => `<span class="pill gap">${esc(g)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table>`}`;
-  for (const tr of document.querySelectorAll("#missingBody tr.clk")) tr.addEventListener("click", () => openPerson(tr.dataset.path, true));
+    : `<table class="list"><thead><tr><th>Person</th><th>Who</th><th>Missing</th></tr></thead><tbody>${gaps.map(r => `<tr class="clk" data-open="${esc(r.p.path)}"><td>${esc(nameOf(r.p))} <span class="muted">${esc(lifeOf(r.p))}</span></td><td>${esc(r.rel)}</td><td>${r.gaps.map(g => `<span class="pill gap">${esc(g)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table>`}`
+    : `<p class="muted">Impossible or suspicious dates across the whole vault, like MyHeritage's consistency checker: died before born, a child born when the mother was under 13 or over 55, born after a parent died, and so on. They often come with big imports – worth a look, not necessarily wrong.</p>
+    ${!issues.length ? `<p class="muted">No problems found among ${plural(notesOf("person").length, "person")}.</p>`
+    : `<table class="list"><thead><tr><th>Person</th><th>What looks wrong</th></tr></thead><tbody>${issues.slice(0, 500).map(r => `<tr class="clk" data-open="${esc(r.n.path)}"><td>${esc(nameOf(r.n))} <span class="muted">${esc(lifeOf(r.n))}</span></td><td>${r.issues.map(x => `<span class="pill gap">${esc(x)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table>${issues.length > 500 ? `<p class="muted">The first 500 of ${issues.length} are shown.</p>` : ""}`}`);
+  for (const b of document.querySelectorAll("[data-mtab]")) b.addEventListener("click", () => { state.missingTab = b.dataset.mtab; renderMissing(); });
+  wirePage($("missingBody"));
 }
 
 /* Not yet on Ancestry (0.3; its own page since 0.4) */
-function renderAncestry() {
-  const list = ancestryList();
-  $("ancestryBody").innerHTML = `<div class="box" id="ancBox"><h3 style="margin-top:0">Not yet on Ancestry${list.length ? ` (${list.length})` : ""}</h3>
-    <p class="muted" style="font-size:.85rem">Ancestry can't take a GEDCOM into an existing tree, so these have to be entered there by hand. Names, dates, places and family links are compared with the GEDCOM import; DNA data and research notes stay in Gen Assist. Tick a person once they're on Ancestry – a later change puts them back on the list.</p>
-    ${list.length ? `<table class="list"><thead><tr><th>Person</th><th>What</th><th>Details</th><th></th></tr></thead><tbody>${list.map(x => `<tr>
-      <td><button class="lnk" data-ancgo="${esc(x.n.path)}">${esc(nameOf(x.n))}</button> <span class="muted">${esc(lifeOf(x.n))}</span></td>
-      <td>${x.kind === "new" ? "New in Gen Assist" : "Changed"}</td>
-      <td style="font-size:.85rem">${x.kind === "new" ? esc([x.n.props.born && "born " + x.n.props.born, x.n.props.birthPlace, fatherOf(x.n) && "father " + nameOf(fatherOf(x.n)), motherOf(x.n) && "mother " + nameOf(motherOf(x.n))].filter(Boolean).join(" · ")) : x.changes.map(esc).join("<br>")}</td>
-      <td><button class="btn small" data-anc="${esc(x.n.path)}" title="I've entered this on Ancestry – take it off the list">✓ Added to Ancestry</button></td></tr>`).join("")}</tbody></table>` : `<p class="muted">Nothing – Ancestry is up to date with Gen Assist.</p>`}</div>`;
-  for (const b of document.querySelectorAll("[data-anc]")) b.addEventListener("click", async () => {
-    const n = vault.notes.get(b.dataset.anc); if (!n) return;
-    try { b.disabled = true; await markOnAncestry(n); setStatus(`<b>${esc(nameOf(n))}</b> is marked as added to Ancestry.`, "ok"); }
-    catch (e) { setStatus(esc(e.message), "err"); }
-    render();
-  });
-  for (const b of document.querySelectorAll("[data-ancgo]")) b.addEventListener("click", () => openPerson(b.dataset.ancgo, true));
-}
 
 /* Settings (0.4): backups and the keyboard shortcuts – kept in this browser, not in the vault */
 async function renderSettings() {
@@ -376,16 +344,7 @@ function loadRecent() { try { return JSON.parse(localStorage.getItem(recentKey()
 function pushRecent(path) {
   state.recent = [path, ...state.recent.filter(p => p !== path)].slice(0, 12);
   try { localStorage.setItem(recentKey(), JSON.stringify(state.recent)); } catch {}
-}
-function showSearchDrop(kind) {
-  const drop = $("searchDrop"), q = $("search").value.trim().toLowerCase();
-  let rows, head;
-  if (kind === "recent" || !q) { rows = state.recent.map(p => vault.notes.get(p)).filter(Boolean); head = "Recently viewed"; }
-  else { const words = q.split(/\s+/); rows = notesOf("person").filter(p => { const s = `${p.name} ${p.props.birthPlace || ""}`.toLowerCase(); return words.every(w => s.includes(w)); }).sort((a, b) => nameOf(a).localeCompare(nameOf(b))).slice(0, 15); head = "People"; }
-  if (!rows.length) { drop.innerHTML = `<div class="hd">${kind === "recent" || !q ? "Nobody viewed yet" : "No match"}</div>`; drop.hidden = false; return; }
-  drop.innerHTML = `<div class="hd">${head}</div>` + rows.map((p, i) => `<button data-sp="${esc(p.path)}" class="${i === 0 ? "on" : ""}"><b>${esc(nameOf(p))}</b> <span class="muted">${esc(lifeOf(p))} ${esc(p.props.birthPlace || "")}</span></button>`).join("");
-  drop.hidden = false;
-  for (const b of drop.querySelectorAll("[data-sp]")) b.addEventListener("mousedown", e => { e.preventDefault(); drop.hidden = true; $("search").value = ""; openPerson(b.dataset.sp, true); });
+  if (vault.root) renderRecentNav();
 }
 
 /* ---------------------------------------------------------------- the person panel */
@@ -423,7 +382,7 @@ function renderPanel() {
   const links = asList(n.props.treeLinks).map(String).filter(Boolean);
   const host = u => { try { const h = new URL(u).hostname.replace(/^www\./, ""); return /ancestry/.test(h) ? "Ancestry" : /myheritage/.test(h) ? "MyHeritage" : /familysearch/.test(h) ? "FamilySearch" : /geni/.test(h) ? "Geni" : h; } catch { return "Link"; } };
   const back = allNotes().filter(x => x !== n && x.type !== "person" && linkTargets(x.text).some(t => resolve(t) === n));
-  const rel = main && main !== n ? describeRelationship(main, n) : null;
+  const rel = main && main !== n ? describeRelationship(main, n) : null, issues = issuesOf(n);
   P.innerHTML = `<div class="panel-head"><h2>${esc(nameOf(n))}</h2><button class="btn small" id="pClose" title="Close the panel  [Esc]">✕</button></div>
     <div class="muted" style="font-size:.85rem">${esc(n.name)}.md · ${esc(fam.main === n ? "main person" : fam.side.get(n.path) || (fam.comp.get(n.path) !== fam.mainComp ? "in a loose segment" : "not on either side"))}</div>
     ${rel && rel.routes.length ? `<div class="rel" style="margin-top:6px">${esc(rel.text)}</div>` : ""}
@@ -441,6 +400,11 @@ function renderPanel() {
       ${kids.length ? `<div class="rel">Children: ${kids.map(link).join(", ")}</div>` : ""}
       ${sibs.length ? `<div class="rel">Siblings: ${sibs.map(link).join(", ")}</div>` : ""}
     </fieldset>
+    ${issues.length ? `<div class="cmbox warn" id="pIssues">⚠ ${issues.map(esc).join("<br>⚠ ")}</div>` : ""}
+    <fieldset><legend>Life story</legend><ol class="life" id="pLife">${lifeEvents(n).map(e => `<li class="ev-${e.kind}"><span class="yr">${e.y ?? ""}</span>${e.p ? `${esc(e.pre)}<button class="lnk" data-go="${esc(e.p.path)}">${esc(nameOf(e.p))}</button>${esc(e.post)}` : esc(e.text)}</li>`).join("") || "<li class='muted'>No dates yet</li>"}</ol></fieldset>
+    <fieldset><legend>Colour groups</legend><div id="pGroups">${Object.keys(GROUP_COLOURS).map(g => `<button class="gpill${groupsOf(n).includes(g) ? " on" : ""}" data-pgroup="${g}" title="${esc(groupTitle(g))} – click to ${groupsOf(n).includes(g) ? "remove" : "add"}"><span class="gdot" style="background:${GROUP_COLOURS[g]}"></span>${esc(groupLabels()[g] || g)}</button>`).join("")}</div></fieldset>
+    <fieldset><legend>To-dos</legend><div id="pTodos">${todosOf(n).map(t => `<label class="todo${t.done ? " done" : ""}"><input type="checkbox" data-todo="${t.i}" ${t.done ? "checked" : ""}> ${esc(t.text)}</label>`).join("")}</div>
+      <div style="display:flex;gap:6px;margin-top:4px"><input id="pTodoNew" placeholder="Add a to-do, e.g. check the 1910 census" style="flex:1;padding:5px 7px;border:1px solid var(--border);border-radius:6px"><button class="btn small" id="pTodoAdd">Add</button></div></fieldset>
     <form id="pForm">${FIELDS.map(([g, fs]) => `<fieldset><legend>${g}</legend>${fs.map(([k, label, opts]) => `<div class="f"><label for="p_${k}">${esc(label)}</label>${opts
       ? `<select id="p_${k}" name="${k}">${opts.map(o => `<option ${String(n.props[k] || "") === o ? "selected" : ""}>${o}</option>`).join("")}</select>`
       : `<input id="p_${k}" name="${k}" value="${esc(asText(n.props[k]))}">`}</div>${k === "cM" ? `<div id="cmSlot">${cmCheckHtml(n, String(n.props.cM || "").trim())}</div>` : ""}`).join("")}</fieldset>`).join("")}
@@ -456,8 +420,25 @@ function renderPanel() {
   $("pTop").addEventListener("click", () => { Object.assign(state, { top: n.path, mode: "family", link: null, segment: null, refit: true }); render(); });
   for (const b of P.querySelectorAll("[data-go]")) b.addEventListener("click", () => openPerson(b.dataset.go, true));
   for (const b of P.querySelectorAll("[data-addrel]")) b.addEventListener("click", () => addParent(n, b.dataset.addrel));
+  for (const b of P.querySelectorAll("[data-pgroup]")) b.addEventListener("click", () => {
+    if (state.dirty) { setStatus("Save your changes to this person first.", "warn"); return; }
+    const gs = new Set(groupsOf(n)); toggle(gs, b.dataset.pgroup);
+    quickSave(n, { groups: Object.keys(GROUP_COLOURS).filter(g => gs.has(g)) });
+  });
+  for (const c of P.querySelectorAll("[data-todo]")) c.addEventListener("change", () => {
+    if (state.dirty) { setStatus("Save your changes to this person first.", "warn"); c.checked = !c.checked; return; }
+    quickSave(n, {}, bodyToggleTodo(n.body, +c.dataset.todo));
+  });
+  const addTodo = () => { const t = $("pTodoNew").value.trim(); if (!t) return; if (state.dirty) { setStatus("Save your changes to this person first.", "warn"); return; } quickSave(n, {}, bodyWithTodo(n.body, t)); };
+  $("pTodoAdd").addEventListener("click", addTodo);
+  $("pTodoNew").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addTodo(); } });
   $("pForm").addEventListener("input", e => { state.dirty = true; $("pHint").textContent = "Not saved yet"; if (e.target.id === "p_cM") $("cmSlot").innerHTML = cmCheckHtml(n, e.target.value.trim()); });
   $("pForm").addEventListener("submit", e => { e.preventDefault(); savePerson(n); });
+}
+/* a small change straight from the panel (colour group, to-do) – same safe save as everything else */
+async function quickSave(n, changes, body) {
+  try { const s = await saveNote(vault.notes.get(n.path) || n, changes, body); state.sel = s.path; render(); }
+  catch (e) { setStatus(esc(e.message), "err"); render(); }
 }
 function closePanel() { state.sel = ""; state.dirty = false; $("panel").hidden = true; render(); }
 async function savePerson(n) {
@@ -483,7 +464,7 @@ async function savePerson(n) {
 async function setMain(n) {
   const c = caseNote();
   if (!c) { setStatus("Set up the case first (Case page).", "warn"); return; }
-  try { await saveNote(c, { mainPerson: toLink(n.name) }); Object.assign(state, { root: "", top: "", refit: true, mode: "pedigree", link: null, segment: null }); setStatus(`<b>${esc(nameOf(n))}</b> is now the main person.`, "ok"); render(); }
+  try { await saveNote(c, { mainPerson: toLink(n.name) }); Object.assign(state, { root: "", top: "", refit: true, mode: "pedigree", link: null, segment: null }); setStatus(`<b>${esc(nameOf(n))}</b> is now the main person.`, "ok"); if (state.page === "home" || state.page === "tree") setPage("tree"); else render(); }
   catch (e) { setStatus(esc(e.message), "err"); }
 }
 
@@ -555,14 +536,14 @@ function addParent(child, role) {
     exclude: [child],
     create: async ({ given, patronymic, farm, born }) => {
       const year = yearOf(born), base = personDisplayName({ given, patronymic, farm }) + (year ? " " + year : "");
-      const props = { type: "person", givenName: given, patronymic, farmName: farm, sex: role === "father" ? "M" : "F", born, birthPlace: "", birthFarm: "", birthParish: "", birthCounty: "", baptised: "", died: "", deathPlace: "", father: "", mother: "", partners: [], emigrated: "", treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", thread: "", hunch: "", gedcomId: "", gaId: newGaId(), aliases: [] };
+      const props = { type: "person", givenName: given, patronymic, farmName: farm, sex: role === "father" ? "M" : "F", born, birthPlace: "", birthFarm: "", birthParish: "", birthCounty: "", baptised: "", died: "", deathPlace: "", father: "", mother: "", partners: [], emigrated: "", treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", groups: [], thread: "", hunch: "", gedcomId: "", gaId: newGaId(), created: todayISO(), aliases: [] };
       try { const p = await createNote("person", base, props, PERSON_KEYS, ""); await link(p); } catch (e) { setStatus(esc(e.message), "err"); }
     },
   });
 }
 
 /* ---------------------------------------------------------------- the right-click menu (0.4) */
-function closeMenus() { $("ctxMenu").hidden = true; $("filterPop").hidden = true; $("picturePop").hidden = true; $("searchDrop").hidden = true; }
+function closeMenus() { $("ctxMenu").hidden = true; $("picturePop").hidden = true; $("searchDrop").hidden = true; }
 function openCtx(n, x, y) {
   const M = $("ctxMenu"), main = mainPerson(), fm = state.mode === "family" && !state.link;
   const items = [
@@ -692,7 +673,7 @@ const KEYS = [
   ["R", "Find the relationship between the selected person and the main person"], ["A", "Ancestors view"], ["F", "Family view"],
   ["1", "Filter: paternal side"], ["2", "Filter: maternal side"], ["3", "Filter: DNA matches and the line to them"], ["4", "Filter: connectors"], ["5", "Filter: loose threads"],
   ["H", "Filters: switch between dimming and hiding the rest"], ["P", "Colour by side → birth parish → birth county"],
-  ["+", "Zoom in"], ["−", "Zoom out"], ["0", "Fit the tree on screen"], ["Shift+F", "Full screen"], ["Space+drag", "Pan, even over the cards"],
+  ["+", "Zoom in"], ["−", "Zoom out"], ["0", "Fit the tree on screen"], ["Shift+F", "Full screen"], ["Home", "Back to the main person"], ["Space+drag", "Pan, even over the cards"],
   ["/", "Find a person"], ["Esc", "Close a menu or the panel, leave full screen or the link view"],
 ];
 function moveSel(dx, dy) {
@@ -728,7 +709,7 @@ function moveSel(dx, dy) {
 function toggleFilter(k) { state.filters[k] = !state.filters[k]; render(); }
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
-    if (!$("ctxMenu").hidden || !$("filterPop").hidden || !$("picturePop").hidden || !$("searchDrop").hidden) { closeMenus(); return; }
+    if (!$("ctxMenu").hidden || !$("picturePop").hidden || !$("searchDrop").hidden) { closeMenus(); return; }
     if (document.querySelector("dialog[open]")) return;
     if (document.body.classList.contains("full")) { setFull(false); return; }
     if (state.link || state.segment !== null) { state.link = null; state.segment = null; state.refit = true; render(); return; }
@@ -744,6 +725,7 @@ document.addEventListener("keydown", e => {
   if (k === "Enter" && sel) viewAround(sel);
   else if ((k === "m" || k === "M") && !e.shiftKey && sel) setMain(sel);
   else if ((k === "r" || k === "R") && sel && main && sel !== main) showRelationship(main, sel);
+  else if (k === "Home") goHome();
   else if (k === "a" || k === "A") { Object.assign(state, { mode: "pedigree", link: null, segment: null, refit: true }); render(); }
   else if (k === "F" && e.shiftKey) setFull(!document.body.classList.contains("full"));
   else if (k === "f") { Object.assign(state, { mode: "family", link: null, refit: true }); render(); }
@@ -772,13 +754,17 @@ $("zoomIn").addEventListener("click", () => { const r = $("viewport").getBoundin
 $("zoomOut").addEventListener("click", () => { const r = $("viewport").getBoundingClientRect(); zoomAt(1 / 1.2, r.width / 2, r.height / 2); });
 $("fitBtn").addEventListener("click", fitView);
 $("fullBtn").addEventListener("click", () => setFull(!document.body.classList.contains("full")));
-$("filterBtn").addEventListener("click", e => { e.stopPropagation(); const p = $("filterPop"); const was = p.hidden; closeMenus(); p.hidden = !was; p.style.left = $("filterBtn").offsetLeft + "px"; });
 $("pictureBtn").addEventListener("click", e => { e.stopPropagation(); const p = $("picturePop"); const was = p.hidden; closeMenus(); p.hidden = !was; });
-$("filterPop").addEventListener("click", e => e.stopPropagation());
-for (const i of document.querySelectorAll("[data-filter]")) i.addEventListener("change", () => { state.filters[i.dataset.filter] = i.checked; state.refit = state.filterMode === "hide"; render(); });
-$("filterPlace").addEventListener("input", () => { state.filters.place = $("filterPlace").value; render(); });
-for (const b of document.querySelectorAll("#filterMode button")) b.addEventListener("click", () => { state.filterMode = b.dataset.fm; saveSettings(); state.refit = true; render(); });
-$("filterClear").addEventListener("click", () => { Object.assign(state.filters, { pat: false, mat: false, dna: false, conn: false, thread: false, place: "" }); $("filterPlace").value = ""; state.refit = true; render(); });
+$("pillBar").addEventListener("click", e => {
+  const pf = e.target.closest("[data-pf]"), pg = e.target.closest("[data-pg]"), fm = e.target.closest("[data-fm]");
+  if (pf) { state.filters[pf.dataset.pf] = !state.filters[pf.dataset.pf]; state.refit = state.filterMode === "hide"; render(); }
+  else if (pg) { toggle(state.filters.groups, pg.dataset.pg); state.refit = state.filterMode === "hide"; render(); }
+  else if (fm) { state.filterMode = fm.dataset.fm; saveSettings(); state.refit = true; render(); }
+  else if (e.target.id === "filterClear") { for (const [k] of PILLS) state.filters[k] = false; state.filters.groups.clear(); state.filters.place = ""; state.refit = true; render(); }
+});
+$("pillBar").addEventListener("input", e => { if (e.target.id !== "filterPlace") return; state.filters.place = e.target.value; clearTimeout(state.placeT); state.placeT = setTimeout(() => { render(); const i = $("filterPlace"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 300); });
+$("homeBtn").addEventListener("click", goHome);
+let resizeT; window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (state.page === "tree" && vault.root) fitView(); }, 200); });
 $("colourBy").addEventListener("change", () => { state.colourBy = $("colourBy").value; saveSettings(); render(); });
 $("saveSvg").addEventListener("click", () => { closeMenus(); saveSvg(); });
 $("printTree").addEventListener("click", () => { closeMenus(); printTree(); });
@@ -786,13 +772,12 @@ $("importBtn").addEventListener("click", () => $("gedFile").click());
 $("aiBtn").addEventListener("click", startAiSession);
 $("gedFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) startImport(f); });
 $("search").addEventListener("focus", () => showSearchDrop());
-$("search").addEventListener("input", () => { showSearchDrop(); if (state.page === "people") renderPeople(); });
+$("search").addEventListener("input", () => showSearchDrop());
 $("search").addEventListener("blur", () => setTimeout(() => { $("searchDrop").hidden = true; }, 150));
 $("search").addEventListener("keydown", e => {
   if (e.key === "Enter") { const b = $("searchDrop").querySelector("[data-sp]"); if (b) { $("searchDrop").hidden = true; $("search").value = ""; $("search").blur(); openPerson(b.dataset.sp, true); } }
   if (e.key === "Escape") { $("search").blur(); }
 });
-$("recentBtn").addEventListener("click", e => { e.stopPropagation(); const d = $("searchDrop"); if (!d.hidden) { d.hidden = true; return; } closeMenus(); showSearchDrop("recent"); });
 document.addEventListener("click", e => { if (!e.target.closest("#ctxMenu, .popover, #searchBox")) closeMenus(); });
 $("stage").addEventListener("click", e => {
   const fold = e.target.closest("[data-fold]"); if (fold) { toggle(state.folded, fold.dataset.fold); render(); return; }
@@ -800,12 +785,12 @@ $("stage").addEventListener("click", e => {
   const sibs = e.target.closest("[data-sibs]"); if (sibs) { toggle(state.hideSibs, sibs.dataset.sibs); render(); return; }
   const up = e.target.closest("[data-up]"); if (up) { upArrow(up.dataset.up, up); return; }
   const add = e.target.closest("[data-add]"); if (add) { const c = vault.notes.get(add.dataset.child); if (c) addParent(c, add.dataset.add); return; }
-  const card = e.target.closest(".card[data-path]");
+  const card = e.target.closest(".card[data-path], g.fan[data-path]");
   if (card && !spaceDown) { state.sel = card.dataset.path; state.dirty = false; pushRecent(state.sel); render(); renderPanel(); }
 });
-$("stage").addEventListener("dblclick", e => { const card = e.target.closest(".card[data-path]"); if (card && !e.target.closest(".arr")) viewAround(vault.notes.get(card.dataset.path)); });
+$("stage").addEventListener("dblclick", e => { const card = e.target.closest(".card[data-path], g.fan[data-path]"); if (card && !e.target.closest(".arr")) viewAround(vault.notes.get(card.dataset.path)); });
 $("stage").addEventListener("contextmenu", e => {
-  const card = e.target.closest(".card[data-path]"); if (!card) return;
+  const card = e.target.closest(".card[data-path], g.fan[data-path]"); if (!card) return;
   e.preventDefault(); closeMenus(); openCtx(vault.notes.get(card.dataset.path), e.clientX, e.clientY);
 });
 $("setupForm").addEventListener("submit", async e => {

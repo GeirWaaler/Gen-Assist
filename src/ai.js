@@ -68,6 +68,9 @@ function aiCaseText() {
   }
   const known = resolveProp(c, "knownSide"); if (known) lines.push(`- **Kjent side:** ${who(known)}`);
   lines.push(`- **I hvelvet:** ${plural(people.length, "person")}, hvorav ${matches.length} DNA-treff`);
+  const todos = openTodos();
+  if (todos.length) lines.push("", "### Åpne gjøremål", "", ...todos.slice(0, 40).map(t => `- ${t.text} (${nameOf(t.n)})`));
+  const labels = groupLabels(); if (Object.keys(labels).length) lines.push("", "### Fargegrupper for DNA-treff", "", ...Object.entries(labels).map(([g, l]) => `- ${g}: ${l}`));
   if (String(c.body || "").trim()) lines.push("", "### Fra saksnotatet (der vi slapp, neste steg, kandidater)", "", c.body.trim());
   return lines.join("\n");
 }

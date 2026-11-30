@@ -147,6 +147,48 @@ pre.body { white-space: pre-wrap; font-family: inherit; margin: 0; }
 .progress { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 10px; }
 .progress div { height: 100%; background: var(--accent); width: 0; }
 footer { font-size: .75rem; color: var(--muted); padding: 4px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+/* 0.5: menu with recent people, pill filters, cards */
+nav#menu { padding: 0; gap: 0; }
+#menuItems { flex: 0 0 65%; overflow: auto; padding: 10px 8px 6px; display: flex; flex-direction: column; gap: 2px; }
+#recentNav { flex: 1; overflow: auto; border-top: 1px solid var(--border); padding: 6px 8px 10px; min-height: 0; }
+#recentNav .navhd { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 4px 10px; }
+#recentNav button { display: flex; align-items: center; gap: 7px; width: 100%; border: none; background: none; text-align: left; padding: 4px 10px; border-radius: 6px; font-size: .85rem; }
+#recentNav button:hover { background: var(--bg); }
+.rnm { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ryr { color: var(--muted); font-size: .75rem; }
+.rdot { width: 8px; height: 8px; border-radius: 50%; background: #c9c2b6; flex: none; }
+.rdot.paternal { background: var(--pat); } .rdot.maternal { background: var(--mat); } .rdot.both { background: var(--both); } .rdot.main { background: var(--accent); }
+.pillbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 14px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: .82rem; }
+.pillbar input { padding: 3px 7px; border: 1px solid var(--border); border-radius: 6px; font-size: .82rem; }
+.pillbar .seg button { padding: 3px 9px; font-size: .8rem; }
+.fpill { border: 1px solid transparent; border-radius: 999px; padding: 2px 10px; font-size: .78rem; cursor: pointer; background: #ece8e0; color: var(--muted); opacity: .75; }
+.fpill b { font-weight: 700; margin-left: 2px; }
+.fpill:hover { opacity: 1; }
+.fpill.on { opacity: 1; box-shadow: 0 0 0 2px var(--text) inset; }
+.fpill.main { background: var(--accent); color: #fff; } .fpill.pat { background: var(--pat); color: #fff; } .fpill.mat { background: var(--mat); color: #fff; } .fpill.both { background: var(--both); color: #fff; }
+.fpill.dna { background: var(--dna); color: #fff; } .fpill.link { background: var(--dna-soft); color: var(--dna); } .fpill.thread { background: var(--warn-soft); color: var(--warn); }
+.fpill.emig { background: #e4e8ef; color: #44536b; } .fpill.dup { background: #efe3c8; color: #7a5a12; } .fpill.grp { background: var(--surface); border-color: var(--border); color: var(--text); }
+.gdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 3px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
+.gdots { display: inline-flex; align-items: center; }
+.gpill { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 2px 9px; font-size: .8rem; cursor: pointer; margin: 2px 2px 2px 0; }
+.gpill.on { border-color: var(--text); box-shadow: 0 0 0 1px var(--text) inset; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.cards.wide { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.pcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; cursor: pointer; }
+.pcard:hover { box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+.pcard.segcard { cursor: default; }
+.pcard .nm { font-weight: 600; }
+.pcard .pills { display: flex; flex-wrap: wrap; gap: 3px; }
+.viewseg button { padding: 4px 10px; font-size: .82rem; }
+.stat.go { cursor: pointer; } .stat.go:hover { border-color: var(--accent); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 3px 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+th.sort { cursor: pointer; white-space: nowrap; } th.sort:hover { color: var(--accent); }
+.dropdown .more { color: var(--accent); font-weight: 600; }
+ol.life { list-style: none; padding: 0; margin: 0; font-size: .88rem; border-left: 2px solid var(--border); }
+ol.life li { padding: 2px 0 2px 10px; position: relative; } ol.life .yr { display: inline-block; min-width: 40px; color: var(--muted); font-variant-numeric: tabular-nums; }
+ol.life li.ev-birth, ol.life li.ev-death { font-weight: 600; }
+label.todo { display: flex; gap: 6px; align-items: baseline; font-size: .88rem; padding: 2px 0; } label.todo.done { color: var(--muted); text-decoration: line-through; }
+.fanchart g.fan { cursor: pointer; } .fanchart g.fan:hover path { stroke: var(--accent); stroke-width: 2; }
 /* full screen: only the tree */
 body.full header, body.full nav#menu, body.full footer, body.full #status, body.full aside#panel { display: none !important; }
 </style>
@@ -156,8 +198,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <div class="brand"><b>🌳 Gen Assist</b><small>v__VERSION__</small></div>
   <div class="grow"></div>
   <div class="searchbox" id="searchBox" hidden>
-    <input type="search" id="search" placeholder="Find a person…  /" autocomplete="off" title="Find a person by name – press / to jump here">
-    <button class="btn" id="recentBtn" title="The people you've looked at lately">Recent ▾</button>
+    <input type="search" id="search" placeholder="Find a person…  /" autocomplete="off" title="Find a person by name – shows how many match, press / to jump here">
     <div class="dropdown" id="searchDrop" hidden></div>
   </div>
   <button class="btn" id="aiBtn" hidden title="Copy a start prompt for a new AI chat: the standing instructions plus where this case stands">Start AI session</button>
@@ -172,14 +213,19 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 <div id="status" class="status" hidden></div>
 <main>
   <nav id="menu" hidden>
-    <button data-page="tree" title="The family tree – Ancestors or Family view"><span class="ic">🌳</span>Tree</button>
-    <button data-page="people" title="Every person in the vault, as a list"><span class="ic">👥</span>People</button>
-    <button data-page="case" title="The case: research question, progress, case note and log"><span class="ic">📋</span>Case</button>
-    <button data-page="loose" title="Groups of people not (yet) connected to the main person"><span class="ic">🧩</span>Loose segments<span class="cnt" id="cntLoose" hidden></span></button>
-    <button data-page="missing" title="Gaps for the people who matter most: three generations back, DNA matches and connectors"><span class="ic">❔</span>Missing information<span class="cnt" id="cntMissing" hidden></span></button>
-    <button data-page="ancestry" title="People added or changed here that still have to be entered on Ancestry"><span class="ic">⇪</span>Not yet on Ancestry<span class="cnt" id="cntAnc" hidden></span></button>
-    <div class="sep"></div>
-    <button data-page="settings" title="Backups and keyboard shortcuts"><span class="ic">⚙</span>Settings</button>
+    <div id="menuItems">
+      <button data-page="home" title="The case at a glance: counts, to-dos, latest log"><span class="ic">🏠</span>Home</button>
+      <button data-page="tree" title="The family tree – Ancestors, Family or Fan view"><span class="ic">🌳</span>Tree</button>
+      <button data-page="people" title="Every person in the vault, as a list or cards"><span class="ic">👥</span>People</button>
+      <button data-page="dna" title="All DNA matches: cM, relationship, side, placed or not, colour groups"><span class="ic">🧬</span>DNA matches<span class="cnt" id="cntDna" hidden></span></button>
+      <button data-page="explore" title="Browse every note – persons, sources, cases, log entries"><span class="ic">🗂</span>Explore</button>
+      <button data-page="case" title="The case: research question, case note and log"><span class="ic">📋</span>Case</button>
+      <button data-page="loose" title="Groups of people not (yet) connected to the main person"><span class="ic">🧩</span>Loose segments<span class="cnt" id="cntLoose" hidden></span></button>
+      <button data-page="missing" title="Gaps for the people who matter most, and the consistency check"><span class="ic">❔</span>Missing information<span class="cnt" id="cntMissing" hidden></span></button>
+      <button data-page="ancestry" title="People added or changed here that still have to be entered on Ancestry"><span class="ic">⇪</span>Not yet on Ancestry<span class="cnt" id="cntAnc" hidden></span></button>
+      <button data-page="settings" title="Backups and keyboard shortcuts"><span class="ic">⚙</span>Settings</button>
+    </div>
+    <div id="recentNav"></div>
   </nav>
   <section class="view" id="startView">
     <div class="pad"><div class="start">
@@ -206,22 +252,12 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   </section>
   <section class="view" id="treeView" hidden>
     <div class="toolbar">
-      <div class="seg" id="modeSeg"><button data-mode="pedigree" aria-pressed="true" title="Direct ancestors only, fanning out to the right  [A]">Ancestors</button><button data-mode="family" aria-pressed="false" title="The whole family below an ancestor: siblings, cousins and their children  [F]">Family</button></div>
+      <button class="btn small" id="homeBtn" title="Back to the main person  [Home]">⌂</button>
+      <div class="seg" id="modeSeg"><button data-mode="pedigree" aria-pressed="true" title="Direct ancestors only, fanning out to the right  [A]">Ancestors</button><button data-mode="family" aria-pressed="false" title="The whole family below an ancestor: siblings, cousins and their children  [F]">Family</button><button data-mode="fan" aria-pressed="false" title="Ancestors in a half circle around the person">Fan</button></div>
       <label id="gensBox">Generations <select id="gens"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option></select></label>
       <label id="topBox" hidden>From <select id="topSel" title="Whose descendants to show"></select></label>
       <label id="depthBox" hidden>Down <select id="depth"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></label>
       <span class="bar-sep"></span>
-      <button class="btn small" id="filterBtn" title="Show only some people: paternal, maternal, DNA matches, connectors, loose threads or a place  [1–5]">Filter ▾</button>
-      <div class="popover" id="filterPop" hidden>
-        <label><input type="checkbox" data-filter="pat"> <kbd>1</kbd> Paternal side</label>
-        <label><input type="checkbox" data-filter="mat"> <kbd>2</kbd> Maternal side</label>
-        <label><input type="checkbox" data-filter="dna"> <kbd>3</kbd> DNA matches and the line to them</label>
-        <label><input type="checkbox" data-filter="conn"> <kbd>4</kbd> Connectors only</label>
-        <label><input type="checkbox" data-filter="thread"> <kbd>5</kbd> Loose threads</label>
-        <label style="display:block">Born in (place, parish or county)<input type="text" id="filterPlace" placeholder="e.g. Melhus"></label>
-        <div class="seg" id="filterMode" style="margin-top:6px"><button data-fm="dim" aria-pressed="true" title="Others are faded out">Dim the rest</button><button data-fm="hide" aria-pressed="false" title="Others are left out of the tree  [H toggles]">Hide the rest</button></div>
-        <div style="margin-top:8px"><button class="lnk" id="filterClear">Clear filters</button></div>
-      </div>
       <label title="Colour the cards by side, or by birth place to spot lineages from the same area  [P]">Colour <select id="colourBy"><option value="side">by side</option><option value="parish">by birth parish</option><option value="county">by birth county</option></select></label>
       <span class="grow"></span>
       <button class="btn small" id="zoomOut" title="Zoom out  [−]">−</button><span id="zoomPct">100%</span><button class="btn small" id="zoomIn" title="Zoom in  [+]">+</button>
@@ -233,9 +269,13 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
       </div>
       <button class="btn small" id="fullBtn" title="Full screen – only the tree  [Shift+F, Esc to leave]">⛶</button>
     </div>
+    <div class="pillbar" id="pillBar"></div>
     <div class="banner" id="treeBanner" hidden></div>
-    <div id="viewport" tabindex="0"><div id="stage"></div><div id="treeEmpty" class="pad" hidden></div><div class="legend" id="legend"></div></div>
+    <div id="viewport" tabindex="0"><div id="stage"></div><div id="treeEmpty" class="pad" hidden></div></div>
   </section>
+  <section class="view" id="homeView" hidden><div class="pad" id="homeBody"></div></section>
+  <section class="view" id="dnaView" hidden><div class="pad" id="dnaBody"></div></section>
+  <section class="view" id="exploreView" hidden><div class="pad" id="exploreBody"></div></section>
   <section class="view" id="peopleView" hidden><div class="pad" id="peopleBody"></div></section>
   <section class="view" id="caseView" hidden><div class="pad" id="caseBody"></div></section>
   <section class="view" id="looseView" hidden><div class="pad" id="looseBody"></div></section>

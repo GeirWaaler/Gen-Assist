@@ -227,8 +227,10 @@ def main():
 
         # --- reopening: the vault is remembered
         pg.reload()
-        pg.wait_for_selector("#stage .card", timeout=10000)
-        check(card(pg, "Per Olav Lien 1952").count() == 1, "after a reload the last vault opens again")
+        pg.wait_for_selector("#homeBody .stat", timeout=10000)
+        check(pg.locator("#homeView").is_visible(), "after a reload the last vault opens again, on the Home page")
+        pg.click("#menu [data-page=tree]"); pg.wait_for_selector("#stage .card")
+        check(card(pg, "Per Olav Lien 1952").count() == 1, "with the tree as before")
         import re
         check(re.search(r"Read (\d+) of \1 notes", pg.inner_text("#loadText") if pg.locator("#loadText").count() else "") is not None, f"opening shows 'Read x of N notes' ({pg.text_content('#loadText')})")
         k = int(pg.inner_text("#zoomPct").rstrip("%"))
@@ -239,13 +241,13 @@ def main():
         pg.wait_for_selector("#reconBox:not([hidden])")
         check("Reconnect to vault" in pg.inner_text("#reconBox") and pg.locator("#startMain").is_hidden(), "the start page offers one big Reconnect button, not the folder picker")
         pg.mouse.click(700, 600)
-        pg.wait_for_selector("#stage .card", timeout=10000)
-        check(card(pg, "Per Olav Lien 1952").count() == 1 and pg.locator("#menu").is_visible(), "a click anywhere reconnects to the last vault")
+        pg.wait_for_selector("#homeBody .stat", timeout=10000)
+        check(pg.locator("#menu").is_visible(), "a click anywhere reconnects to the last vault")
         pg.evaluate("localStorage.removeItem('simPrompt')")
 
         # ================================================================ 0.4
         pg.click("#menu [data-page=tree]")
-        check(pg.locator("#menu [data-page]").count() == 7, "the left-hand menu has Tree, People, Case, Loose segments, Missing information, Not yet on Ancestry and Settings")
+        check(pg.locator("#menu [data-page]").count() == 10, "the left-hand menu has Home, Tree, People, DNA matches, Explore, Case, Loose segments, Missing information, Not yet on Ancestry and Settings")
         check(pg.locator(".vaultbox #vaultChip").count() == 1 and pg.locator(".vaultbox #openBtn").count() == 1, "the vault name and Open vault sit together at the top right")
 
         # --- right-click menu: View in tree stays in the Family view
@@ -345,17 +347,16 @@ def main():
         check("Ivar Pedersen Gravråk" not in miss and "Mary Johnson" not in miss, "but leaves out people further away")
         check("Ola Bagøien" in miss and "father" not in miss.split("Ola Bagøien")[1].split("\n")[0], "and includes DNA matches")
 
-        # --- the statistics strip
-        pg.click("#menu [data-page=case]")
+        # --- the statistics (on the Home page since 0.5)
+        pg.click("#menu [data-page=home]")
         stats = pg.inner_text("#stats")
-        check("1/2" in stats and "DNA matches placed" in stats and "loose segments" in stats, f"the Case page shows progress ({' '.join(stats.split())})")
-        shot(pg, "10-case-stats")
+        check("1/2" in stats and "DNA matches placed" in stats and "loose segments" in stats, f"the Home page shows progress ({' '.join(stats.split())})")
+        shot(pg, "10-home")
 
-        # --- recent
-        pg.click("#recentBtn")
-        check("Linda Lien" in pg.inner_text("#searchDrop"), "Recent lists the people looked at lately")
-        pg.click("#searchDrop [data-sp]")
-        check(pg.locator("#panel").is_visible(), "and opens one with a click")
+        # --- recent people, in the left-hand menu (0.5)
+        check("Linda Lien" in pg.inner_text("#recentNav"), "the left-hand menu lists the people looked at lately")
+        pg.click("#recentNav [data-recentp='Persons/Linda Lien 1980.md']")
+        check(pg.locator("#panel").is_visible() and pg.evaluate("state.sel") == "Persons/Linda Lien 1980.md", "and opens one with a click")
 
         # --- keyboard
         pg.click("#modeSeg button[data-mode=pedigree]")
@@ -410,6 +411,118 @@ def main():
         check(len([n for n in pg.evaluate(LIST, "Backups") if n.endswith(".zip")]) >= 1 and "Kristian Testrud 1901.md" in pg.evaluate(LIST, "Persons"), "and the import goes ahead after the backup")
         pg.click("#menu [data-page=tree]")
 
+        # ================================================================ 0.5
+        # --- Home
+        pg.click("#menu [data-page=home]")
+        home = pg.inner_text("#homeBody")
+        check("Who is the father of Marie Hokstad" in home and "on the paternal side" in home and "possible date errors" in home and "last backup" in home, "Home shows the case and its counts")
+        pg.click("#homeBody [data-goto=dna]")
+        check(pg.locator("#dnaView").is_visible(), "a tile on Home opens its page")
+
+        # --- the tree fills the space, and ⌂ goes back to the main person
+        pg.click("#menu [data-page=tree]")
+        pg.click("#modeSeg button[data-mode=pedigree]")
+        def filled():
+            b, v = pg.evaluate("state.bounds"), pg.evaluate("(() => { const r = document.getElementById('viewport').getBoundingClientRect(); return { w: r.width, h: r.height, k: state.view.k }; })()")
+            return max(b["w"] * v["k"] / v["w"], b["h"] * v["k"] / v["h"])
+        check(filled() > 0.85, f"the tree is fitted to the available space ({filled():.2f})")
+        card(pg, "Johan Olsen Lien 1924").click(button="right"); pg.click("#ctxMenu [data-ctx=anc]")
+        check(pg.evaluate("state.root") == "Persons/Johan Olsen Lien 1924.md" and filled() > 0.85, "a new starting person is fitted too")
+        pg.click("#homeBtn")
+        check(pg.evaluate("state.root") == "" and pg.evaluate("state.sel") == "Persons/Per Olav Lien 1952.md", "⌂ goes straight back to the main person")
+
+        # --- pill filters with counts, on top
+        bar = pg.inner_text("#pillBar")
+        check("Paternal" in bar and "DNA match" in bar and "Same person" in bar and pg.locator("#stage .legend").count() == 0, "the pills sit on top as filters")
+        pat = int(pg.inner_text("#pillBar [data-pf=pat] b")); check(pat == pg.evaluate("notesOf('person').filter(p => fam.side.get(p.path) === 'paternal').length") and pat > 5, f"each pill shows its count (paternal {pat})")
+        check(pg.inner_text("#pillBar [data-pf=dup] b") == "2", "Same person counts the ancestors who appear twice")
+        pg.click("#pillBar [data-pf=mat]")
+        check("dim" in card(pg, "Johan Olsen Lien 1924").get_attribute("class") and "dim" not in card(pg, "Marie Hokstad 1928").get_attribute("class"), "clicking a pill filters the tree")
+        pg.click("#pillBar [data-pf=mat]")
+
+        # --- colour groups, life story, to-dos, consistency
+        card(pg, "Per Olav Lien 1952").click()
+        pg.click("#modeSeg button[data-mode=family]")
+        card(pg, "Linda Lien 1980").click()
+        pg.click("#pGroups [data-pgroup=Blue]")
+        pg.wait_for_function("() => document.querySelector('#pGroups [data-pgroup=Blue]').classList.contains('on')")
+        check("Blue" in pg.evaluate(READ, "Persons/Linda Lien 1980.md").split("groups:")[1].split("\n")[1], "a colour group is saved on the person")
+        check(card(pg, "Linda Lien 1980").locator(".gdot").count() == 1 and pg.locator("#pillBar [data-pg=Blue]").count() == 1, "and shows as a dot on the card and a pill on top")
+        pg.fill("#pTodoNew", "check the 1990 census"); pg.click("#pTodoAdd")
+        pg.wait_for_function("() => document.getElementById('pTodos').textContent.includes('1990 census')")
+        check("- [ ] check the 1990 census" in pg.evaluate(READ, "Persons/Linda Lien 1980.md"), "a to-do is added to the note as an Obsidian task")
+        pg.click("#pTodos [data-todo]")
+        pg.wait_for_function("() => document.querySelector('#pTodos label.done')")
+        check("- [x] check the 1990 census" in pg.evaluate(READ, "Persons/Linda Lien 1980.md"), "and ticked off")
+        pg.fill("#pTodoNew", "ask Robert about his grandmother"); pg.click("#pTodoAdd")
+        pg.wait_for_function("() => document.getElementById('pTodos').textContent.includes('grandmother')")
+        card(pg, "Johan Olsen Lien 1924").click()
+        life = pg.inner_text("#pLife")
+        check("Born 1924-02-02" in life and "Child born: Per Olav Lien (age 28)" in life and "Died 1998" in life, f"the life story lists events with ages ({' / '.join(life.splitlines()[:4])})")
+        pg.evaluate(WRITE, ["Persons/Odd Date 1950.md", "---\ntype: person\ngivenName: Odd\nfarmName: Date\nborn: 1950\ndied: 1940\nmother: \"[[Marie Hokstad 1928]]\"\n---\n"])
+        pg.evaluate("() => refresh(false, true)")
+        pg.click("#menu [data-page=missing]"); pg.click("[data-mtab=check]")
+        chk = pg.inner_text("#missingBody")
+        check("Died (1940) before being born (1950)" in chk and "Born (1950) after the mother died (2010)" not in chk, "the consistency check finds a death before birth")
+        check("Born when the mother was 22" not in chk, "and leaves normal ages alone")
+
+        # --- People as cards, search with a hit count
+        pg.click("#menu [data-page=people]")
+        pg.click("[data-viewset='people:cards']")
+        check(pg.locator("#peopleBody .pcard").count() == pg.evaluate("notesOf('person').length"), "People can be shown as cards")
+        pg.fill("#search", "lien")
+        pg.wait_for_selector("#searchDrop:not([hidden])")
+        cnt = pg.inner_text("#searchCount")
+        want = pg.evaluate("searchHits('lien').length")
+        check(cnt.lower().startswith(f"{want} people match"), f"search says how many match first ({cnt})")
+        check(pg.locator("#searchDrop [data-sp] .pill").count() > 3, "and shows pills on the hits")
+        pg.fill("#search", ""); pg.keyboard.press("Escape")
+
+        # --- DNA matches page
+        pg.click("#menu [data-page=dna]")
+        dna = pg.inner_text("#dnaBody")
+        check("Linda Lien" in dna and "Ola Bagøien" in dna and "1st cousin once removed" in dna and "loose" in dna, "DNA matches lists every match with relationship and placement")
+        rows = pg.locator("#dnaBody tbody tr")
+        check(rows.count() == 2 and "Linda" in rows.first.inner_text(), "sorted by cM, highest first")
+        pg.click("#dnaBody [data-dg=Blue]")
+        check(pg.locator("#dnaBody tbody tr").count() == 1, "and can be filtered by colour group")
+        pg.click("#dnaBody details summary"); pg.fill("[data-glabel=Blue]", "Lien cluster"); pg.click("#saveLabels")
+        pg.wait_for_function("() => document.getElementById('status').textContent.includes('colour group names')")
+        check("Blue: Lien cluster" in pg.evaluate(READ, "Marie's unknown father.md"), "colour group names are saved in the case note")
+        shot(pg, "11-dna")
+
+        # --- Explore
+        pg.click("#menu [data-page=explore]")
+        ex = pg.inner_text("#exploreBody")
+        check("Persons" in ex and "Cases" in ex and "Log entries" in ex, "Explore lists every kind of note")
+        pg.click("#exploreBody [data-kind=log]")
+        pg.click("#exploreBody [data-note]")
+        check("GEDCOM" in pg.inner_text("#pickBody") or "import" in pg.inner_text("#pickBody").lower(), "and opens a note to read")
+        pg.click("#ndClose")
+
+        # --- loose segments as cards, with origin and status
+        pg.click("#menu [data-page=loose]")
+        pg.click("[data-viewset='loose:cards']")
+        lc = pg.inner_text("#looseBody")
+        check("Added here" in lc and "Being investigated" in lc and "From the GEDCOM import" in lc and "Not looked at" in lc, "loose-segment cards say where a group came from and whether it's being investigated")
+        check("added " + pg.evaluate("todayISO()") in lc, "and when it was added")
+        shot(pg, "12-loose-cards")
+
+        # --- Not yet on Ancestry: dates, and cards
+        pg.click("#menu [data-page=ancestry]")
+        check(pg.evaluate("todayISO()") in pg.inner_text("#ancBox"), "Not yet on Ancestry shows when each person was added")
+        pg.click("[data-viewset='ancestry:cards']")
+        check(pg.locator("#ancBox .pcard").count() >= 3, "and can be shown as cards")
+
+        # --- the fan chart
+        pg.click("#menu [data-page=tree]"); pg.click("#homeBtn")
+        pg.click("#modeSeg button[data-mode=fan]")
+        check(pg.locator("#stage g.fan").count() >= 12, "the Fan view draws the ancestors in a half circle")
+        pg.locator("#stage g.fan[data-path='Persons/Marie Hokstad 1928.md'] text").click()
+        check(pg.evaluate("state.sel") == "Persons/Marie Hokstad 1928.md" and pg.locator("#panel").is_visible(), "clicking a fan segment opens the person")
+        shot(pg, "13-fan")
+        pg.click("#modeSeg button[data-mode=pedigree]")
+
         # --- Start AI session (0.2)
         pg.click("#aiBtn")
         pg.wait_for_selector("#pickDlg[open] #aiText")
@@ -417,6 +530,7 @@ def main():
         check("Svar alltid på norsk" in prompt and "gen-assist-update" in prompt, "the start prompt holds the standing instructions and the update-file format")
         check("Who is the father of Marie Hokstad" in prompt and "Hovedperson:** Per Olav Lien" in prompt, "and the current case: research question and main person")
         check("## Next steps" in prompt, "and the case note's where-we-left-off and next steps")
+        check("ask Robert about his grandmother" in prompt and "Blue: Lien cluster" in prompt, "and the open to-dos and colour groups (0.5)")
         check(pg.evaluate("navigator.clipboard.readText()") == prompt, "the prompt is copied to the clipboard")
         check("copied" in pg.inner_text("#pickBody"), "the dialog says it was copied")
         shot(pg, "4-ai-session")
@@ -425,11 +539,11 @@ def main():
         # --- the vault check (0.2): a missing folder is put back
         pg.evaluate("async () => (await (await navigator.storage.getDirectory()).getDirectoryHandle('vault')).removeEntry('Sources', { recursive: true })")
         pg.reload()
-        pg.wait_for_selector("#stage .card", timeout=10000)
+        pg.wait_for_selector("#homeBody .stat", timeout=10000)
         check("Sources" in pg.evaluate(DIRS, "vault"), "a case vault missing a folder gets it back on opening")
         check("put back" in pg.inner_text("#status"), "and says so")
         n_persons = len(pg.evaluate(LIST, "Persons"))
-        check(n_persons == 24, "nothing else in the vault changes")
+        check(n_persons == 25, "nothing else in the vault changes")
         pg.click("#menu [data-page=ancestry]")
         check("Johan" not in pg.inner_text("#ancBox") and "Unknown Farmhand" in pg.inner_text("#ancBox"), "the list is the same after reopening the vault")
         pg.click("#menu [data-page=tree]")
