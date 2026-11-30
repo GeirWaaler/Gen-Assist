@@ -127,7 +127,7 @@ function personDisplayName(p) {
 }
 const PERSON_KEYS = ["type", "givenName", "patronymic", "farmName", "sex", "born", "birthPlace", "birthFarm", "birthParish", "birthCounty",
   "baptised", "died", "deathPlace", "father", "mother", "partners", "emigrated", "treeLinks",
-  "cM", "segments", "estRelationship", "dnaCompany", "dnaUsername", "cluster", "thread", "hunch", "gedcomId", "gaId", "aliases"];
+  "cM", "segments", "estRelationship", "dnaCompany", "dnaUsername", "cluster", "groups", "thread", "hunch", "gedcomId", "gaId", "created", "aliases"];
 function personProps(p, nameOf) {
   const birth = p.birth || p.bapt, bp = placeParts(birth ? birth.place : "");
   return {
@@ -138,8 +138,8 @@ function personProps(p, nameOf) {
     father: p.father ? toLink(nameOf(p.father)) : "", mother: p.mother ? toLink(nameOf(p.mother)) : "",
     partners: p.partners.map(x => toLink(nameOf(x))),
     emigrated: p.emig ? [yearOf(p.emig.date), p.emig.place].filter(Boolean).join(" ") : "",
-    treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", thread: "", hunch: "",
-    gedcomId: p.id.replace(/@/g, ""), gaId: newGaId(), aliases: [],
+    treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", groups: [], thread: "", hunch: "",
+    gedcomId: p.id.replace(/@/g, ""), gaId: newGaId(), created: todayISO(), aliases: [],
   };
 }
 

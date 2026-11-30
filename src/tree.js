@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------- the family model (worked out from the notes, never stored) */
-const fam = { children: new Map(), partnerRev: new Map(), side: new Map(), connector: new Set(), main: null, comp: new Map(), mainComp: null };
+const fam = { children: new Map(), partnerRev: new Map(), side: new Map(), connector: new Set(), collapse: new Set(), main: null, comp: new Map(), mainComp: null };
 const fatherOf = n => { const f = resolveProp(n, "father"); return f && f.type === "person" ? f : null; };
 const motherOf = n => { const m = resolveProp(n, "mother"); return m && m.type === "person" ? m : null; };
 const childrenOf = n => fam.children.get(n.path) || [];
@@ -40,7 +40,7 @@ function pathUp(from, a) {
 function buildFamily() {
   if (fam.version === vault.version && fam.root === vault.root) return;   /* nothing changed since last time */
   fam.version = vault.version; fam.root = vault.root;
-  fam.children.clear(); fam.partnerRev.clear(); fam.side.clear(); fam.connector.clear(); fam.comp.clear(); fam.mainComp = null;
+  fam.children.clear(); fam.partnerRev.clear(); fam.side.clear(); fam.connector.clear(); fam.collapse.clear(); fam.comp.clear(); fam.mainComp = null;
   const people = notesOf("person");
   for (const p of people) {
     for (const par of [fatherOf(p), motherOf(p)]) if (par) { if (!fam.children.has(par.path)) fam.children.set(par.path, []); fam.children.get(par.path).push(p); }
@@ -73,6 +73,12 @@ function buildFamily() {
   }
   /* connectors: the people on the line between the main person and each DNA match, through their lowest common ancestors */
   const mainUp = new Set([main, ...ancestorsOf(main)]);
+  /* pedigree collapse: ancestors reached along more than one line from the main person (0.5) */
+  const paths = new Map([[main, 1]]), countPaths = a => {
+    if (paths.has(a)) return paths.get(a);
+    paths.set(a, 0); let s = 0; for (const c of childrenOf(a)) if (mainUp.has(c)) s += countPaths(c); paths.set(a, s); return s;
+  };
+  for (const a of mainUp) if (a !== main && countPaths(a) > 1) fam.collapse.add(a.path);
   for (const match of people.filter(isMatch)) {
     if (match === main || fam.comp.get(match.path) !== fam.mainComp) continue;
     const up = new Set([match, ...ancestorsOf(match)]);
@@ -83,13 +89,32 @@ function buildFamily() {
 }
 
 /* ---------------------------------------------------------------- filters (0.4): who to keep, then dim or hide the rest */
+/* the pill filters (0.5): each pill is a category; ticking several keeps anyone in any of them */
+const PILLS = [
+  ["main", "Main", "main", "The main person"], ["pat", "Paternal", "pat", "On the father's side"], ["mat", "Maternal", "mat", "On the mother's side"],
+  ["both", "Both sides", "both", "Related through both sides"], ["dna", "DNA match", "dna", "DNA matches – with the line to the main person"],
+  ["conn", "Connector", "link", "On the line between the main person and a DNA match"], ["thread", "Loose thread", "thread", "Marked as a loose thread"],
+  ["emig", "Emigrated", "emig", "Emigrated"], ["dup", "Same person", "dup", "Ancestors who appear more than once (pedigree collapse)"],
+];
+function pillTest(k, p) {
+  const side = fam.side.get(p.path);
+  return k === "main" ? fam.main === p : k === "pat" ? side === "paternal" : k === "mat" ? side === "maternal" : k === "both" ? side === "both"
+    : k === "dna" ? isMatch(p) : k === "conn" ? fam.connector.has(p.path) : k === "thread" ? isThread(p) : k === "emig" ? !!String(p.props.emigrated || "").trim()
+    : k === "dup" ? fam.collapse.has(p.path) : false;
+}
+function pillCounts() {
+  return cached("pills", () => {
+    const c = {}; for (const [k] of PILLS) c[k] = 0; const g = {};
+    for (const p of notesOf("person")) { for (const [k] of PILLS) if (pillTest(k, p)) c[k]++; for (const x of groupsOf(p)) g[x] = (g[x] || 0) + 1; }
+    return { c, g };
+  });
+}
 function filterKeep() {
-  const f = state.filters, any = f.pat || f.mat || f.dna || f.conn || f.thread || f.place.trim();
-  if (!any) return null;
-  const keep = new Set(), main = mainPerson(), q = f.place.trim().toLowerCase();
+  const f = state.filters, on = PILLS.map(([k]) => k).filter(k => f[k]), q = f.place.trim().toLowerCase();
+  if (!on.length && !f.groups.size && !q) return null;
+  const keep = new Set(), main = mainPerson();
   for (const p of notesOf("person")) {
-    const side = fam.side.get(p.path), conn = fam.connector.has(p.path);
-    if ((f.pat && (side === "paternal" || side === "both")) || (f.mat && (side === "maternal" || side === "both")) || (f.dna && (isMatch(p) || conn)) || (f.conn && conn) || (f.thread && isThread(p))
+    if (on.some(k => pillTest(k, p) || (k === "dna" && fam.connector.has(p.path))) || groupsOf(p).some(g => f.groups.has(g))
       || (q && `${p.props.birthPlace || ""} ${p.props.birthParish || ""} ${p.props.birthCounty || ""} ${p.props.birthFarm || ""}`.toLowerCase().includes(q))) keep.add(p);
   }
   if (main) keep.add(main);
@@ -189,6 +214,36 @@ function layoutLink(a, b, route) {
   return { items, lines, mode: "link" };
 }
 
+/* The fan chart (0.5): ancestors in a half circle around the person, generation by generation */
+function renderFan(root, gens) {
+  const R0 = 110, W = 120, G = Math.max(2, Math.min(gens, 7)), R = R0 + G * W, cx = R + 20, cy = R + 20, parts = [];
+  const pt = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const arc = (r1, r2, a1, a2) => { const [x1, y1] = pt(r1, a1), [x2, y2] = pt(r2, a1), [x3, y3] = pt(r2, a2), [x4, y4] = pt(r1, a2), big = a2 - a1 > Math.PI ? 1 : 0;
+    return `M${x1},${y1} L${x2},${y2} A${r2},${r2} 0 ${big} 1 ${x3},${y3} L${x4},${y4} A${r1},${r1} 0 ${big} 0 ${x1},${y1} Z`; };
+  const fill = n => state.colourBy !== "side" ? (placeColour(placeKey(n)) || "#ffffff") : ({ paternal: "#e3eef7", maternal: "#f7e6ea", both: "#eee7f6" }[fam.side.get(n.path)] || (fam.main === n ? "#e6eddf" : "#ffffff"));
+  const keep = filterKeep(), count = new Map();
+  const walk = (n, g, a1, a2) => {
+    if (!n || g > G) return;
+    count.set(n.path, (count.get(n.path) || 0) + 1);
+    const dim = keep && !keep.has(n) ? ' opacity="0.3"' : "", sel = state.sel === n.path ? ' stroke="#4f6b3a" stroke-width="3"' : ' stroke="#d6cfc3"';
+    if (g === 0) parts.push(`<g class="fan" data-path="${esc(n.path)}"${dim}><path d="${arc(0.01, R0 - 6, Math.PI, 2 * Math.PI)}" fill="${fill(n)}"${sel}/><text x="${cx}" y="${cy - 50}" text-anchor="middle" font-size="15" font-weight="700">${esc(nameOf(n).slice(0, 26))}</text><text x="${cx}" y="${cy - 30}" text-anchor="middle" font-size="12" fill="#776f63">${esc(lifeOf(n))}</text></g>`);
+    else {
+      const r1 = R0 + (g - 1) * W, r2 = r1 + W - 4, mid = (a1 + a2) / 2, span = (a2 - a1) * (r1 + W / 2);
+      const [tx, ty] = pt(r1 + W / 2, mid), deg = mid * 180 / Math.PI, radial = span < 90, rot = deg + 90;
+      const nm = nameOf(n), max = radial ? 18 : Math.max(6, Math.floor(span / 7.5));
+      parts.push(`<g class="fan" data-path="${esc(n.path)}"${dim}><title>${esc(nm + " " + lifeOf(n))}</title><path d="${arc(r1, r2, a1, a2)}" fill="${fill(n)}"${sel}/>
+        <text transform="translate(${tx},${ty}) rotate(${radial ? (deg < 270 ? deg - 180 : deg) : rot})" text-anchor="middle" font-size="${g > 4 ? 10 : 12}"><tspan x="0" dy="-2" font-weight="600">${esc(nm.length > max ? nm.slice(0, max - 1) + "…" : nm)}</tspan><tspan x="0" dy="13" fill="#776f63">${esc(lifeOf(n))}</tspan></text></g>`);
+    }
+    walk(fatherOf(n), g + 1, a1, (a1 + a2) / 2); walk(motherOf(n), g + 1, (a1 + a2) / 2, a2);
+  };
+  walk(root, 0, Math.PI, 2 * Math.PI);
+  const w = 2 * R + 40, h = R + 40;
+  const st = $("stage"); st.style.width = w + "px"; st.style.height = h + "px";
+  st.innerHTML = `<svg class="fanchart" width="${w}" height="${h}" font-family="Segoe UI, Roboto, Arial, sans-serif">${parts.join("")}</svg>`;
+  state.bounds = { w, h }; state.layout = { items: [], lines: [], mode: "fan" }; state.fanSvg = st.innerHTML;
+  applyView();
+}
+
 /* ---------------------------------------------------------------- drawing */
 const PLACE_COLOURS = ["#f6d7c3", "#cfe5d4", "#d4dcf0", "#f3e1a7", "#e7cfe8", "#c9e6ea", "#f2cdd1", "#dfe8c0", "#e5d8c8", "#cbd8e0", "#f0d9ec", "#d9e7f6"];
 function placeKey(n) { return state.colourBy === "county" ? String(n.props.birthCounty || "").trim() : String(n.props.birthParish || n.props.birthPlace || "").trim(); }
@@ -220,6 +275,7 @@ function cardHtml(it, keep) {
   if (isThread(n)) pills.push(`<span class="pill thread" title="Loose thread: ${esc(n.props.thread)}">Loose thread</span>`);
   if (String(n.props.emigrated || "").trim()) pills.push(`<span class="pill emig" title="Emigrated: ${esc(n.props.emigrated)}">✈ ${esc(n.props.emigrated)}</span>`);
   if (it.dup) pills.push(`<span class="pill dup" title="Pedigree collapse – this person appears ${it.dup} times in this tree">↺ ×${it.dup}</span>`);
+  const dots = dotsHtml(n); if (dots) pills.unshift(`<span class="gdots">${dots}</span>`);
   const place = n.props.birthParish || n.props.birthPlace || "";
   return `<div class="card sex-${esc(String(n.props.sex || "").toLowerCase())} ${side}${main ? " is-main" : ""}${it.partner ? " partner" : ""}${state.sel === n.path ? " sel" : ""}${dim}" style="left:${it.x}px;top:${it.y}px" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – click to see and edit, right-click for more">
     <div class="nm">${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}${place ? " · " + esc(place) : ""}</div><div class="pills">${pills.join("")}</div>${arrows.join("")}</div>`;
@@ -249,6 +305,7 @@ function renderTree(layout, keep) {
 /* ---------------------------------------------------------------- the tree as a picture (0.4): an SVG that opens anywhere and prints sharp */
 function treeSvg() {
   const L = state.layout; if (!L) return "";
+  if (L.mode === "fan") return state.fanSvg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/<svg([^>]*) width="(\d+)" height="(\d+)"/, (m, a, w, h) => `<svg${a} width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="background:#fff"`);
   const b = state.bounds, keep = filterKeep(), x = s => esc(s);
   const fill = n => {
     if (state.colourBy !== "side") return placeColour(placeKey(n)) || "#ffffff";
@@ -274,7 +331,7 @@ function applyView() { const v = state.view; $("stage").style.transform = `trans
 function fitView() {
   const vp = $("viewport").getBoundingClientRect(), b = state.bounds || { w: 1, h: 1 };
   if (vp.width < 50 || vp.height < 50) { state.refit = true; return; }   /* the tree isn't on screen yet – fit when it is */
-  const k = Math.min(1.2, Math.max(0.15, Math.min((vp.width - 40) / b.w, (vp.height - 40) / b.h)));
+  const k = Math.min(1.6, Math.max(0.12, Math.min((vp.width - 40) / b.w, (vp.height - 40) / b.h)));
   state.view = { k, x: (vp.width - b.w * k) / 2, y: Math.max(20, (vp.height - b.h * k) / 2) }; applyView();
 }
 function zoomAt(f, cx, cy) {
@@ -301,7 +358,7 @@ function wirePanZoom() {
   let drag = null;
   vp.addEventListener("pointerdown", e => {
     if (e.button !== 0 && e.button !== 1) return;
-    if (e.target.closest(".card") && !spaceDown && e.button === 0) return;
+    if (e.target.closest(".card, g.fan") && !spaceDown && e.button === 0) return;
     if (e.button === 1) e.preventDefault();
     drag = { x: e.clientX, y: e.clientY, vx: state.view.x, vy: state.view.y, moved: false }; vp.setPointerCapture(e.pointerId); vp.classList.add("grabbing");
   });
