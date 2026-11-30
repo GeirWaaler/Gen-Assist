@@ -163,7 +163,7 @@ A separate Claude Project with standing instructions, so every chat knows how Ge
 
 ## 14. Agreed, waiting to be built
 
-Nothing at the moment.
+1. **Rename the app to "Genesis"** (30 Nov 2026): every text in the app (header, page title, About, help, the AI start prompt) and the docs (CHANGELOG, DESIGN.md, roadmap); the file becomes `Genesis.html`. Internal browser storage keys keep their old names (`gen-assist`, `ga-*`) so the vault, the backup folder and the settings are still remembered. The GitHub repository name is Geir's choice (he can rename it on GitHub).
 
 Only if performance becomes a problem with very large trees:
 - **Focus setting:** the app works with the relevant people only (the main person's ancestors a chosen number of generations back, their descendants, the DNA matches and the loose segments); everyone else stays in the vault, untouched, but out of the lists and calculations.

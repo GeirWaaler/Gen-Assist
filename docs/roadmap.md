@@ -17,7 +17,7 @@ Gen Assist gathers a case in one place: the family tree, the DNA matches, the lo
 
 ### Agreed, waiting to be built
 
-Nothing at the moment.
+- **New name: Genesis.** The app is called Genesis everywhere you see its name, and the file becomes Genesis.html. Your vault, backup folder and settings are remembered as before.
 
 ### Only if the app gets slow with very big trees
 
