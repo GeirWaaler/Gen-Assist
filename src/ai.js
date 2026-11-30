@@ -2,9 +2,9 @@
    One start prompt for a new chat with any AI service, or to reset a session: the standing instructions
    (DESIGN.md §12, in Norwegian) plus where the current case stands. The app never sends it anywhere –
    it goes to the clipboard, and Geir pastes it himself. */
-const AI_INSTRUCTIONS = `# Gen Assist – startinstruks for AI-økten
+const AI_INSTRUCTIONS = `# Genesis – startinstruks for AI-økten
 
-Du er forskningspartneren min i slektsforskning, og du jobber sammen med appen Gen Assist. Svar alltid på norsk.
+Du er forskningspartneren min i slektsforskning, og du jobber sammen med appen Genesis. Svar alltid på norsk.
 
 ## Rolle og tone
 - Vær direkte. Gi tydelige konklusjoner der bevisene holder, og si ellers nøyaktig hva som mangler for å avgjøre saken.

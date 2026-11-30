@@ -649,7 +649,7 @@ function saveSvg() {
   const svg = treeSvg(); if (!svg) return;
   const c = caseNote(), a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-  a.download = `${safeFileName(c ? (c.props.title || c.name) : "Gen Assist")} tree ${todayISO()}.svg`;
+  a.download = `${safeFileName(c ? (c.props.title || c.name) : "Genesis")} tree ${todayISO()}.svg`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   setStatus("The tree is saved as a picture (SVG) in your Downloads folder – it opens in any browser and prints sharp.", "ok");
@@ -658,7 +658,7 @@ function printTree() {
   const svg = treeSvg(); if (!svg) return;
   const w = window.open("", "_blank");
   if (!w) { setStatus("The browser blocked the print window – allow pop-ups for this file, or use Save as picture.", "warn"); return; }
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Gen Assist tree</title><style>@page { size: landscape; margin: 10mm } body { margin: 0 } svg { width: 100%; height: auto }</style></head><body>${svg}</body></html>`);
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Genesis tree</title><style>@page { size: landscape; margin: 10mm } body { margin: 0 } svg { width: 100%; height: auto }</style></head><body>${svg}</body></html>`);
   w.document.close();
   setTimeout(() => { w.focus(); w.print(); }, 300);
 }

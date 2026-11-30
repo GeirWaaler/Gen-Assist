@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gen Assist</title>
+<title>Genesis</title>
+<link rel="icon" type="image/svg+xml" href="__ICON__">
 <style>
 :root {
   --bg: #f5f3ee; --surface: #fff; --text: #2a2620; --muted: #776f63; --border: #e0dad0; --accent: #4f6b3a; --accent-soft: #e6eddf; --gold: #b8860b; --gold-soft: #fbefc4;
@@ -26,7 +27,10 @@ kbd { display: inline-block; min-width: 18px; padding: 0 4px; border: 1px solid 
 .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .lnk { border: none; background: none; color: var(--accent); text-decoration: underline; padding: 0; }
 header { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.brand { display: flex; align-items: baseline; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 8px; }
+.logo { display: inline-flex; width: 26px; height: 26px; flex: none; }
+.logo svg { width: 100%; height: 100%; }
+.logo.big { width: 44px; height: 44px; vertical-align: middle; margin-right: 10px; }
 .brand b { font-size: 1.15rem; }
 .brand small { color: var(--muted); font-size: .75rem; }
 .vaultbox { display: flex; align-items: center; gap: 8px; padding-left: 10px; border-left: 1px solid var(--border); }
@@ -202,7 +206,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 <body data-version="__VERSION__">
 <template id="roadmapTpl">__ROADMAP__</template>
 <header>
-  <div class="brand"><b>🌳 Gen Assist</b><small>v__VERSION__</small></div>
+  <div class="brand"><span class="logo" title="Genesis">__LOGO__</span><b>Genesis</b><small>v__VERSION__</small></div>
   <div class="grow"></div>
   <div class="searchbox" id="searchBox" hidden>
     <input type="search" id="search" placeholder="Find a person…  /" autocomplete="off" title="Find a person by name – shows how many match, press / to jump here">
@@ -230,14 +234,14 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
       <button data-page="loose" title="Groups of people not (yet) connected to the main person"><span class="ic">🧩</span>Loose segments<span class="cnt" id="cntLoose" hidden></span></button>
       <button data-page="missing" title="Gaps for the people who matter most, and the consistency check"><span class="ic">❔</span>Missing information<span class="cnt" id="cntMissing" hidden></span></button>
       <button data-page="ancestry" title="People added or changed here that still have to be entered on Ancestry"><span class="ic">⇪</span>Not yet on Ancestry<span class="cnt" id="cntAnc" hidden></span></button>
-      <button data-page="about" title="How Gen Assist works, the research workflow and the roadmap"><span class="ic">ℹ</span>About</button>
+      <button data-page="about" title="How Genesis works, the research workflow and the roadmap"><span class="ic">ℹ</span>About</button>
       <button data-page="settings" title="Backups and keyboard shortcuts"><span class="ic">⚙</span>Settings</button>
     </div>
     <div id="recentNav"></div>
   </nav>
   <section class="view" id="startView">
     <div class="pad"><div class="start">
-      <h1>Gen Assist</h1>
+      <h1><span class="logo big">__LOGO__</span>Genesis</h1>
       <div id="loadBox" class="box" hidden>
         <h2 style="margin-top:0">Opening <span id="loadName"></span>…</h2>
         <div class="progress"><div id="loadBar"></div></div>
@@ -245,7 +249,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
       </div>
       <div id="reconBox" class="box" hidden>
         <h2 style="margin-top:0">Welcome back</h2>
-        <p>The browser wants your OK before Gen Assist opens <b id="reconName"></b> again.</p>
+        <p>The browser wants your OK before Genesis opens <b id="reconName"></b> again.</p>
         <p><button class="btn primary" id="reconBig" style="font-size:1.1rem;padding:10px 18px">Reconnect to <span id="reconName2"></span></button></p>
         <p class="muted" style="font-size:.85rem">A click anywhere on the page does the same. When the browser asks, choose <b>“Allow on every visit”</b> – then the vault opens by itself next time, with no click at all.</p>
         <p style="font-size:.85rem"><button class="lnk" id="otherVault">Open another vault instead</button></p>
@@ -293,7 +297,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <section class="view" id="settingsView" hidden><div class="pad" id="settingsBody"></div></section>
   <aside id="panel" hidden></aside>
 </main>
-<footer>Gen Assist v__VERSION__ · __DATE__ · data stays in your vault folder; nothing is sent anywhere.</footer>
+<footer>Genesis v__VERSION__ · __DATE__ · data stays in your vault folder; nothing is sent anywhere.</footer>
 <div id="ctxMenu" hidden></div>
 
 <dialog id="setupDlg"><form class="dlg" method="dialog" id="setupForm">

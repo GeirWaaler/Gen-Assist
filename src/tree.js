@@ -322,8 +322,8 @@ function treeSvg() {
       ${extra ? `<text x="${it.x + 12}" y="${it.y + 58}" font-size="11" fill="#1f7a5c">${x(extra.slice(0, 34))}</text>` : ""}</g>`;
   }).join("");
   const lines = L.lines.filter(l => l.to.p && l.from.p).map(l => `<path d="${linePath(l)}" fill="none" stroke="#a59d90" stroke-width="1.5"${l.kind === "partner" ? ' stroke-dasharray="4 3"' : ""}/>`).join("");
-  const c = caseNote(), title = c ? (c.props.title || c.name) : "Gen Assist";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -40 ${b.w} ${b.h + 40}" width="${b.w}" height="${b.h + 40}" font-family="Segoe UI, Roboto, Arial, sans-serif"><rect x="0" y="-40" width="${b.w}" height="${b.h + 40}" fill="#fff"/><text x="10" y="-14" font-size="16" font-weight="700">${x(title)}</text><text x="${b.w - 10}" y="-14" font-size="11" text-anchor="end" fill="#776f63">Gen Assist · ${todayISO()}</text>${lines}${cards}</svg>`;
+  const c = caseNote(), title = c ? (c.props.title || c.name) : "Genesis";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -40 ${b.w} ${b.h + 40}" width="${b.w}" height="${b.h + 40}" font-family="Segoe UI, Roboto, Arial, sans-serif"><rect x="0" y="-40" width="${b.w}" height="${b.h + 40}" fill="#fff"/><text x="10" y="-14" font-size="16" font-weight="700">${x(title)}</text><text x="${b.w - 10}" y="-14" font-size="11" text-anchor="end" fill="#776f63">Genesis · ${todayISO()}</text>${lines}${cards}</svg>`;
 }
 
 /* ---------------------------------------------------------------- zoom and pan, like an Obsidian canvas */

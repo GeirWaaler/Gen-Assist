@@ -1,7 +1,7 @@
-/* ---------------------------------------------------------------- About (0.5): how Gen Assist works, the workflow, the roadmap
+/* ---------------------------------------------------------------- About (0.5): how Genesis works, the workflow, the roadmap
    Keep these texts current with every release (CLAUDE.md). The roadmap is copied from docs/roadmap.md by build.py. */
 const ABOUT_HOW = `
-<p>Gen Assist gathers a research case in one place: the family tree, the DNA matches, the loose threads and your notes. It is built for cases like an unknown father of a child born about a hundred years ago.</p>
+<p>Genesis gathers a research case in one place: the family tree, the DNA matches, the loose threads and your notes. It is built for cases like an unknown father of a child born about a hundred years ago.</p>
 <h3>Your data lives in a vault</h3>
 <ul>
   <li>Each case has its own <b>vault</b>: an ordinary folder of Markdown notes – one note per person, plus the case note, log entries and (later) sources. Obsidian can open the same folder.</li>
@@ -33,14 +33,14 @@ const ABOUT_WORKFLOW = `
 </ol>
 <h3>Who does what</h3>
 <table class="list"><tbody>
-  <tr><td><b>Gen Assist</b></td><td>Keeps everything in one place, draws the tree, does the arithmetic (relationships, cM ranges, clusters, gaps, date checks) and keeps track of what's done.</td></tr>
+  <tr><td><b>Genesis</b></td><td>Keeps everything in one place, draws the tree, does the arithmetic (relationships, cM ranges, clusters, gaps, date checks) and keeps track of what's done.</td></tr>
   <tr><td><b>Claude</b></td><td>Reasoning and pattern-finding: reads screenshots and old handwriting, compares loose threads, suggests the next steps. Gets only what you paste or upload.</td></tr>
-  <tr><td><b>Ancestry / MyHeritage</b></td><td>Where the tree is kept and the DNA matches come from. Gen Assist reads their GEDCOM exports; changes go back by hand.</td></tr>
+  <tr><td><b>Ancestry / MyHeritage</b></td><td>Where the tree is kept and the DNA matches come from. Genesis reads their GEDCOM exports; changes go back by hand.</td></tr>
   <tr><td><b>Obsidian</b></td><td>Optional: opens the same vault for writing longer notes.</td></tr>
 </tbody></table>`;
 function renderAbout() {
   const tab = state.aboutTab || "how", tpl = $("roadmapTpl");
-  $("aboutBody").innerHTML = `<h2 style="margin-top:0">About Gen Assist <span class="muted" style="font-size:.9rem;font-weight:400">version ${esc(document.body.dataset.version || "")}</span></h2>
+  $("aboutBody").innerHTML = `<h2 style="margin-top:0">About Genesis <span class="muted" style="font-size:.9rem;font-weight:400">version ${esc(document.body.dataset.version || "")}</span></h2>
     <div class="seg" style="margin-bottom:14px">${[["how", "How it works"], ["workflow", "The workflow"], ["roadmap", "Roadmap"]].map(([k, l]) => `<button data-about="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
     <div class="box about">${tab === "how" ? ABOUT_HOW : tab === "workflow" ? ABOUT_WORKFLOW : (tpl ? tpl.innerHTML : "<p class='muted'>The roadmap is missing from this build.</p>")}</div>`;
   for (const b of document.querySelectorAll("[data-about]")) b.addEventListener("click", () => { state.aboutTab = b.dataset.about; renderAbout(); });

@@ -1,5 +1,14 @@
 # Changelog
 
+### Genesis 0.6 – new name and a logo · 2026-11-30
+
+- **Gen Assist is now Genesis.** The file is now `Genesis.html`. It still remembers your vault, your backup folder and your settings.
+- **A logo**: a small fan chart – the main person in gold in the middle, the father's side in blue, the mother's side in red. It's in the header, on the start screen, and as the icon on the browser tab.
+
+**Try:**
+- [ ] Open Genesis.html instead of GenAssist.html – your vault opens as before
+- [ ] Look at the browser tab – it shows the fan-chart icon and the name Genesis
+
 ### Gen Assist 0.5 – Home, About, DNA tools and a clearer tree · 2026-11-30
 
 - **Home** at the top of the menu, where the app now opens. It shows counts for the case (people, each side, DNA matches placed, connectors, loose segments and threads, emigrants, generations per side, missing information, possible date errors, not yet on Ancestry, open to-dos, last backup), plus open to-dos and the latest log.

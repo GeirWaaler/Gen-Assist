@@ -1,12 +1,13 @@
-"""Build GenAssist.html from src/ (one self-contained file to open in Edge or Chrome).
+"""Build Genesis.html from src/ (one self-contained file to open in Edge or Chrome).
 
 Run:  python3 build.py
 """
 import html
+import base64
 import os
 import re
 
-VERSION = "0.5"
+VERSION = "0.6"
 VERSION_DATE = "2026-11-30"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
@@ -22,9 +23,9 @@ def md_inline(t):
 
 
 def roadmap_html():
-    """The section 'Where Gen Assist is going' of docs/roadmap.md, as HTML for About › Roadmap."""
+    """The section 'Where Genesis is going' of docs/roadmap.md, as HTML for About › Roadmap."""
     md = open(os.path.join(ROOT, "docs", "roadmap.md"), encoding="utf-8").read()
-    part = md.split("## Where Gen Assist is going", 1)[1]
+    part = md.split("## Where Genesis is going", 1)[1]
     out, lst = [], None
     for line in part.splitlines():
         s = line.rstrip()
@@ -51,10 +52,13 @@ def build():
     js = "\n".join(f"/* ===== {name} ===== */\n" + open(os.path.join(SRC, name), encoding="utf-8").read() for name in SCRIPTS)
     if "</script" in js.lower():
         raise SystemExit("A script contains </script> – that would end the page's script early.")
+    logo = open(os.path.join(SRC, "logo.svg"), encoding="utf-8").read().strip()
+    icon = "data:image/svg+xml;base64," + base64.b64encode(logo.encode("utf-8")).decode("ascii")
+    shell = shell.replace("__ICON__", icon).replace("__LOGO__", logo)
     out = shell.replace("__ROADMAP__", roadmap_html()).replace("__SCRIPTS__", js).replace("__VERSION__", VERSION).replace("__DATE__", VERSION_DATE)
-    with open(os.path.join(ROOT, "GenAssist.html"), "w", encoding="utf-8", newline="\n") as f:
+    with open(os.path.join(ROOT, "Genesis.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(out)
-    print(f"GenAssist.html built – version {VERSION}, {len(out) // 1024} KB")
+    print(f"Genesis.html built – version {VERSION}, {len(out) // 1024} KB")
 
 
 if __name__ == "__main__":

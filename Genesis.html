@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gen Assist</title>
+<title>Genesis</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMTE4IiBoZWlnaHQ9IjExOCIgcng9IjI0IiBmaWxsPSIjZmJmNGUyIiBzdHJva2U9IiNiODg2MGIiIHN0cm9rZS13aWR0aD0iMiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsMTIpIiBzdHJva2U9IiNmYmY0ZTIiIHN0cm9rZS13aWR0aD0iMiI+PHBhdGggZD0iTTE0IDg0QTQ2IDQ2IDAgMCAxIDI3LjUgNTEuNUwzOC44IDYyLjhBMzAgMzAgMCAwIDAgMzAgODRaIiBmaWxsPSIjN2VhM2NjIi8+PHBhdGggZD0iTTI3LjUgNTEuNUE0NiA0NiAwIDAgMSA2MCAzOEw2MCA1NEEzMCAzMCAwIDAgMCAzOC44IDYyLjhaIiBmaWxsPSIjNWE4NmI4Ii8+PHBhdGggZD0iTTYwIDM4QTQ2IDQ2IDAgMCAxIDkyLjUgNTEuNUw4MS4yIDYyLjhBMzAgMzAgMCAwIDAgNjAgNTRaIiBmaWxsPSIjYzk3ZDg2Ii8+PHBhdGggZD0iTTkyLjUgNTEuNUE0NiA0NiAwIDAgMSAxMDYgODRMOTAgODRBMzAgMzAgMCAwIDAgODEuMiA2Mi44WiIgZmlsbD0iI2Q5OWFhMiIvPjxwYXRoIGQ9Ik0zMCA4NEEzMCAzMCAwIDAgMSA2MCA1NEw2MCA3MEExNCAxNCAwIDAgMCA0NiA4NFoiIGZpbGw9IiMzZDZmYTUiLz48cGF0aCBkPSJNNjAgNTRBMzAgMzAgMCAwIDEgOTAgODRMNzQgODRBMTQgMTQgMCAwIDAgNjAgNzBaIiBmaWxsPSIjYjU1MjVjIi8+PHBhdGggZD0iTTQ2IDg0QTE0IDE0IDAgMCAxIDc0IDg0WiIgZmlsbD0iI2I4ODYwYiIvPjwvZz48L3N2Zz4=">
 <style>
 :root {
   --bg: #f5f3ee; --surface: #fff; --text: #2a2620; --muted: #776f63; --border: #e0dad0; --accent: #4f6b3a; --accent-soft: #e6eddf; --gold: #b8860b; --gold-soft: #fbefc4;
@@ -26,7 +27,10 @@ kbd { display: inline-block; min-width: 18px; padding: 0 4px; border: 1px solid 
 .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .lnk { border: none; background: none; color: var(--accent); text-decoration: underline; padding: 0; }
 header { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.brand { display: flex; align-items: baseline; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 8px; }
+.logo { display: inline-flex; width: 26px; height: 26px; flex: none; }
+.logo svg { width: 100%; height: 100%; }
+.logo.big { width: 44px; height: 44px; vertical-align: middle; margin-right: 10px; }
 .brand b { font-size: 1.15rem; }
 .brand small { color: var(--muted); font-size: .75rem; }
 .vaultbox { display: flex; align-items: center; gap: 8px; padding-left: 10px; border-left: 1px solid var(--border); }
@@ -199,8 +203,8 @@ table.acgrid th { font-weight: 400; font-size: .72rem; text-align: right; paddin
 body.full header, body.full nav#menu, body.full footer, body.full #status, body.full aside#panel { display: none !important; }
 </style>
 </head>
-<body data-version="0.5">
-<template id="roadmapTpl"><p>Gen Assist gathers a case in one place: the family tree, the DNA matches, the loose threads and the research notes, kept in a folder of Markdown notes that Obsidian can open too. Claude helps with the thinking through files you hand over yourself – the app never sends anything anywhere.</p>
+<body data-version="0.6">
+<template id="roadmapTpl"><p>Genesis gathers a case in one place: the family tree, the DNA matches, the loose threads and the research notes, kept in a folder of Markdown notes that Obsidian can open too. Claude helps with the thinking through files you hand over yourself – the app never sends anything anywhere.</p>
 <h3>Built</h3>
 <ul>
 <li><b>0.1</b> – a vault per case, GEDCOM import, the Ancestors and Family views, the person panel.</li>
@@ -209,6 +213,9 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 <li><b>0.4</b> – left-hand menu, right-click menu, card arrows, filters, place colours, Find relationship and the cM checker, loose segments, missing information, picture/print, keyboard shortcuts, backups.</li>
 <li><b>0.4.1</b> – reopens the last vault by itself, counting "Read x of N notes".</li>
 <li><b>0.5</b> – a Home page; About (how it works, the workflow, this roadmap); every tree fills the space, with a ⌂ button back to the main person, whose card now has a 🏠 and its own gold colour; pill filters with counts on top of the tree; recent people in the left-hand menu; list or card view; dates on new people; loose-segment cards that say where a group came from and whether it's being investigated; Explore; search that counts the hits; a DNA matches page with shared matches (in the tree / loose / not in the vault) and AutoClusters; colour groups; life story and a check for impossible dates; a fan chart; research to-dos.</li>
+</ul>
+<ul>
+<li><b>0.6</b> – the new name, Genesis (the file is now Genesis.html), and a logo: a fan chart with the main person in gold, the father's side in blue and the mother's side in red – also the icon in the browser tab.</li>
 </ul>
 <h3>Agreed, waiting to be built</h3>
 <p>Nothing at the moment.</p>
@@ -223,7 +230,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 <li>Sources as their own notes, the DNA canvas, the duplicates list and merging, GEDCOM export.</li>
 </ul></template>
 <header>
-  <div class="brand"><b>🌳 Gen Assist</b><small>v0.5</small></div>
+  <div class="brand"><span class="logo" title="Genesis"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="1" y="1" width="118" height="118" rx="24" fill="#fbf4e2" stroke="#b8860b" stroke-width="2"/><g transform="translate(0,12)" stroke="#fbf4e2" stroke-width="2"><path d="M14 84A46 46 0 0 1 27.5 51.5L38.8 62.8A30 30 0 0 0 30 84Z" fill="#7ea3cc"/><path d="M27.5 51.5A46 46 0 0 1 60 38L60 54A30 30 0 0 0 38.8 62.8Z" fill="#5a86b8"/><path d="M60 38A46 46 0 0 1 92.5 51.5L81.2 62.8A30 30 0 0 0 60 54Z" fill="#c97d86"/><path d="M92.5 51.5A46 46 0 0 1 106 84L90 84A30 30 0 0 0 81.2 62.8Z" fill="#d99aa2"/><path d="M30 84A30 30 0 0 1 60 54L60 70A14 14 0 0 0 46 84Z" fill="#3d6fa5"/><path d="M60 54A30 30 0 0 1 90 84L74 84A14 14 0 0 0 60 70Z" fill="#b5525c"/><path d="M46 84A14 14 0 0 1 74 84Z" fill="#b8860b"/></g></svg></span><b>Genesis</b><small>v0.6</small></div>
   <div class="grow"></div>
   <div class="searchbox" id="searchBox" hidden>
     <input type="search" id="search" placeholder="Find a person…  /" autocomplete="off" title="Find a person by name – shows how many match, press / to jump here">
@@ -251,14 +258,14 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
       <button data-page="loose" title="Groups of people not (yet) connected to the main person"><span class="ic">🧩</span>Loose segments<span class="cnt" id="cntLoose" hidden></span></button>
       <button data-page="missing" title="Gaps for the people who matter most, and the consistency check"><span class="ic">❔</span>Missing information<span class="cnt" id="cntMissing" hidden></span></button>
       <button data-page="ancestry" title="People added or changed here that still have to be entered on Ancestry"><span class="ic">⇪</span>Not yet on Ancestry<span class="cnt" id="cntAnc" hidden></span></button>
-      <button data-page="about" title="How Gen Assist works, the research workflow and the roadmap"><span class="ic">ℹ</span>About</button>
+      <button data-page="about" title="How Genesis works, the research workflow and the roadmap"><span class="ic">ℹ</span>About</button>
       <button data-page="settings" title="Backups and keyboard shortcuts"><span class="ic">⚙</span>Settings</button>
     </div>
     <div id="recentNav"></div>
   </nav>
   <section class="view" id="startView">
     <div class="pad"><div class="start">
-      <h1>Gen Assist</h1>
+      <h1><span class="logo big"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="1" y="1" width="118" height="118" rx="24" fill="#fbf4e2" stroke="#b8860b" stroke-width="2"/><g transform="translate(0,12)" stroke="#fbf4e2" stroke-width="2"><path d="M14 84A46 46 0 0 1 27.5 51.5L38.8 62.8A30 30 0 0 0 30 84Z" fill="#7ea3cc"/><path d="M27.5 51.5A46 46 0 0 1 60 38L60 54A30 30 0 0 0 38.8 62.8Z" fill="#5a86b8"/><path d="M60 38A46 46 0 0 1 92.5 51.5L81.2 62.8A30 30 0 0 0 60 54Z" fill="#c97d86"/><path d="M92.5 51.5A46 46 0 0 1 106 84L90 84A30 30 0 0 0 81.2 62.8Z" fill="#d99aa2"/><path d="M30 84A30 30 0 0 1 60 54L60 70A14 14 0 0 0 46 84Z" fill="#3d6fa5"/><path d="M60 54A30 30 0 0 1 90 84L74 84A14 14 0 0 0 60 70Z" fill="#b5525c"/><path d="M46 84A14 14 0 0 1 74 84Z" fill="#b8860b"/></g></svg></span>Genesis</h1>
       <div id="loadBox" class="box" hidden>
         <h2 style="margin-top:0">Opening <span id="loadName"></span>…</h2>
         <div class="progress"><div id="loadBar"></div></div>
@@ -266,7 +273,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
       </div>
       <div id="reconBox" class="box" hidden>
         <h2 style="margin-top:0">Welcome back</h2>
-        <p>The browser wants your OK before Gen Assist opens <b id="reconName"></b> again.</p>
+        <p>The browser wants your OK before Genesis opens <b id="reconName"></b> again.</p>
         <p><button class="btn primary" id="reconBig" style="font-size:1.1rem;padding:10px 18px">Reconnect to <span id="reconName2"></span></button></p>
         <p class="muted" style="font-size:.85rem">A click anywhere on the page does the same. When the browser asks, choose <b>“Allow on every visit”</b> – then the vault opens by itself next time, with no click at all.</p>
         <p style="font-size:.85rem"><button class="lnk" id="otherVault">Open another vault instead</button></p>
@@ -314,7 +321,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <section class="view" id="settingsView" hidden><div class="pad" id="settingsBody"></div></section>
   <aside id="panel" hidden></aside>
 </main>
-<footer>Gen Assist v0.5 · 2026-11-30 · data stays in your vault folder; nothing is sent anywhere.</footer>
+<footer>Genesis v0.6 · 2026-11-30 · data stays in your vault folder; nothing is sent anywhere.</footer>
 <div id="ctxMenu" hidden></div>
 
 <dialog id="setupDlg"><form class="dlg" method="dialog" id="setupForm">
@@ -1148,8 +1155,8 @@ function treeSvg() {
       ${extra ? `<text x="${it.x + 12}" y="${it.y + 58}" font-size="11" fill="#1f7a5c">${x(extra.slice(0, 34))}</text>` : ""}</g>`;
   }).join("");
   const lines = L.lines.filter(l => l.to.p && l.from.p).map(l => `<path d="${linePath(l)}" fill="none" stroke="#a59d90" stroke-width="1.5"${l.kind === "partner" ? ' stroke-dasharray="4 3"' : ""}/>`).join("");
-  const c = caseNote(), title = c ? (c.props.title || c.name) : "Gen Assist";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -40 ${b.w} ${b.h + 40}" width="${b.w}" height="${b.h + 40}" font-family="Segoe UI, Roboto, Arial, sans-serif"><rect x="0" y="-40" width="${b.w}" height="${b.h + 40}" fill="#fff"/><text x="10" y="-14" font-size="16" font-weight="700">${x(title)}</text><text x="${b.w - 10}" y="-14" font-size="11" text-anchor="end" fill="#776f63">Gen Assist · ${todayISO()}</text>${lines}${cards}</svg>`;
+  const c = caseNote(), title = c ? (c.props.title || c.name) : "Genesis";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -40 ${b.w} ${b.h + 40}" width="${b.w}" height="${b.h + 40}" font-family="Segoe UI, Roboto, Arial, sans-serif"><rect x="0" y="-40" width="${b.w}" height="${b.h + 40}" fill="#fff"/><text x="10" y="-14" font-size="16" font-weight="700">${x(title)}</text><text x="${b.w - 10}" y="-14" font-size="11" text-anchor="end" fill="#776f63">Genesis · ${todayISO()}</text>${lines}${cards}</svg>`;
 }
 
 /* ---------------------------------------------------------------- zoom and pan, like an Obsidian canvas */
@@ -1308,7 +1315,7 @@ function cmFit(main, match) {
 
 /* ===== sync.js ===== */
 /* ---------------------------------------------------------------- Not yet on Ancestry (0.3)
-   Ancestry can't merge a GEDCOM into an existing tree, so what is added or changed in Gen Assist has to be entered
+   Ancestry can't merge a GEDCOM into an existing tree, so what is added or changed in Genesis has to be entered
    there by hand. The app keeps a snapshot of each person as Ancestry has them – taken at the GEDCOM import, and again
    when Geir ticks "Added to Ancestry" – in .genassist/ancestry-sync.json (a dot folder: Obsidian and the scan skip it).
    Only what goes into an Ancestry tree is compared: names, dates, places, emigration and family links. */
@@ -1316,7 +1323,7 @@ const SYNC_DIR = ".genassist", SYNC_NAME = "ancestry-sync.json";
 const SYNC_FIELDS = [["givenName", "Given name"], ["patronymic", "Patronymic"], ["farmName", "Farm / surname"], ["sex", "Sex"],
   ["born", "Born"], ["birthPlace", "Birth place"], ["baptised", "Baptised"], ["died", "Died"], ["deathPlace", "Death place"], ["emigrated", "Emigrated"]];
 const newGaId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-/* who a person is, whatever their note is called: the id Gen Assist gave them (or, for notes from 0.1–0.2, the GEDCOM id) */
+/* who a person is, whatever their note is called: the id Genesis gave them (or, for notes from 0.1–0.2, the GEDCOM id) */
 const syncKey = n => n && n.props.gaId ? String(n.props.gaId) : n && n.props.gedcomId ? "g:" + n.props.gedcomId : "";
 const refOf = p => p ? (syncKey(p) || "name:" + p.name) : "";
 function personSnap(n) {
@@ -1477,9 +1484,9 @@ async function backUpVault(onProgress, ask = true) {
    One start prompt for a new chat with any AI service, or to reset a session: the standing instructions
    (DESIGN.md §12, in Norwegian) plus where the current case stands. The app never sends it anywhere –
    it goes to the clipboard, and Geir pastes it himself. */
-const AI_INSTRUCTIONS = `# Gen Assist – startinstruks for AI-økten
+const AI_INSTRUCTIONS = `# Genesis – startinstruks for AI-økten
 
-Du er forskningspartneren min i slektsforskning, og du jobber sammen med appen Gen Assist. Svar alltid på norsk.
+Du er forskningspartneren min i slektsforskning, og du jobber sammen med appen Genesis. Svar alltid på norsk.
 
 ## Rolle og tone
 - Vær direkte. Gi tydelige konklusjoner der bevisene holder, og si ellers nøyaktig hva som mangler for å avgjøre saken.
@@ -1756,7 +1763,7 @@ function renderHome() {
     <div class="cols">
       <div class="box"><h3 style="margin-top:0">Open to-dos</h3>${todos.length ? `<ul class="plain">${todos.slice(0, 15).map(t => `<li>☐ ${esc(t.text)} <span class="muted">–</span> <button class="lnk" data-open="${esc(t.n.path)}">${esc(nameOf(t.n))}</button></li>`).join("")}</ul>${todos.length > 15 ? `<p class="muted">and ${todos.length - 15} more</p>` : ""}` : `<p class="muted">None. Add to-dos on a person in the tree's panel.</p>`}</div>
       <div class="box"><h3 style="margin-top:0">Latest in the log</h3>${logs.length ? `<ul class="plain">${logs.map(l => `<li><span class="muted">${esc(l.props.date || "")}</span> ${esc(l.name.replace(/^\d{4}-\d{2}-\d{2}\s*/, ""))}${l.props.result ? ` – ${esc(l.props.result)}` : ""}</li>`).join("")}</ul>` : "<p class='muted'>Nothing logged yet.</p>"}
-        ${added.length ? `<h3>Added in Gen Assist lately</h3><ul class="plain">${added.map(p => `<li><span class="muted">${esc(createdOf(p))}</span> <button class="lnk" data-open="${esc(p.path)}">${esc(nameOf(p))}</button> ${esc(lifeOf(p))}</li>`).join("")}</ul>` : ""}</div>
+        ${added.length ? `<h3>Added in Genesis lately</h3><ul class="plain">${added.map(p => `<li><span class="muted">${esc(createdOf(p))}</span> <button class="lnk" data-open="${esc(p.path)}">${esc(nameOf(p))}</button> ${esc(lifeOf(p))}</li>`).join("")}</ul>` : ""}</div>
     </div>`;
   for (const s of document.querySelectorAll("#homeBody [data-goto]")) s.addEventListener("click", () => { const [p, sub] = s.dataset.goto.split(":"); if (sub) state.missingTab = sub; setPage(p); });
   const hm = $("homeMain"); if (hm) hm.addEventListener("click", chooseMain);
@@ -1889,12 +1896,12 @@ function renderAncestry() {
   const detail = x => x.kind === "new" ? esc([x.n.props.born && "born " + x.n.props.born, x.n.props.birthPlace, fatherOf(x.n) && "father " + nameOf(fatherOf(x.n)), motherOf(x.n) && "mother " + nameOf(motherOf(x.n))].filter(Boolean).join(" · ")) : x.changes.map(esc).join("<br>");
   const tick = x => `<button class="btn small" data-anc="${esc(x.n.path)}" title="I've entered this on Ancestry – take it off the list">✓ Added to Ancestry</button>`;
   body.innerHTML = `<div class="box" id="ancBox">${list.length ? viewToggle("ancestry") : ""}<h3 style="margin-top:0">Not yet on Ancestry${list.length ? ` (${list.length})` : ""}</h3>
-    <p class="muted" style="font-size:.85rem">Ancestry can't take a GEDCOM into an existing tree, so these have to be entered there by hand. Names, dates, places and family links are compared with the GEDCOM import; DNA data and research notes stay in Gen Assist. Tick a person once they're on Ancestry – a later change puts them back on the list.</p>
-    ${!list.length ? `<p class="muted">Nothing – Ancestry is up to date with Gen Assist.</p>` : viewOf("ancestry") === "cards"
-      ? `<div class="cards">${list.map(x => personCard(x.n, `<b>${x.kind === "new" ? "New in Gen Assist" : "Changed"}</b> · added ${esc(createdOf(x.n) || "date unknown")}<br>${detail(x)}<div class="actions">${tick(x)}</div>`)).join("")}</div>`
+    <p class="muted" style="font-size:.85rem">Ancestry can't take a GEDCOM into an existing tree, so these have to be entered there by hand. Names, dates, places and family links are compared with the GEDCOM import; DNA data and research notes stay in Genesis. Tick a person once they're on Ancestry – a later change puts them back on the list.</p>
+    ${!list.length ? `<p class="muted">Nothing – Ancestry is up to date with Genesis.</p>` : viewOf("ancestry") === "cards"
+      ? `<div class="cards">${list.map(x => personCard(x.n, `<b>${x.kind === "new" ? "New in Genesis" : "Changed"}</b> · added ${esc(createdOf(x.n) || "date unknown")}<br>${detail(x)}<div class="actions">${tick(x)}</div>`)).join("")}</div>`
       : `<table class="list"><thead><tr><th>Person</th><th>What</th><th>Added</th><th>Details</th><th></th></tr></thead><tbody>${list.map(x => `<tr>
         <td><button class="lnk" data-ancgo="${esc(x.n.path)}">${esc(nameOf(x.n))}</button> <span class="muted">${esc(lifeOf(x.n))}</span></td>
-        <td>${x.kind === "new" ? "New in Gen Assist" : "Changed"}</td><td style="font-size:.85rem;white-space:nowrap">${esc(createdOf(x.n) || "–")}</td>
+        <td>${x.kind === "new" ? "New in Genesis" : "Changed"}</td><td style="font-size:.85rem;white-space:nowrap">${esc(createdOf(x.n) || "–")}</td>
         <td style="font-size:.85rem">${detail(x)}</td><td>${tick(x)}</td></tr>`).join("")}</tbody></table>`}</div>`;
   for (const b of body.querySelectorAll("[data-anc]")) b.addEventListener("click", async () => {
     const n = vault.notes.get(b.dataset.anc); if (!n) return;
@@ -2021,10 +2028,10 @@ function renderClusters() {
 }
 
 /* ===== about.js ===== */
-/* ---------------------------------------------------------------- About (0.5): how Gen Assist works, the workflow, the roadmap
+/* ---------------------------------------------------------------- About (0.5): how Genesis works, the workflow, the roadmap
    Keep these texts current with every release (CLAUDE.md). The roadmap is copied from docs/roadmap.md by build.py. */
 const ABOUT_HOW = `
-<p>Gen Assist gathers a research case in one place: the family tree, the DNA matches, the loose threads and your notes. It is built for cases like an unknown father of a child born about a hundred years ago.</p>
+<p>Genesis gathers a research case in one place: the family tree, the DNA matches, the loose threads and your notes. It is built for cases like an unknown father of a child born about a hundred years ago.</p>
 <h3>Your data lives in a vault</h3>
 <ul>
   <li>Each case has its own <b>vault</b>: an ordinary folder of Markdown notes – one note per person, plus the case note, log entries and (later) sources. Obsidian can open the same folder.</li>
@@ -2056,14 +2063,14 @@ const ABOUT_WORKFLOW = `
 </ol>
 <h3>Who does what</h3>
 <table class="list"><tbody>
-  <tr><td><b>Gen Assist</b></td><td>Keeps everything in one place, draws the tree, does the arithmetic (relationships, cM ranges, clusters, gaps, date checks) and keeps track of what's done.</td></tr>
+  <tr><td><b>Genesis</b></td><td>Keeps everything in one place, draws the tree, does the arithmetic (relationships, cM ranges, clusters, gaps, date checks) and keeps track of what's done.</td></tr>
   <tr><td><b>Claude</b></td><td>Reasoning and pattern-finding: reads screenshots and old handwriting, compares loose threads, suggests the next steps. Gets only what you paste or upload.</td></tr>
-  <tr><td><b>Ancestry / MyHeritage</b></td><td>Where the tree is kept and the DNA matches come from. Gen Assist reads their GEDCOM exports; changes go back by hand.</td></tr>
+  <tr><td><b>Ancestry / MyHeritage</b></td><td>Where the tree is kept and the DNA matches come from. Genesis reads their GEDCOM exports; changes go back by hand.</td></tr>
   <tr><td><b>Obsidian</b></td><td>Optional: opens the same vault for writing longer notes.</td></tr>
 </tbody></table>`;
 function renderAbout() {
   const tab = state.aboutTab || "how", tpl = $("roadmapTpl");
-  $("aboutBody").innerHTML = `<h2 style="margin-top:0">About Gen Assist <span class="muted" style="font-size:.9rem;font-weight:400">version ${esc(document.body.dataset.version || "")}</span></h2>
+  $("aboutBody").innerHTML = `<h2 style="margin-top:0">About Genesis <span class="muted" style="font-size:.9rem;font-weight:400">version ${esc(document.body.dataset.version || "")}</span></h2>
     <div class="seg" style="margin-bottom:14px">${[["how", "How it works"], ["workflow", "The workflow"], ["roadmap", "Roadmap"]].map(([k, l]) => `<button data-about="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
     <div class="box about">${tab === "how" ? ABOUT_HOW : tab === "workflow" ? ABOUT_WORKFLOW : (tpl ? tpl.innerHTML : "<p class='muted'>The roadmap is missing from this build.</p>")}</div>`;
   for (const b of document.querySelectorAll("[data-about]")) b.addEventListener("click", () => { state.aboutTab = b.dataset.about; renderAbout(); });
@@ -2721,7 +2728,7 @@ function saveSvg() {
   const svg = treeSvg(); if (!svg) return;
   const c = caseNote(), a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-  a.download = `${safeFileName(c ? (c.props.title || c.name) : "Gen Assist")} tree ${todayISO()}.svg`;
+  a.download = `${safeFileName(c ? (c.props.title || c.name) : "Genesis")} tree ${todayISO()}.svg`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   setStatus("The tree is saved as a picture (SVG) in your Downloads folder – it opens in any browser and prints sharp.", "ok");
@@ -2730,7 +2737,7 @@ function printTree() {
   const svg = treeSvg(); if (!svg) return;
   const w = window.open("", "_blank");
   if (!w) { setStatus("The browser blocked the print window – allow pop-ups for this file, or use Save as picture.", "warn"); return; }
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Gen Assist tree</title><style>@page { size: landscape; margin: 10mm } body { margin: 0 } svg { width: 100%; height: auto }</style></head><body>${svg}</body></html>`);
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Genesis tree</title><style>@page { size: landscape; margin: 10mm } body { margin: 0 } svg { width: 100%; height: auto }</style></head><body>${svg}</body></html>`);
   w.document.close();
   setTimeout(() => { w.focus(); w.print(); }, 300);
 }

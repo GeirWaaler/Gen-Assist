@@ -1,9 +1,9 @@
-# Gen Assist — Design plan
+# Genesis — Design plan
 
 Agreed with Geir, November 2026 (text chat and voice session, 29 Nov 2026).
 Version 0.1 (29 Nov 2026) builds sections 1, 2, 5 (both views, without the places view) and 11 (import only). See CHANGELOG.md.
 
-**Purpose.** Today a case is spread over three places: the full tree on Ancestry, DNA matches on MyHeritage and/or Ancestry, and an Obsidian canvas showing only the DNA matches and their close families. Gen Assist gathers all of it in one tool, so Geir can see everything in one place and Claude can help with the thinking, reasoning and pattern-finding that the platforms can't do.
+**Purpose.** Today a case is spread over three places: the full tree on Ancestry, DNA matches on MyHeritage and/or Ancestry, and an Obsidian canvas showing only the DNA matches and their close families. Genesis gathers all of it in one tool, so Geir can see everything in one place and Claude can help with the thinking, reasoning and pattern-finding that the platforms can't do.
 
 **Typical case.** A man looking for the unknown father of his mother, born about 100 years ago.
 
@@ -22,7 +22,7 @@ Version 0.1 (29 Nov 2026) builds sections 1, 2, 5 (both views, without the place
 
 - **Open vault** uses the browser's folder picker (`showDirectoryPicker`, read and write). It works in Edge or Chrome on a PC, with the HTML file opened directly, not inside Teams.
 - The folder handle is remembered in the browser (IndexedDB). On the next start the app **reopens the last vault by itself**, showing *Read x of N notes* (0.4.1). If the browser wants permission first (it does after a restart unless "Allow on every visit" was chosen), the start page shows one big **Reconnect** button, and any first click reconnects. Only one opening runs at a time.
-- Gen Assist keeps a **list of recent vaults** (one per case) and switches with one click.
+- Genesis keeps a **list of recent vaults** (one per case) and switches with one click.
 - The app reads the vault again every 5 minutes while the page is visible (0.4), so changes made in Obsidian show up. Notes are read 16 at a time.
 - **Safe saving.** Before writing a note, the app checks that the file on disk hasn't changed since it was read. If it has, the app reloads it and warns instead of overwriting. Saves are done one at a time.
 - **Deleting** moves the note to the vault's `.trash` folder, as Obsidian does, so it can be restored.
@@ -146,7 +146,7 @@ A header button copies one start prompt to the clipboard, for a new chat with an
 - Import GEDCOM files to get a starter tree from Ancestry, MyHeritage and similar platforms; each individual becomes a person note, with families as parent and partner links.
 - Export the vault back to GEDCOM.
 - The import runs through the duplicate check.
-- **Not yet on Ancestry** (0.3): Ancestry can't merge a GEDCOM into an existing tree, so the Case page lists what must be entered there by hand – people added in Gen Assist, and GEDCOM people changed in Gen Assist with what changed (names, dates, places, emigration, family links; not DNA or research notes). Each has a ✓ Added to Ancestry tick; a later change puts the person back. Every person has a hidden id (`gaId`); the comparison snapshot is `.genassist/ancestry-sync.json` in the vault, taken at import and at each tick.
+- **Not yet on Ancestry** (0.3): Ancestry can't merge a GEDCOM into an existing tree, so the Case page lists what must be entered there by hand – people added in Genesis, and GEDCOM people changed in Genesis with what changed (names, dates, places, emigration, family links; not DNA or research notes). Each has a ✓ Added to Ancestry tick; a later change puts the person back. Every person has a hidden id (`gaId`); the comparison snapshot is `.genassist/ancestry-sync.json` in the vault, taken at import and at each tick.
 
 ## 12. The genealogy Claude Project
 
@@ -163,13 +163,13 @@ A separate Claude Project with standing instructions, so every chat knows how Ge
 
 ## 14. Agreed, waiting to be built
 
-1. **Rename the app to "Genesis"** (30 Nov 2026): every text in the app (header, page title, About, help, the AI start prompt) and the docs (CHANGELOG, DESIGN.md, roadmap); the file becomes `Genesis.html`. Internal browser storage keys keep their old names (`gen-assist`, `ga-*`) so the vault, the backup folder and the settings are still remembered. The GitHub repository name is Geir's choice (he can rename it on GitHub).
+Nothing at the moment.
 
 Only if performance becomes a problem with very large trees:
 - **Focus setting:** the app works with the relevant people only (the main person's ancestors a chosen number of generations back, their descendants, the DNA matches and the loose segments); everyone else stays in the vault, untouched, but out of the lists and calculations.
 - **Lighter re-read:** a small index file, so the 5-minute check only reads notes that have changed (today a check of 17,000 notes takes about 5 seconds in the background).
 
-Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16. Built in 0.5: see §17.
+Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16. Built in 0.5: see §17. Built in 0.6: see §18.
 
 Decided, not to be built: view settings (generations, view mode and so on) stay in the app/browser, not in a settings note in the vault. Zip files are not imported; unzip and import the .ged file (29 Nov 2026).
 
@@ -191,7 +191,7 @@ Decided, not to be built: view settings (generations, view mode and so on) stay 
 - **Missing information**, limited to the main person and three generations back, DNA matches and connectors.
 - **Statistics strip** on the Case page; **Recent** drop-down next to the search box; **Picture** (SVG) and **Print/PDF**; **Full screen**; **keyboard shortcuts** (list in Settings).
 - **Backups:** zip of the vault before every GEDCOM import and on request; reminder when the last is more than two weeks old; default folder `Backups` inside the vault, or another folder chosen in Settings (kept in the browser, like all settings).
-- The vault is re-read every **5 minutes** (Gen Assist has one user; Obsidian edits still show up).
+- The vault is re-read every **5 minutes** (Genesis has one user; Obsidian edits still show up).
 
 ## 17. Home, About, DNA tools and a clearer tree (0.5, agreed 30 Nov 2026)
 
@@ -213,3 +213,8 @@ Decided, not to be built: view settings (generations, view mode and so on) stay 
 16. **Shared matches, with an "in the tree?" marker** (30 Nov 2026): each DNA match holds its shared matches (`sharedMatches`: links to vault notes or plain names with cM), entered in the panel or via Claude's update file. A **Shared matches** tab on the DNA matches page shows, for a chosen match, everyone shared, each marked 🌳 in the tree (connected to the main person) / 🧩 loose (in the vault, not connected) / ➕ not in the vault, with the people they share with each other highlighted (triangulation). The same markers on every person on the DNA pages.
 17. **AutoClusters** tab on the DNA matches page (30 Nov 2026), like MyHeritage: matches in a cM range (default 20–400) grouped by shared matches into a coloured grid; each cluster lists members with in-tree markers and their common ancestors where members are placed; one click saves the cluster numbers onto the matches (replaces §13's "later" item).
 18. **About › Roadmap** in the app (30 Nov 2026), as in Horizons: the approved roadmap in plain language, copied from `docs/roadmap.md` when the app is built.
+
+## 18. New name and logo (0.6, agreed 30 Nov 2026)
+
+1. **Rename the app to "Genesis"** (30 Nov 2026): every text in the app (header, page title, About, help, the AI start prompt) and the docs (CHANGELOG, DESIGN.md, roadmap); the file becomes `Genesis.html`. Internal browser storage keys keep their old names (`gen-assist`, `ga-*`) so the vault, the backup folder and the settings are still remembered. The GitHub repository name is Geir's choice (he can rename it on GitHub).
+2. **Logo** (30 Nov 2026, Geir chose concept C of three): the fan chart – a half circle with the main person in gold in the middle, the father's side in blue and the mother's side in red, on a cream square with a gold edge. Source `src/logo.svg`; the build puts it in the header, on the start screen and as the browser-tab icon (favicon, an SVG data URL).

@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------- Not yet on Ancestry (0.3)
-   Ancestry can't merge a GEDCOM into an existing tree, so what is added or changed in Gen Assist has to be entered
+   Ancestry can't merge a GEDCOM into an existing tree, so what is added or changed in Genesis has to be entered
    there by hand. The app keeps a snapshot of each person as Ancestry has them – taken at the GEDCOM import, and again
    when Geir ticks "Added to Ancestry" – in .genassist/ancestry-sync.json (a dot folder: Obsidian and the scan skip it).
    Only what goes into an Ancestry tree is compared: names, dates, places, emigration and family links. */
@@ -7,7 +7,7 @@ const SYNC_DIR = ".genassist", SYNC_NAME = "ancestry-sync.json";
 const SYNC_FIELDS = [["givenName", "Given name"], ["patronymic", "Patronymic"], ["farmName", "Farm / surname"], ["sex", "Sex"],
   ["born", "Born"], ["birthPlace", "Birth place"], ["baptised", "Baptised"], ["died", "Died"], ["deathPlace", "Death place"], ["emigrated", "Emigrated"]];
 const newGaId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-/* who a person is, whatever their note is called: the id Gen Assist gave them (or, for notes from 0.1–0.2, the GEDCOM id) */
+/* who a person is, whatever their note is called: the id Genesis gave them (or, for notes from 0.1–0.2, the GEDCOM id) */
 const syncKey = n => n && n.props.gaId ? String(n.props.gaId) : n && n.props.gedcomId ? "g:" + n.props.gedcomId : "";
 const refOf = p => p ? (syncKey(p) || "name:" + p.name) : "";
 function personSnap(n) {

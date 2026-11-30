@@ -1,4 +1,4 @@
-"""Browser tests for Gen Assist (headless Chromium via Playwright).
+"""Browser tests for Genesis (headless Chromium via Playwright).
 
 The browser's private file system (OPFS) stands in for the vault folder, so the real reading and
 writing code runs unchanged.
@@ -57,7 +57,7 @@ def shot(pg, name):
 
 def main():
     srv = serve()
-    url = f"http://127.0.0.1:{srv.server_address[1]}/GenAssist.html"
+    url = f"http://127.0.0.1:{srv.server_address[1]}/Genesis.html"
     with sync_playwright() as p:
         br = p.chromium.launch()
         ctx = br.new_context(viewport={"width": 1500, "height": 900}, permissions=["clipboard-read", "clipboard-write"])
@@ -116,7 +116,7 @@ def main():
         pg.wait_for_selector("#stage .card")
         case = pg.evaluate(READ, "Marie's unknown father.md")
         check("mainPerson: \"[[Per Olav Lien 1952]]\"" in case, "the main person is saved in the case note")
-        check("gaId:" in per, "every imported person gets a Gen Assist id")
+        check("gaId:" in per, "every imported person gets a Genesis id")
         check(len(pg.evaluate(LIST, ".genassist")) == 1, "the import saves a snapshot for the Not yet on Ancestry list")
         check(pg.locator("#cntAnc").is_hidden(), "right after the import nothing is waiting for Ancestry")
 
@@ -214,7 +214,7 @@ def main():
         # --- Not yet on Ancestry (0.3; its own page since 0.4)
         pg.click("#menu [data-page=ancestry]")
         anc = pg.inner_text("#ancBox")
-        check("Unknown Farmhand" in anc and "New in Gen Assist" in anc, "a person added in Gen Assist is listed as new")
+        check("Unknown Farmhand" in anc and "New in Genesis" in anc, "a person added in Genesis is listed as new")
         check("Born: 1925-02-02 → 1924-02-02" in anc, "a changed birth date is listed with old and new value")
         check("Father: none → Unknown Farmhand (1900–)" in anc, "a new father link on an imported person is listed")
         check("Linda" not in anc and "Anne Hokstad" not in anc, "DNA data and research notes are not listed")
@@ -558,7 +558,12 @@ def main():
 
         # --- 18: About
         pg.click("#menu [data-page=about]")
-        check("your data lives in a vault" in pg.inner_text("#aboutBody").lower(), "About explains how Gen Assist works")
+        check("your data lives in a vault" in pg.inner_text("#aboutBody").lower(), "About explains how Genesis works")
+        # 0.6: name and logo
+        check(pg.title() == "Genesis", "the browser tab says Genesis")
+        check(pg.eval_on_selector("link[rel=icon]", "e => e.href.startsWith('data:image/svg+xml')"), "the tab icon is the logo")
+        check(pg.eval_on_selector(".brand .logo svg", "e => e.getBoundingClientRect().width") > 20, "the logo shows in the header")
+        check("Gen Assist" not in pg.content(), "the old name is gone")
         pg.click("[data-about=workflow]")
         wf = pg.inner_text("#aboutBody")
         check("Start AI session" in wf and "Not yet on Ancestry" in wf and "Who does what" in wf, "About shows the research workflow and who does what")

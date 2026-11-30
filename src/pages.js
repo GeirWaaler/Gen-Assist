@@ -109,7 +109,7 @@ function renderHome() {
     <div class="cols">
       <div class="box"><h3 style="margin-top:0">Open to-dos</h3>${todos.length ? `<ul class="plain">${todos.slice(0, 15).map(t => `<li>☐ ${esc(t.text)} <span class="muted">–</span> <button class="lnk" data-open="${esc(t.n.path)}">${esc(nameOf(t.n))}</button></li>`).join("")}</ul>${todos.length > 15 ? `<p class="muted">and ${todos.length - 15} more</p>` : ""}` : `<p class="muted">None. Add to-dos on a person in the tree's panel.</p>`}</div>
       <div class="box"><h3 style="margin-top:0">Latest in the log</h3>${logs.length ? `<ul class="plain">${logs.map(l => `<li><span class="muted">${esc(l.props.date || "")}</span> ${esc(l.name.replace(/^\d{4}-\d{2}-\d{2}\s*/, ""))}${l.props.result ? ` – ${esc(l.props.result)}` : ""}</li>`).join("")}</ul>` : "<p class='muted'>Nothing logged yet.</p>"}
-        ${added.length ? `<h3>Added in Gen Assist lately</h3><ul class="plain">${added.map(p => `<li><span class="muted">${esc(createdOf(p))}</span> <button class="lnk" data-open="${esc(p.path)}">${esc(nameOf(p))}</button> ${esc(lifeOf(p))}</li>`).join("")}</ul>` : ""}</div>
+        ${added.length ? `<h3>Added in Genesis lately</h3><ul class="plain">${added.map(p => `<li><span class="muted">${esc(createdOf(p))}</span> <button class="lnk" data-open="${esc(p.path)}">${esc(nameOf(p))}</button> ${esc(lifeOf(p))}</li>`).join("")}</ul>` : ""}</div>
     </div>`;
   for (const s of document.querySelectorAll("#homeBody [data-goto]")) s.addEventListener("click", () => { const [p, sub] = s.dataset.goto.split(":"); if (sub) state.missingTab = sub; setPage(p); });
   const hm = $("homeMain"); if (hm) hm.addEventListener("click", chooseMain);
@@ -242,12 +242,12 @@ function renderAncestry() {
   const detail = x => x.kind === "new" ? esc([x.n.props.born && "born " + x.n.props.born, x.n.props.birthPlace, fatherOf(x.n) && "father " + nameOf(fatherOf(x.n)), motherOf(x.n) && "mother " + nameOf(motherOf(x.n))].filter(Boolean).join(" · ")) : x.changes.map(esc).join("<br>");
   const tick = x => `<button class="btn small" data-anc="${esc(x.n.path)}" title="I've entered this on Ancestry – take it off the list">✓ Added to Ancestry</button>`;
   body.innerHTML = `<div class="box" id="ancBox">${list.length ? viewToggle("ancestry") : ""}<h3 style="margin-top:0">Not yet on Ancestry${list.length ? ` (${list.length})` : ""}</h3>
-    <p class="muted" style="font-size:.85rem">Ancestry can't take a GEDCOM into an existing tree, so these have to be entered there by hand. Names, dates, places and family links are compared with the GEDCOM import; DNA data and research notes stay in Gen Assist. Tick a person once they're on Ancestry – a later change puts them back on the list.</p>
-    ${!list.length ? `<p class="muted">Nothing – Ancestry is up to date with Gen Assist.</p>` : viewOf("ancestry") === "cards"
-      ? `<div class="cards">${list.map(x => personCard(x.n, `<b>${x.kind === "new" ? "New in Gen Assist" : "Changed"}</b> · added ${esc(createdOf(x.n) || "date unknown")}<br>${detail(x)}<div class="actions">${tick(x)}</div>`)).join("")}</div>`
+    <p class="muted" style="font-size:.85rem">Ancestry can't take a GEDCOM into an existing tree, so these have to be entered there by hand. Names, dates, places and family links are compared with the GEDCOM import; DNA data and research notes stay in Genesis. Tick a person once they're on Ancestry – a later change puts them back on the list.</p>
+    ${!list.length ? `<p class="muted">Nothing – Ancestry is up to date with Genesis.</p>` : viewOf("ancestry") === "cards"
+      ? `<div class="cards">${list.map(x => personCard(x.n, `<b>${x.kind === "new" ? "New in Genesis" : "Changed"}</b> · added ${esc(createdOf(x.n) || "date unknown")}<br>${detail(x)}<div class="actions">${tick(x)}</div>`)).join("")}</div>`
       : `<table class="list"><thead><tr><th>Person</th><th>What</th><th>Added</th><th>Details</th><th></th></tr></thead><tbody>${list.map(x => `<tr>
         <td><button class="lnk" data-ancgo="${esc(x.n.path)}">${esc(nameOf(x.n))}</button> <span class="muted">${esc(lifeOf(x.n))}</span></td>
-        <td>${x.kind === "new" ? "New in Gen Assist" : "Changed"}</td><td style="font-size:.85rem;white-space:nowrap">${esc(createdOf(x.n) || "–")}</td>
+        <td>${x.kind === "new" ? "New in Genesis" : "Changed"}</td><td style="font-size:.85rem;white-space:nowrap">${esc(createdOf(x.n) || "–")}</td>
         <td style="font-size:.85rem">${detail(x)}</td><td>${tick(x)}</td></tr>`).join("")}</tbody></table>`}</div>`;
   for (const b of body.querySelectorAll("[data-anc]")) b.addEventListener("click", async () => {
     const n = vault.notes.get(b.dataset.anc); if (!n) return;
