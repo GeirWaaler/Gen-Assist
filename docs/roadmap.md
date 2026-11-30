@@ -16,6 +16,7 @@ Genesis gathers a case in one place: the family tree, the DNA matches, the loose
 - **0.5** – a Home page; About (how it works, the workflow, this roadmap); every tree fills the space, with a ⌂ button back to the main person, whose card now has a 🏠 and its own gold colour; pill filters with counts on top of the tree; recent people in the left-hand menu; list or card view; dates on new people; loose-segment cards that say where a group came from and whether it's being investigated; Explore; search that counts the hits; a DNA matches page with shared matches (in the tree / loose / not in the vault) and AutoClusters; colour groups; life story and a check for impossible dates; a fan chart; research to-dos.
 
 - **0.6** – the new name, Genesis (the file is now Genesis.html), and a logo: a fan chart with the main person in gold, the father's side in blue and the mother's side in red – also the icon in the browser tab.
+- **0.7** – gender icons on the tree cards: blue for men, rust for women, grey when the sex isn't known.
 
 ### Agreed, waiting to be built
 

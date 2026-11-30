@@ -7,7 +7,7 @@ import base64
 import os
 import re
 
-VERSION = "0.6"
+VERSION = "0.7"
 VERSION_DATE = "2026-11-30"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")

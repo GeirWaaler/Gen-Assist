@@ -77,7 +77,7 @@ nav#menu .sep { flex: 1; }
 .lines path.partner { stroke: #c6bfb3; stroke-dasharray: 4 3; }
 .lines path.dashed { stroke-dasharray: 3 4; stroke: #c6bfb3; }
 .lines path.dim { opacity: .25; }
-.card { position: absolute; width: 210px; height: 74px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid #c9c2b6; border-radius: var(--radius); padding: 6px 9px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.card { position: absolute; width: 236px; height: 74px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid #c9c2b6; border-radius: var(--radius); padding: 6px 9px 6px 62px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
 .card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.12); }
 .card.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
 .card.dim { opacity: .28; }
@@ -88,12 +88,15 @@ nav#menu .sep { flex: 1; }
 .home-ic { margin-right: 3px; }
 .card.place { border-left: 1px solid var(--border); }
 .card.place.is-main { border: 3px solid var(--gold); }
+.card .av { position: absolute; left: 10px; top: 14px; width: 44px; height: 44px; line-height: 0; }
+.card .av svg { display: block; }
+.card.is-main .av { left: 9px; }
 .card .nm { font-weight: 600; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .yrs { font-size: .76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .plc { font-size: .9rem; font-weight: 700; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .pills { margin-top: 4px; display: flex; gap: 3px; flex-wrap: nowrap; overflow: hidden; }
 .card .dupc { position: absolute; right: 6px; bottom: 6px; }
-.card.empty { border: 1px dashed #b9b1a4; border-left: 1px dashed #b9b1a4; background: rgba(255,255,255,.6); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: .85rem; }
+.card.empty { padding: 6px 9px; border: 1px dashed #b9b1a4; border-left: 1px dashed #b9b1a4; background: rgba(255,255,255,.6); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: .85rem; }
 .card.empty:hover { color: var(--accent); border-color: var(--accent); }
 .arr { position: absolute; width: 20px; height: 20px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); font-size: .7rem; line-height: 17px; color: var(--muted); box-shadow: 0 1px 2px rgba(0,0,0,.1); opacity: .55; }
 .card:hover .arr, .arr:focus { opacity: 1; }

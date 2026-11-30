@@ -559,6 +559,15 @@ def main():
         # --- 18: About
         pg.click("#menu [data-page=about]")
         check("your data lives in a vault" in pg.inner_text("#aboutBody").lower(), "About explains how Genesis works")
+        # 0.7: gender icons on the cards
+        pg.click("#menu [data-page=tree]"); pg.wait_for_timeout(300)
+        avs = pg.eval_on_selector_all("#stage .card[data-path] .av", "es => es.map(e => e.title)")
+        cards = pg.eval_on_selector_all("#stage .card[data-path]", "es => es.length")
+        check(len(avs) == cards and cards > 0, "every card in the tree has a gender icon")
+        check("Man" in avs and "Woman" in avs, "men and women get different icons")
+        check(pg.eval_on_selector_all("#stage .card.empty .av", "es => es.length") == 0, "the empty Add father/mother cards have no icon")
+        check(pg.evaluate("treeSvg().includes('viewBox=\"0 0 40 40\"')"), "the gender icons are in the saved picture too")
+        pg.click("#menu [data-page=about]"); pg.wait_for_timeout(200)
         # 0.6: name and logo
         check(pg.title() == "Genesis", "the browser tab says Genesis")
         check(pg.eval_on_selector("link[rel=icon]", "e => e.href.startsWith('data:image/svg+xml')"), "the tab icon is the logo")

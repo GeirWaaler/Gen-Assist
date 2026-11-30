@@ -169,7 +169,7 @@ Only if performance becomes a problem with very large trees:
 - **Focus setting:** the app works with the relevant people only (the main person's ancestors a chosen number of generations back, their descendants, the DNA matches and the loose segments); everyone else stays in the vault, untouched, but out of the lists and calculations.
 - **Lighter re-read:** a small index file, so the 5-minute check only reads notes that have changed (today a check of 17,000 notes takes about 5 seconds in the background).
 
-Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16. Built in 0.5: see §17. Built in 0.6: see §18.
+Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16. Built in 0.5: see §17. Built in 0.6: see §18. Built in 0.7: see §19.
 
 Decided, not to be built: view settings (generations, view mode and so on) stay in the app/browser, not in a settings note in the vault. Zip files are not imported; unzip and import the .ged file (29 Nov 2026).
 
@@ -218,3 +218,7 @@ Decided, not to be built: view settings (generations, view mode and so on) stay 
 
 1. **Rename the app to "Genesis"** (30 Nov 2026): every text in the app (header, page title, About, help, the AI start prompt) and the docs (CHANGELOG, DESIGN.md, roadmap); the file becomes `Genesis.html`. Internal browser storage keys keep their old names (`gen-assist`, `ga-*`) so the vault, the backup folder and the settings are still remembered. The GitHub repository name is Geir's choice (he can rename it on GitHub).
 2. **Logo** (30 Nov 2026, Geir chose concept C of three): the fan chart – a half circle with the main person in gold in the middle, the father's side in blue and the mother's side in red, on a cream square with a gold edge. Source `src/logo.svg`; the build puts it in the header, on the start screen and as the browser-tab icon (favicon, an SVG data URL).
+
+## 19. Gender icons on the cards (0.7, agreed 30 Nov 2026)
+
+Every person card in the tree has a 44 px head-and-shoulders silhouette on the left, drawn by the app (`avatarSvg` in `tree.js`) in the style of the examples Geir showed – not copied from Ancestry: men a dark blue figure on light blue, women a rust figure with a bun on peach, unknown/other sex grey on light grey (`sex` M / F / anything else). Also in Save as picture and Print; not in the fan view (no room) and not on the empty *Add father/mother* cards. Cards widened from 210 to 236 px (columns 270 → 292 px) so the names keep their room.

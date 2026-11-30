@@ -77,7 +77,7 @@ nav#menu .sep { flex: 1; }
 .lines path.partner { stroke: #c6bfb3; stroke-dasharray: 4 3; }
 .lines path.dashed { stroke-dasharray: 3 4; stroke: #c6bfb3; }
 .lines path.dim { opacity: .25; }
-.card { position: absolute; width: 210px; height: 74px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid #c9c2b6; border-radius: var(--radius); padding: 6px 9px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.card { position: absolute; width: 236px; height: 74px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid #c9c2b6; border-radius: var(--radius); padding: 6px 9px 6px 62px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
 .card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.12); }
 .card.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
 .card.dim { opacity: .28; }
@@ -88,12 +88,15 @@ nav#menu .sep { flex: 1; }
 .home-ic { margin-right: 3px; }
 .card.place { border-left: 1px solid var(--border); }
 .card.place.is-main { border: 3px solid var(--gold); }
+.card .av { position: absolute; left: 10px; top: 14px; width: 44px; height: 44px; line-height: 0; }
+.card .av svg { display: block; }
+.card.is-main .av { left: 9px; }
 .card .nm { font-weight: 600; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .yrs { font-size: .76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .plc { font-size: .9rem; font-weight: 700; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .pills { margin-top: 4px; display: flex; gap: 3px; flex-wrap: nowrap; overflow: hidden; }
 .card .dupc { position: absolute; right: 6px; bottom: 6px; }
-.card.empty { border: 1px dashed #b9b1a4; border-left: 1px dashed #b9b1a4; background: rgba(255,255,255,.6); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: .85rem; }
+.card.empty { padding: 6px 9px; border: 1px dashed #b9b1a4; border-left: 1px dashed #b9b1a4; background: rgba(255,255,255,.6); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: .85rem; }
 .card.empty:hover { color: var(--accent); border-color: var(--accent); }
 .arr { position: absolute; width: 20px; height: 20px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); font-size: .7rem; line-height: 17px; color: var(--muted); box-shadow: 0 1px 2px rgba(0,0,0,.1); opacity: .55; }
 .card:hover .arr, .arr:focus { opacity: 1; }
@@ -203,7 +206,7 @@ table.acgrid th { font-weight: 400; font-size: .72rem; text-align: right; paddin
 body.full header, body.full nav#menu, body.full footer, body.full #status, body.full aside#panel { display: none !important; }
 </style>
 </head>
-<body data-version="0.6">
+<body data-version="0.7">
 <template id="roadmapTpl"><p>Genesis gathers a case in one place: the family tree, the DNA matches, the loose threads and the research notes, kept in a folder of Markdown notes that Obsidian can open too. Claude helps with the thinking through files you hand over yourself – the app never sends anything anywhere.</p>
 <h3>Built</h3>
 <ul>
@@ -216,6 +219,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 </ul>
 <ul>
 <li><b>0.6</b> – the new name, Genesis (the file is now Genesis.html), and a logo: a fan chart with the main person in gold, the father's side in blue and the mother's side in red – also the icon in the browser tab.</li>
+<li><b>0.7</b> – gender icons on the tree cards: blue for men, rust for women, grey when the sex isn't known.</li>
 </ul>
 <h3>Agreed, waiting to be built</h3>
 <p>Nothing at the moment.</p>
@@ -230,7 +234,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 <li>Sources as their own notes, the DNA canvas, the duplicates list and merging, GEDCOM export.</li>
 </ul></template>
 <header>
-  <div class="brand"><span class="logo" title="Genesis"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="1" y="1" width="118" height="118" rx="24" fill="#fbf4e2" stroke="#b8860b" stroke-width="2"/><g transform="translate(0,12)" stroke="#fbf4e2" stroke-width="2"><path d="M14 84A46 46 0 0 1 27.5 51.5L38.8 62.8A30 30 0 0 0 30 84Z" fill="#7ea3cc"/><path d="M27.5 51.5A46 46 0 0 1 60 38L60 54A30 30 0 0 0 38.8 62.8Z" fill="#5a86b8"/><path d="M60 38A46 46 0 0 1 92.5 51.5L81.2 62.8A30 30 0 0 0 60 54Z" fill="#c97d86"/><path d="M92.5 51.5A46 46 0 0 1 106 84L90 84A30 30 0 0 0 81.2 62.8Z" fill="#d99aa2"/><path d="M30 84A30 30 0 0 1 60 54L60 70A14 14 0 0 0 46 84Z" fill="#3d6fa5"/><path d="M60 54A30 30 0 0 1 90 84L74 84A14 14 0 0 0 60 70Z" fill="#b5525c"/><path d="M46 84A14 14 0 0 1 74 84Z" fill="#b8860b"/></g></svg></span><b>Genesis</b><small>v0.6</small></div>
+  <div class="brand"><span class="logo" title="Genesis"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="1" y="1" width="118" height="118" rx="24" fill="#fbf4e2" stroke="#b8860b" stroke-width="2"/><g transform="translate(0,12)" stroke="#fbf4e2" stroke-width="2"><path d="M14 84A46 46 0 0 1 27.5 51.5L38.8 62.8A30 30 0 0 0 30 84Z" fill="#7ea3cc"/><path d="M27.5 51.5A46 46 0 0 1 60 38L60 54A30 30 0 0 0 38.8 62.8Z" fill="#5a86b8"/><path d="M60 38A46 46 0 0 1 92.5 51.5L81.2 62.8A30 30 0 0 0 60 54Z" fill="#c97d86"/><path d="M92.5 51.5A46 46 0 0 1 106 84L90 84A30 30 0 0 0 81.2 62.8Z" fill="#d99aa2"/><path d="M30 84A30 30 0 0 1 60 54L60 70A14 14 0 0 0 46 84Z" fill="#3d6fa5"/><path d="M60 54A30 30 0 0 1 90 84L74 84A14 14 0 0 0 60 70Z" fill="#b5525c"/><path d="M46 84A14 14 0 0 1 74 84Z" fill="#b8860b"/></g></svg></span><b>Genesis</b><small>v0.7</small></div>
   <div class="grow"></div>
   <div class="searchbox" id="searchBox" hidden>
     <input type="search" id="search" placeholder="Find a person…  /" autocomplete="off" title="Find a person by name – shows how many match, press / to jump here">
@@ -321,7 +325,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <section class="view" id="settingsView" hidden><div class="pad" id="settingsBody"></div></section>
   <aside id="panel" hidden></aside>
 </main>
-<footer>Genesis v0.6 · 2026-11-30 · data stays in your vault folder; nothing is sent anywhere.</footer>
+<footer>Genesis v0.7 · 2026-11-30 · data stays in your vault folder; nothing is sent anywhere.</footer>
 <div id="ctxMenu" hidden></div>
 
 <dialog id="setupDlg"><form class="dlg" method="dialog" id="setupForm">
@@ -955,7 +959,7 @@ function filterKeep() {
 }
 
 /* ---------------------------------------------------------------- layouts */
-const CARD_W = 210, CARD_H = 74, COL_W = 270, ROW_H = 92, GAP_X = 28, GEN_H = 156;
+const CARD_W = 236, CARD_H = 74, COL_W = 292, ROW_H = 92, GAP_X = 28, GEN_H = 156;
 
 /* Horizontal: the root on the left, ancestors fanning out to the right */
 function layoutPedigree(root, maxGen, folded, keep, hide) {
@@ -1081,6 +1085,21 @@ function renderFan(root, gens) {
 const PLACE_COLOURS = ["#f6d7c3", "#cfe5d4", "#d4dcf0", "#f3e1a7", "#e7cfe8", "#c9e6ea", "#f2cdd1", "#dfe8c0", "#e5d8c8", "#cbd8e0", "#f0d9ec", "#d9e7f6"];
 function placeKey(n) { return state.colourBy === "county" ? String(n.props.birthCounty || "").trim() : String(n.props.birthParish || n.props.birthPlace || "").trim(); }
 function placeColour(key) { if (!key) return ""; let h = 0; for (const ch of key.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PLACE_COLOURS[h % PLACE_COLOURS.length]; }
+/* gender icon (0.7): a head-and-shoulders silhouette – blue for men, rust for women, grey when the sex isn't known */
+const AVATAR = {
+  M: { bg: "#c8dbe5", body: "#3e5677", face: "#7aa6c2", hair: "#3e5677", title: "Man" },
+  F: { bg: "#f2d0bd", body: "#a8472c", face: "#d9785a", hair: "#a8472c", title: "Woman" },
+  U: { bg: "#e6e2dc", body: "#9a948a", face: "#c2bcb2", hair: "", title: "Sex not known" },
+};
+function sexOf(n) { const s = String(n.props.sex || "").toUpperCase().slice(0, 1); return s === "M" || s === "F" ? s : "U"; }
+function avatarSvg(sex, size, x, y) {
+  const a = AVATAR[sex] || AVATAR.U, pos = x === undefined ? "" : ` x="${x}" y="${y}"`;
+  const hair = sex === "M" ? `<path d="M14 16C13 9 17 6 22 6C27 6 30 9 29.3 14C27.5 11.6 24.5 10.6 21.5 10.8C18.5 11 16.5 12.5 15.6 17Z" fill="${a.hair}"/>`
+    : sex === "F" ? `<circle cx="11.5" cy="13.5" r="4.8" fill="${a.hair}"/><path d="M14 18C12.5 9.5 17 6 22 6C27 6 30 9 29.4 14C27.5 11.4 24 10.4 21 10.8C18.5 11.2 17 13.5 16.5 19Z" fill="${a.hair}"/>` : "";
+  return `<svg${pos} width="${size}" height="${size}" viewBox="0 0 40 40"><clipPath id="ga-av"><rect width="40" height="40" rx="6"/></clipPath><g clip-path="url(#ga-av)"><rect width="40" height="40" fill="${a.bg}"/><path d="M3 41C5 31 13 27.5 21 27.5C28 27.5 35 31 37 41Z" fill="${a.body}"/><path d="M17.5 20h7v9h-7z" fill="${a.face}"/><ellipse cx="21.5" cy="15.5" rx="7.5" ry="8.5" fill="${a.face}"/>${hair}</g></svg>`;
+}
+function avatarHtml(n) { const s = sexOf(n); return `<span class="av" title="${AVATAR[s].title}">${avatarSvg(s, 44)}</span>`; }
+
 function cardHtml(it, keep) {
   if (!it.p) {
     const role = it.role === "father" ? "father" : "mother";
@@ -1095,7 +1114,7 @@ function cardHtml(it, keep) {
   if (it.arrows && it.arrows.down) arrows.push(`<button class="arr arr-d" data-fold="${esc(n.path)}" title="${state.folded.has(n.path) ? "Show" : "Hide"} the descendants">${state.folded.has(n.path) ? "▾" : "▴"}</button>`);
   if (places) {
     const key = placeKey(n), bg = placeColour(key);
-    return `<div class="card place${dim}${state.sel === n.path ? " sel" : ""}${main ? " is-main" : ""}" style="left:${it.x}px;top:${it.y}px;${bg ? `background:${bg}` : ""}" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – born ${esc(n.props.birthPlace || "?")}">
+    return `<div class="card place${dim}${state.sel === n.path ? " sel" : ""}${main ? " is-main" : ""}" style="left:${it.x}px;top:${it.y}px;${bg ? `background:${bg}` : ""}" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – born ${esc(n.props.birthPlace || "?")}">${avatarHtml(n)}
       <div class="nm">${main ? `<span class="home-ic" title="The main person">🏠</span>` : ""}${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}</div><div class="plc">${esc(key || "place unknown")}</div>${it.dup ? `<span class="pill dup dupc" title="Pedigree collapse – drawn ${it.dup} times">↺ ×${it.dup}</span>` : ""}${arrows.join("")}</div>`;
   }
   const pills = [];
@@ -1110,7 +1129,7 @@ function cardHtml(it, keep) {
   if (it.dup) pills.push(`<span class="pill dup" title="Pedigree collapse – this person appears ${it.dup} times in this tree">↺ ×${it.dup}</span>`);
   const dots = dotsHtml(n); if (dots) pills.unshift(`<span class="gdots">${dots}</span>`);
   const place = n.props.birthParish || n.props.birthPlace || "";
-  return `<div class="card sex-${esc(String(n.props.sex || "").toLowerCase())} ${side}${main ? " is-main" : ""}${it.partner ? " partner" : ""}${state.sel === n.path ? " sel" : ""}${dim}" style="left:${it.x}px;top:${it.y}px" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – click to see and edit, right-click for more">
+  return `<div class="card sex-${esc(String(n.props.sex || "").toLowerCase())} ${side}${main ? " is-main" : ""}${it.partner ? " partner" : ""}${state.sel === n.path ? " sel" : ""}${dim}" style="left:${it.x}px;top:${it.y}px" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – click to see and edit, right-click for more">${avatarHtml(n)}
     <div class="nm">${main ? `<span class="home-ic" title="The main person">🏠</span>` : ""}${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}${place ? " · " + esc(place) : ""}</div><div class="pills">${pills.join("")}</div>${arrows.join("")}</div>`;
 }
 function linePath(l) {
@@ -1151,8 +1170,9 @@ function treeSvg() {
     const sub = state.colourBy !== "side" ? placeKey(n) : [lifeOf(n), n.props.birthParish || n.props.birthPlace].filter(Boolean).join(" · ");
     const extra = [isMatch(n) ? `${n.props.cM} cM${n.props.estRelationship ? " · " + n.props.estRelationship : ""}` : "", n.props.emigrated ? "✈ " + n.props.emigrated : ""].filter(Boolean).join("  ");
     return `<g${op}><rect x="${it.x}" y="${it.y}" width="${CARD_W}" height="${CARD_H}" rx="8" fill="${fill(n)}" stroke="#d6cfc3"/><rect x="${it.x}" y="${it.y}" width="5" height="${CARD_H}" rx="2" fill="${stroke(n)}"/>
-      <text x="${it.x + 12}" y="${it.y + 22}" font-size="13" font-weight="600">${fam.main === n ? "🏠 " : ""}${x(nameOf(n).slice(0, 30))}</text><text x="${it.x + 12}" y="${it.y + 40}" font-size="11" fill="#776f63">${x(String(sub).slice(0, 34))}</text>
-      ${extra ? `<text x="${it.x + 12}" y="${it.y + 58}" font-size="11" fill="#1f7a5c">${x(extra.slice(0, 34))}</text>` : ""}</g>`;
+      ${avatarSvg(sexOf(n), 44, it.x + 10, it.y + 15)}
+      <text x="${it.x + 62}" y="${it.y + 22}" font-size="13" font-weight="600">${fam.main === n ? "🏠 " : ""}${x(nameOf(n).slice(0, 24))}</text><text x="${it.x + 62}" y="${it.y + 40}" font-size="11" fill="#776f63">${x(String(sub).slice(0, 28))}</text>
+      ${extra ? `<text x="${it.x + 62}" y="${it.y + 58}" font-size="11" fill="#1f7a5c">${x(extra.slice(0, 28))}</text>` : ""}</g>`;
   }).join("");
   const lines = L.lines.filter(l => l.to.p && l.from.p).map(l => `<path d="${linePath(l)}" fill="none" stroke="#a59d90" stroke-width="1.5"${l.kind === "partner" ? ' stroke-dasharray="4 3"' : ""}/>`).join("");
   const c = caseNote(), title = c ? (c.props.title || c.name) : "Genesis";

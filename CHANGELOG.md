@@ -1,5 +1,13 @@
 # Changelog
 
+### Genesis 0.7 – gender icons on the tree cards · 2026-11-30
+
+- **Every card in the tree has a small picture on the left**: a blue head-and-shoulders figure for men, a rust-coloured one with a bun for women, and a grey one when the sex isn't known. The icons also appear in **Save as picture** and **Print**. The cards are a little wider to make room for them.
+
+**Try:**
+- [ ] Open the tree – men, women and people with unknown sex can be told apart at a glance
+- [ ] Picture ▾ › Save as picture – the icons are in the saved picture too
+
 ### Genesis 0.6 – new name and a logo · 2026-11-30
 
 - **Gen Assist is now Genesis.** The file is now `Genesis.html`. It still remembers your vault, your backup folder and your settings.
