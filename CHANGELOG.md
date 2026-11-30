@@ -1,5 +1,33 @@
 # Changelog
 
+### Gen Assist 0.5 – Home, About, DNA tools and a clearer tree · 2026-11-30
+
+- **Home** at the top of the menu, where the app now opens. It shows counts for the case (people, each side, DNA matches placed, connectors, loose segments and threads, emigrants, generations per side, missing information, possible date errors, not yet on Ancestry, open to-dos, last backup), plus open to-dos and the latest log.
+- **About:** *How it works*, *The workflow* (the seven steps, and what Gen Assist, Claude and Ancestry/MyHeritage each do) and the *Roadmap*, copied from `docs/roadmap.md`.
+- **The tree always fills the space**: it's fitted on opening, view change, a new starting person and window resize. **⌂** (or the Home key) goes straight back to the main person. The main person's card has a **🏠** and its own **gold** colour in every view.
+- **Pill filters with counts on top of the tree**: Main, Paternal, Maternal, Both sides, DNA match, Connector, Loose thread, Emigrated, Same person, and the colour groups. Click to filter, and dim or hide the rest. They replace the legend and the Filter menu.
+- **Fan view:** ancestors in a half circle, coloured by side or birth place.
+- **Recent people** in the lower part of the left-hand menu, as in Horizons.
+- **List or cards** on People, DNA matches, Loose segments, Not yet on Ancestry and Explore.
+- **Search** says how many people match before listing them with their pills, and can show them all on the People page.
+- **DNA matches** page:
+  - **Matches:** sortable, with cM, segments, relationship, company, cluster, colour groups, side, **in the tree? (🌳 in the tree / 🧩 loose)**, shared matches, common ancestors and whether the cM fits.
+  - **Shared matches:** for a chosen match, everyone shared, each marked 🌳 / 🧩 / ➕ not in the vault, with those who share with each other marked *triangulates*.
+  - **AutoClusters:** matches in a cM range grouped by shared matches into a coloured grid, with each cluster's members and common ancestors. The cluster numbers can be saved on the matches.
+- **Colour groups** for matches (Leeds-style dots), set in the person panel and named on the DNA matches page (saved in the case note).
+- **Person panel:** life story (events in order, with ages), a warning for impossible dates, colour groups, shared matches, and research to-dos (Obsidian tasks in the note, gathered on Home and in the AI start prompt).
+- **Missing information** gets a second tab, **Consistency check**, for impossible or suspicious dates across the whole vault.
+- **Loose segments** show where a group came from (*From the GEDCOM import* = a lost connection, *Added here* = being worked on), when it was added, its DNA matches, and whether it's *being investigated*.
+- **Not yet on Ancestry** shows the date each person was added. New people get a `created` date; people from earlier imports show the import date.
+- **Explore:** browse every note by kind (persons, sources, cases, log entries) and read any of them.
+
+**Try:**
+- [ ] Open the app – it starts on Home with the case's counts
+- [ ] In the tree, click a pill on top (e.g. Maternal) – only that side stays clear; ⌂ brings you back to the 🏠 main person
+- [ ] On a DNA match, add shared matches in the panel, then open DNA matches › Shared matches – each one is marked in the tree, loose or not in the vault
+- [ ] Open DNA matches › AutoClusters – matches that share with each other form coloured blocks
+- [ ] Open About › The workflow – the seven steps of a case
+
 ### Gen Assist 0.4.1 – reconnects by itself, with progress · 2026-11-29
 
 - **Reopens the last vault by itself**, showing *Opening … – Read x of N notes* with a progress bar. Before, the start page with "Open a vault folder" stayed on screen while thousands of notes were read, so it looked as if nothing was happening. Picking a folder then could leave the app showing only the few notes read so far.

@@ -6,7 +6,7 @@
 <title>Gen Assist</title>
 <style>
 :root {
-  --bg: #f5f3ee; --surface: #fff; --text: #2a2620; --muted: #776f63; --border: #e0dad0; --accent: #4f6b3a; --accent-soft: #e6eddf;
+  --bg: #f5f3ee; --surface: #fff; --text: #2a2620; --muted: #776f63; --border: #e0dad0; --accent: #4f6b3a; --accent-soft: #e6eddf; --gold: #b8860b; --gold-soft: #fbefc4;
   --pat: #2f6690; --pat-soft: #e3eef7; --mat: #a1445a; --mat-soft: #f7e6ea; --both: #7b5aa6; --both-soft: #eee7f6;
   --dna: #1f7a5c; --dna-soft: #ddf2ea; --warn: #9a6a00; --warn-soft: #fbf0d6; --err: #a13b2f; --err-soft: #f9e3df; --radius: 8px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text);
@@ -80,9 +80,10 @@ nav#menu .sep { flex: 1; }
 .card.paternal { border-left-color: var(--pat); background: var(--pat-soft); }
 .card.maternal { border-left-color: var(--mat); background: var(--mat-soft); }
 .card.both { border-left-color: var(--both); background: var(--both-soft); }
-.card.is-main { border-left-color: var(--accent); background: var(--accent-soft); }
+.card.is-main { border: 2px solid var(--gold); border-left: 6px solid var(--gold); background: var(--gold-soft); box-shadow: 0 2px 10px rgba(184,134,11,.25); }
+.home-ic { margin-right: 3px; }
 .card.place { border-left: 1px solid var(--border); }
-.card.place.is-main { border: 2px solid var(--accent); }
+.card.place.is-main { border: 3px solid var(--gold); }
 .card .nm { font-weight: 600; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .yrs { font-size: .76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .plc { font-size: .9rem; font-weight: 700; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -95,7 +96,7 @@ nav#menu .sep { flex: 1; }
 .arr:hover { color: var(--accent); border-color: var(--accent); }
 .arr-u { top: -11px; left: 95px; } .arr-d { bottom: -11px; left: 95px; } .arr-s { left: -15px; top: 26px; } .arr-r { right: -11px; top: 26px; }
 .pill { display: inline-block; font-size: .68rem; line-height: 1.5; padding: 0 6px; border-radius: 999px; background: #ece8e0; color: var(--muted); white-space: nowrap; }
-.pill.main { background: var(--accent); color: #fff; }
+.pill.main { background: var(--gold); color: #fff; }
 .pill.pat { background: var(--pat); color: #fff; } .pill.mat { background: var(--mat); color: #fff; } .pill.both { background: var(--both); color: #fff; }
 .pill.dna { background: var(--dna); color: #fff; } .pill.link { background: var(--dna-soft); color: var(--dna); }
 .pill.thread { background: var(--warn-soft); color: var(--warn); } .pill.emig { background: #e4e8ef; color: #44536b; } .pill.dup { background: #efe3c8; color: #7a5a12; }
@@ -156,7 +157,7 @@ nav#menu { padding: 0; gap: 0; }
 #recentNav button:hover { background: var(--bg); }
 .rnm { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ryr { color: var(--muted); font-size: .75rem; }
 .rdot { width: 8px; height: 8px; border-radius: 50%; background: #c9c2b6; flex: none; }
-.rdot.paternal { background: var(--pat); } .rdot.maternal { background: var(--mat); } .rdot.both { background: var(--both); } .rdot.main { background: var(--accent); }
+.rdot.paternal { background: var(--pat); } .rdot.maternal { background: var(--mat); } .rdot.both { background: var(--both); } .rdot.main { background: var(--gold); }
 .pillbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 14px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: .82rem; }
 .pillbar input { padding: 3px 7px; border: 1px solid var(--border); border-radius: 6px; font-size: .82rem; }
 .pillbar .seg button { padding: 3px 9px; font-size: .8rem; }
@@ -164,7 +165,7 @@ nav#menu { padding: 0; gap: 0; }
 .fpill b { font-weight: 700; margin-left: 2px; }
 .fpill:hover { opacity: 1; }
 .fpill.on { opacity: 1; box-shadow: 0 0 0 2px var(--text) inset; }
-.fpill.main { background: var(--accent); color: #fff; } .fpill.pat { background: var(--pat); color: #fff; } .fpill.mat { background: var(--mat); color: #fff; } .fpill.both { background: var(--both); color: #fff; }
+.fpill.main { background: var(--gold); color: #fff; } .fpill.pat { background: var(--pat); color: #fff; } .fpill.mat { background: var(--mat); color: #fff; } .fpill.both { background: var(--both); color: #fff; }
 .fpill.dna { background: var(--dna); color: #fff; } .fpill.link { background: var(--dna-soft); color: var(--dna); } .fpill.thread { background: var(--warn-soft); color: var(--warn); }
 .fpill.emig { background: #e4e8ef; color: #44536b; } .fpill.dup { background: #efe3c8; color: #7a5a12; } .fpill.grp { background: var(--surface); border-color: var(--border); color: var(--text); }
 .gdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 3px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
@@ -189,11 +190,38 @@ ol.life li { padding: 2px 0 2px 10px; position: relative; } ol.life .yr { displa
 ol.life li.ev-birth, ol.life li.ev-death { font-weight: 600; }
 label.todo { display: flex; gap: 6px; align-items: baseline; font-size: .88rem; padding: 2px 0; } label.todo.done { color: var(--muted); text-decoration: line-through; }
 .fanchart g.fan { cursor: pointer; } .fanchart g.fan:hover path { stroke: var(--accent); stroke-width: 2; }
+.tstat { font-size: .78rem; white-space: nowrap; } .tstat.in { color: var(--accent); } .tstat.loose { color: var(--warn); } .tstat.out { color: var(--muted); }
+.acwrap { overflow: auto; max-height: 520px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+table.acgrid { border-collapse: collapse; } table.acgrid td { width: 11px; height: 11px; min-width: 11px; border: 1px solid #f1eee8; padding: 0; }
+table.acgrid th { font-weight: 400; font-size: .72rem; text-align: right; padding: 0 6px; white-space: nowrap; cursor: pointer; position: sticky; left: 0; background: var(--surface); }
+.about { max-width: 900px; line-height: 1.55; } .about h3 { margin-bottom: 4px; } ol.workflow li { margin-bottom: 8px; }
 /* full screen: only the tree */
 body.full header, body.full nav#menu, body.full footer, body.full #status, body.full aside#panel { display: none !important; }
 </style>
 </head>
-<body>
+<body data-version="0.5">
+<template id="roadmapTpl"><p>Gen Assist gathers a case in one place: the family tree, the DNA matches, the loose threads and the research notes, kept in a folder of Markdown notes that Obsidian can open too. Claude helps with the thinking through files you hand over yourself – the app never sends anything anywhere.</p>
+<h3>Built</h3>
+<ul>
+<li><b>0.1</b> – a vault per case, GEDCOM import, the Ancestors and Family views, the person panel.</li>
+<li><b>0.2</b> – the vault check (standard folders put back), the Start AI session button.</li>
+<li><b>0.3</b> – Not yet on Ancestry: what to enter by hand on Ancestry.</li>
+<li><b>0.4</b> – left-hand menu, right-click menu, card arrows, filters, place colours, Find relationship and the cM checker, loose segments, missing information, picture/print, keyboard shortcuts, backups.</li>
+<li><b>0.4.1</b> – reopens the last vault by itself, counting "Read x of N notes".</li>
+<li><b>0.5</b> – a Home page; About (how it works, the workflow, this roadmap); every tree fills the space, with a ⌂ button back to the main person, whose card now has a 🏠 and its own gold colour; pill filters with counts on top of the tree; recent people in the left-hand menu; list or card view; dates on new people; loose-segment cards that say where a group came from and whether it's being investigated; Explore; search that counts the hits; a DNA matches page with shared matches (in the tree / loose / not in the vault) and AutoClusters; colour groups; life story and a check for impossible dates; a fan chart; research to-dos.</li>
+</ul>
+<h3>Agreed, waiting to be built</h3>
+<p>Nothing at the moment.</p>
+<h3>Only if the app gets slow with very big trees</h3>
+<ul>
+<li>A focus setting: work with the relevant people only.</li>
+<li>A lighter re-read using a small index file.</li>
+</ul>
+<h3>Later</h3>
+<ul>
+<li>The round trip with Claude: case brief out, update file in, with a review screen and an Unsettled list.</li>
+<li>Sources as their own notes, the DNA canvas, the duplicates list and merging, GEDCOM export.</li>
+</ul></template>
 <header>
   <div class="brand"><b>🌳 Gen Assist</b><small>v0.5</small></div>
   <div class="grow"></div>
@@ -223,6 +251,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
       <button data-page="loose" title="Groups of people not (yet) connected to the main person"><span class="ic">🧩</span>Loose segments<span class="cnt" id="cntLoose" hidden></span></button>
       <button data-page="missing" title="Gaps for the people who matter most, and the consistency check"><span class="ic">❔</span>Missing information<span class="cnt" id="cntMissing" hidden></span></button>
       <button data-page="ancestry" title="People added or changed here that still have to be entered on Ancestry"><span class="ic">⇪</span>Not yet on Ancestry<span class="cnt" id="cntAnc" hidden></span></button>
+      <button data-page="about" title="How Gen Assist works, the research workflow and the roadmap"><span class="ic">ℹ</span>About</button>
       <button data-page="settings" title="Backups and keyboard shortcuts"><span class="ic">⚙</span>Settings</button>
     </div>
     <div id="recentNav"></div>
@@ -281,6 +310,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <section class="view" id="looseView" hidden><div class="pad" id="looseBody"></div></section>
   <section class="view" id="missingView" hidden><div class="pad" id="missingBody"></div></section>
   <section class="view" id="ancestryView" hidden><div class="pad" id="ancestryBody"></div></section>
+  <section class="view" id="aboutView" hidden><div class="pad" id="aboutBody"></div></section>
   <section class="view" id="settingsView" hidden><div class="pad" id="settingsBody"></div></section>
   <aside id="panel" hidden></aside>
 </main>
@@ -740,7 +770,7 @@ function personDisplayName(p) {
 }
 const PERSON_KEYS = ["type", "givenName", "patronymic", "farmName", "sex", "born", "birthPlace", "birthFarm", "birthParish", "birthCounty",
   "baptised", "died", "deathPlace", "father", "mother", "partners", "emigrated", "treeLinks",
-  "cM", "segments", "estRelationship", "dnaCompany", "dnaUsername", "cluster", "groups", "thread", "hunch", "gedcomId", "gaId", "created", "aliases"];
+  "cM", "segments", "estRelationship", "dnaCompany", "dnaUsername", "cluster", "groups", "sharedMatches", "thread", "hunch", "gedcomId", "gaId", "created", "aliases"];
 function personProps(p, nameOf) {
   const birth = p.birth || p.bapt, bp = placeParts(birth ? birth.place : "");
   return {
@@ -751,7 +781,7 @@ function personProps(p, nameOf) {
     father: p.father ? toLink(nameOf(p.father)) : "", mother: p.mother ? toLink(nameOf(p.mother)) : "",
     partners: p.partners.map(x => toLink(nameOf(x))),
     emigrated: p.emig ? [yearOf(p.emig.date), p.emig.place].filter(Boolean).join(" ") : "",
-    treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", groups: [], thread: "", hunch: "",
+    treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", groups: [], sharedMatches: [], thread: "", hunch: "",
     gedcomId: p.id.replace(/@/g, ""), gaId: newGaId(), created: todayISO(), aliases: [],
   };
 }
@@ -1016,13 +1046,13 @@ function renderFan(root, gens) {
   const pt = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   const arc = (r1, r2, a1, a2) => { const [x1, y1] = pt(r1, a1), [x2, y2] = pt(r2, a1), [x3, y3] = pt(r2, a2), [x4, y4] = pt(r1, a2), big = a2 - a1 > Math.PI ? 1 : 0;
     return `M${x1},${y1} L${x2},${y2} A${r2},${r2} 0 ${big} 1 ${x3},${y3} L${x4},${y4} A${r1},${r1} 0 ${big} 0 ${x1},${y1} Z`; };
-  const fill = n => state.colourBy !== "side" ? (placeColour(placeKey(n)) || "#ffffff") : ({ paternal: "#e3eef7", maternal: "#f7e6ea", both: "#eee7f6" }[fam.side.get(n.path)] || (fam.main === n ? "#e6eddf" : "#ffffff"));
+  const fill = n => state.colourBy !== "side" ? (placeColour(placeKey(n)) || "#ffffff") : ({ paternal: "#e3eef7", maternal: "#f7e6ea", both: "#eee7f6" }[fam.side.get(n.path)] || (fam.main === n ? "#fbefc4" : "#ffffff"));
   const keep = filterKeep(), count = new Map();
   const walk = (n, g, a1, a2) => {
     if (!n || g > G) return;
     count.set(n.path, (count.get(n.path) || 0) + 1);
     const dim = keep && !keep.has(n) ? ' opacity="0.3"' : "", sel = state.sel === n.path ? ' stroke="#4f6b3a" stroke-width="3"' : ' stroke="#d6cfc3"';
-    if (g === 0) parts.push(`<g class="fan" data-path="${esc(n.path)}"${dim}><path d="${arc(0.01, R0 - 6, Math.PI, 2 * Math.PI)}" fill="${fill(n)}"${sel}/><text x="${cx}" y="${cy - 50}" text-anchor="middle" font-size="15" font-weight="700">${esc(nameOf(n).slice(0, 26))}</text><text x="${cx}" y="${cy - 30}" text-anchor="middle" font-size="12" fill="#776f63">${esc(lifeOf(n))}</text></g>`);
+    if (g === 0) parts.push(`<g class="fan" data-path="${esc(n.path)}"${dim}><path d="${arc(0.01, R0 - 6, Math.PI, 2 * Math.PI)}" fill="${fill(n)}"${sel}/><text x="${cx}" y="${cy - 50}" text-anchor="middle" font-size="15" font-weight="700">🏠 ${esc(nameOf(n).slice(0, 24))}</text><text x="${cx}" y="${cy - 30}" text-anchor="middle" font-size="12" fill="#776f63">${esc(lifeOf(n))}</text></g>`);
     else {
       const r1 = R0 + (g - 1) * W, r2 = r1 + W - 4, mid = (a1 + a2) / 2, span = (a2 - a1) * (r1 + W / 2);
       const [tx, ty] = pt(r1 + W / 2, mid), deg = mid * 180 / Math.PI, radial = span < 90, rot = deg + 90;
@@ -1059,7 +1089,7 @@ function cardHtml(it, keep) {
   if (places) {
     const key = placeKey(n), bg = placeColour(key);
     return `<div class="card place${dim}${state.sel === n.path ? " sel" : ""}${main ? " is-main" : ""}" style="left:${it.x}px;top:${it.y}px;${bg ? `background:${bg}` : ""}" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – born ${esc(n.props.birthPlace || "?")}">
-      <div class="nm">${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}</div><div class="plc">${esc(key || "place unknown")}</div>${it.dup ? `<span class="pill dup dupc" title="Pedigree collapse – drawn ${it.dup} times">↺ ×${it.dup}</span>` : ""}${arrows.join("")}</div>`;
+      <div class="nm">${main ? `<span class="home-ic" title="The main person">🏠</span>` : ""}${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}</div><div class="plc">${esc(key || "place unknown")}</div>${it.dup ? `<span class="pill dup dupc" title="Pedigree collapse – drawn ${it.dup} times">↺ ×${it.dup}</span>` : ""}${arrows.join("")}</div>`;
   }
   const pills = [];
   if (main) pills.push(`<span class="pill main" title="The main person of this case">Main</span>`);
@@ -1074,7 +1104,7 @@ function cardHtml(it, keep) {
   const dots = dotsHtml(n); if (dots) pills.unshift(`<span class="gdots">${dots}</span>`);
   const place = n.props.birthParish || n.props.birthPlace || "";
   return `<div class="card sex-${esc(String(n.props.sex || "").toLowerCase())} ${side}${main ? " is-main" : ""}${it.partner ? " partner" : ""}${state.sel === n.path ? " sel" : ""}${dim}" style="left:${it.x}px;top:${it.y}px" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – click to see and edit, right-click for more">
-    <div class="nm">${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}${place ? " · " + esc(place) : ""}</div><div class="pills">${pills.join("")}</div>${arrows.join("")}</div>`;
+    <div class="nm">${main ? `<span class="home-ic" title="The main person">🏠</span>` : ""}${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}${place ? " · " + esc(place) : ""}</div><div class="pills">${pills.join("")}</div>${arrows.join("")}</div>`;
 }
 function linePath(l) {
   const a = l.from, b = l.to;
@@ -1106,15 +1136,15 @@ function treeSvg() {
   const fill = n => {
     if (state.colourBy !== "side") return placeColour(placeKey(n)) || "#ffffff";
     const s = fam.main === n ? "main" : fam.side.get(n.path);
-    return { main: "#e6eddf", paternal: "#e3eef7", maternal: "#f7e6ea", both: "#eee7f6" }[s] || "#ffffff";
+    return { main: "#fbefc4", paternal: "#e3eef7", maternal: "#f7e6ea", both: "#eee7f6" }[s] || "#ffffff";
   };
-  const stroke = n => { const s = fam.main === n ? "main" : fam.side.get(n.path); return { main: "#4f6b3a", paternal: "#2f6690", maternal: "#a1445a", both: "#7b5aa6" }[s] || "#c9c2b6"; };
+  const stroke = n => { const s = fam.main === n ? "main" : fam.side.get(n.path); return { main: "#b8860b", paternal: "#2f6690", maternal: "#a1445a", both: "#7b5aa6" }[s] || "#c9c2b6"; };
   const cards = L.items.filter(it => it.p).map(it => {
     const n = it.p, op = keep && !keep.has(n) && state.filterMode === "dim" ? ' opacity="0.3"' : "";
     const sub = state.colourBy !== "side" ? placeKey(n) : [lifeOf(n), n.props.birthParish || n.props.birthPlace].filter(Boolean).join(" · ");
     const extra = [isMatch(n) ? `${n.props.cM} cM${n.props.estRelationship ? " · " + n.props.estRelationship : ""}` : "", n.props.emigrated ? "✈ " + n.props.emigrated : ""].filter(Boolean).join("  ");
     return `<g${op}><rect x="${it.x}" y="${it.y}" width="${CARD_W}" height="${CARD_H}" rx="8" fill="${fill(n)}" stroke="#d6cfc3"/><rect x="${it.x}" y="${it.y}" width="5" height="${CARD_H}" rx="2" fill="${stroke(n)}"/>
-      <text x="${it.x + 12}" y="${it.y + 22}" font-size="13" font-weight="600">${x(nameOf(n).slice(0, 30))}</text><text x="${it.x + 12}" y="${it.y + 40}" font-size="11" fill="#776f63">${x(String(sub).slice(0, 34))}</text>
+      <text x="${it.x + 12}" y="${it.y + 22}" font-size="13" font-weight="600">${fam.main === n ? "🏠 " : ""}${x(nameOf(n).slice(0, 30))}</text><text x="${it.x + 12}" y="${it.y + 40}" font-size="11" fill="#776f63">${x(String(sub).slice(0, 34))}</text>
       ${extra ? `<text x="${it.x + 12}" y="${it.y + 58}" font-size="11" fill="#1f7a5c">${x(extra.slice(0, 34))}</text>` : ""}</g>`;
   }).join("");
   const lines = L.lines.filter(l => l.to.p && l.from.p).map(l => `<path d="${linePath(l)}" fill="none" stroke="#a59d90" stroke-width="1.5"${l.kind === "partner" ? ' stroke-dasharray="4 3"' : ""}/>`).join("");
@@ -1784,6 +1814,9 @@ function dnaRows() {
   });
 }
 function renderDna() {
+  if (state.dnaTab === "shared") return renderShared();
+  if (state.dnaTab === "clusters") return renderClusters();
+  const { g } = sharedGraph();
   const s = state.dnaSort || { key: "cm", dir: -1 }, q = (state.dnaQ || "").toLowerCase(), groups = state.dnaGroups || new Set();
   let rows = dnaRows().filter(r => (!q || (r.n.name + " " + (r.n.props.dnaUsername || "") + " " + (r.n.props.cluster || "")).toLowerCase().includes(q)) && (!groups.size || groupsOf(r.n).some(g => groups.has(g))));
   const val = r => ({ name: nameOf(r.n), cm: r.cm, seg: r.seg, rel: String(r.n.props.estRelationship || ""), company: String(r.n.props.dnaCompany || ""), cluster: String(r.n.props.cluster || ""), side: r.side, placed: r.placed ? 1 : 0, common: r.common })[s.key];
@@ -1792,7 +1825,7 @@ function renderDna() {
   const th = (k, l) => `<th class="sort" data-sort="${k}" title="Sort by ${esc(l.toLowerCase())}">${esc(l)}${s.key === k ? (s.dir > 0 ? " ▲" : " ▼") : ""}</th>`;
   const fitMark = r => r.fit === "ok" ? `<span title="The cM fits where the match sits in the tree">✓</span>` : r.fit === "warn" ? `<span title="The cM is outside the expected range for where the match sits">⚠</span>` : "";
   const body = $("dnaBody");
-  body.innerHTML = `${viewToggle("dna")}<h2 style="margin-top:0">DNA matches</h2>
+  body.innerHTML = `${viewToggle("dna")}<h2 style="margin-top:0">DNA matches</h2>${dnaTabs()}
     <p><input id="dnaQ" value="${esc(state.dnaQ || "")}" placeholder="Filter by name, username or cluster…" style="width:300px;padding:6px 9px;border:1px solid var(--border);border-radius:8px">
     ${Object.keys(GROUP_COLOURS).map(g => `<button class="gpill${groups.has(g) ? " on" : ""}" data-dg="${g}" title="${esc(groupTitle(g))}"><span class="gdot" style="background:${GROUP_COLOURS[g]}"></span>${esc(labels[g] || g)} <span class="muted">${counts[g] || 0}</span></button>`).join("")}
     <span class="muted">${rows.length} of ${dnaRows().length} matches</span></p>
@@ -1801,9 +1834,11 @@ function renderDna() {
       <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${Object.keys(GROUP_COLOURS).map(g => `<label class="f" style="grid-template-columns:22px 1fr"><span class="gdot" style="background:${GROUP_COLOURS[g]};width:14px;height:14px"></span><input data-glabel="${g}" value="${esc(labels[g] || "")}" placeholder="${g}"></label>`).join("")}</div>
       <div class="actions"><button class="btn primary small" id="saveLabels">Save names</button></div></details>
     ${!rows.length ? `<p class="muted">${dnaRows().length ? "No matches with this filter." : "No DNA matches yet – enter shared cM on a person to make them a match."}</p>` : viewOf("dna") === "cards"
-      ? `<div class="cards">${rows.map(r => personCard(r.n, `${esc(r.n.props.estRelationship || "")}${r.n.props.dnaCompany ? " · " + esc(r.n.props.dnaCompany) : ""}${r.placed ? `<br>${esc(r.rel)}${r.common ? ` through ${esc(r.common)}` : ""} ${fitMark(r)}` : "<br><span class='muted'>Not placed in the tree yet</span>"}`)).join("")}</div>`
-      : `<table class="list"><thead><tr>${th("name", "Name")}${th("cm", "cM")}${th("seg", "Segments")}${th("rel", "Est. relationship")}${th("company", "Company")}${th("cluster", "Cluster")}<th>Groups</th>${th("side", "Side")}${th("placed", "Placed")}${th("common", "Common ancestors")}<th>Fit</th></tr></thead><tbody>
-        ${rows.map(r => `<tr class="clk" data-open="${esc(r.n.path)}"><td>${esc(nameOf(r.n))}${r.n.props.dnaUsername ? `<div class="muted" style="font-size:.78rem">${esc(r.n.props.dnaUsername)}</div>` : ""}</td><td>${esc(r.n.props.cM)}</td><td>${esc(r.n.props.segments || "")}</td><td>${esc(r.n.props.estRelationship || "")}</td><td>${esc(r.n.props.dnaCompany || "")}</td><td>${esc(r.n.props.cluster || "")}</td><td>${dotsHtml(r.n)}</td><td>${esc(r.side)}</td><td>${r.placed ? "Yes" : "<span class='muted'>loose</span>"}</td><td style="font-size:.82rem">${r.placed ? `${esc(r.rel)}${r.common ? `<br><span class="muted">${esc(r.common)}</span>` : ""}` : ""}</td><td>${fitMark(r)}</td></tr>`).join("")}</tbody></table>`}`;
+      ? `<div class="cards">${rows.map(r => personCard(r.n, `${esc(r.n.props.estRelationship || "")}${r.n.props.dnaCompany ? " · " + esc(r.n.props.dnaCompany) : ""}<br>${statusHtml(r.n)}${r.placed ? ` ${esc(r.rel)}${r.common ? ` through ${esc(r.common)}` : ""} ${fitMark(r)}` : ""}${g.has(r.n.path) ? `<br><span class="muted">${plural(g.get(r.n.path).size, "shared match")}</span>` : ""}`)).join("")}</div>`
+      : `<table class="list"><thead><tr>${th("name", "Name")}${th("cm", "cM")}${th("seg", "Segments")}${th("rel", "Est. relationship")}${th("company", "Company")}${th("cluster", "Cluster")}<th>Groups</th>${th("side", "Side")}${th("placed", "In the tree?")}<th>Shared</th>${th("common", "Common ancestors")}<th>Fit</th></tr></thead><tbody>
+        ${rows.map(r => `<tr class="clk" data-open="${esc(r.n.path)}"><td>${esc(nameOf(r.n))}${r.n.props.dnaUsername ? `<div class="muted" style="font-size:.78rem">${esc(r.n.props.dnaUsername)}</div>` : ""}</td><td>${esc(r.n.props.cM)}</td><td>${esc(r.n.props.segments || "")}</td><td>${esc(r.n.props.estRelationship || "")}</td><td>${esc(r.n.props.dnaCompany || "")}</td><td>${esc(r.n.props.cluster || "")}</td><td>${dotsHtml(r.n)}</td><td>${esc(r.side)}</td><td>${statusHtml(r.n)}</td><td>${g.has(r.n.path) ? `<button class="lnk" data-shared="${esc(r.n.path)}" title="See the shared matches">${g.get(r.n.path).size}</button>` : ""}</td><td style="font-size:.82rem">${r.placed ? `${esc(r.rel)}${r.common ? `<br><span class="muted">${esc(r.common)}</span>` : ""}` : ""}</td><td>${fitMark(r)}</td></tr>`).join("")}</tbody></table>`}`;
+  wireDnaTabs(body);
+  for (const b of body.querySelectorAll("[data-shared]")) b.addEventListener("click", () => { state.dnaTab = "shared"; state.sharedOf = b.dataset.shared; renderDna(); });
   for (const t of body.querySelectorAll("[data-sort]")) t.addEventListener("click", () => { const k = t.dataset.sort; state.dnaSort = { key: k, dir: s.key === k ? -s.dir : (k === "cm" || k === "seg" ? -1 : 1) }; renderDna(); });
   for (const b of body.querySelectorAll("[data-dg]")) b.addEventListener("click", () => { state.dnaGroups = new Set(groups); toggle(state.dnaGroups, b.dataset.dg); renderDna(); });
   $("saveLabels").addEventListener("click", async () => {
@@ -1871,6 +1906,169 @@ function renderAncestry() {
   wirePage(body);
 }
 
+/* ===== dna.js ===== */
+/* ---------------------------------------------------------------- 0.5: shared matches and AutoClusters
+   A DNA match's shared matches are in its `sharedMatches` property, one per line: a link to a person in the vault
+   ("[[Kari Lien 1950]]") or a plain name with cM ("Kari Nilsen (52 cM)"). Sharing goes both ways: if A lists B, B shares A. */
+
+function sharedEntries(n) {
+  return asList(n.props.sharedMatches).map(String).map(s => s.trim()).filter(Boolean).map(s => {
+    const t = firstLink(s), note = t ? resolve(t) : null;
+    const cmM = s.match(/(\d+(?:[.,]\d+)?)\s*cM/i);
+    const name = note ? nameOf(note) : stripLinks(s).replace(/\(.*?\)/g, "").replace(/\s+/g, " ").trim();
+    return { note: note && note.type === "person" ? note : null, name, cm: note ? String(note.props.cM || "") : (cmM ? cmM[1] : "") };
+  });
+}
+/* who shares with whom: key = a person note's path, or "name:<name>" for someone not in the vault */
+function sharedGraph() {
+  return cached("shared", () => {
+    const g = new Map(), names = new Map(), add = (a, b) => { if (a === b) return; if (!g.has(a)) g.set(a, new Set()); g.get(a).add(b); };
+    for (const n of notesOf("person")) for (const e of sharedEntries(n)) {
+      const k = e.note ? e.note.path : "name:" + e.name.toLowerCase();
+      if (!e.note) { const old = names.get(k); if (!old || (!old.cm && e.cm)) names.set(k, { name: e.name, cm: e.cm }); }
+      add(n.path, k); add(k, n.path);
+    }
+    return { g, names };
+  });
+}
+/* 🌳 in the tree, 🧩 loose, ➕ not in the vault */
+function treeStatus(note) {
+  if (!note) return { icon: "➕", label: "Not in the vault", cls: "out" };
+  if (fam.mainComp !== null && fam.comp.get(note.path) === fam.mainComp) return { icon: "🌳", label: "In the tree", cls: "in" };
+  return { icon: "🧩", label: "Loose – in the vault, not connected", cls: "loose" };
+}
+const statusHtml = note => { const s = treeStatus(note); return `<span class="tstat ${s.cls}" title="${esc(s.label)}">${s.icon} ${esc(s.label.split(" –")[0])}</span>`; };
+const dnaTabs = () => `<div class="seg" style="margin-bottom:12px">${[["list", "Matches"], ["shared", "Shared matches"], ["clusters", "AutoClusters"]].map(([k, l]) => `<button data-dnatab="${k}" aria-pressed="${(state.dnaTab || "list") === k}">${l}</button>`).join("")}</div>`;
+function wireDnaTabs(el) { for (const b of el.querySelectorAll("[data-dnatab]")) b.addEventListener("click", () => { state.dnaTab = b.dataset.dnatab; renderDna(); }); }
+
+/* ---- the Shared matches tab: pick a match, see everyone you share, and who of them share with each other */
+function renderShared() {
+  const body = $("dnaBody"), { g, names } = sharedGraph();
+  const matches = notesOf("person").filter(isMatch).sort((a, b) => (parseFloat(b.props.cM) || 0) - (parseFloat(a.props.cM) || 0));
+  if (!state.sharedOf || !vault.notes.get(state.sharedOf)) state.sharedOf = (matches.find(m => g.has(m.path)) || matches[0] || {}).path;
+  const m = vault.notes.get(state.sharedOf);
+  const keys = m ? [...(g.get(m.path) || [])] : [];
+  const rows = keys.map(k => { const note = k.startsWith("name:") ? null : vault.notes.get(k), info = note ? { name: nameOf(note), cm: String(note.props.cM || "") } : names.get(k) || { name: k.slice(5), cm: "" };
+    const also = keys.filter(o => o !== k && g.get(k) && g.get(k).has(o)).map(o => o.startsWith("name:") ? (names.get(o) || {}).name : nameOf(vault.notes.get(o)));
+    return { k, note, ...info, also }; }).sort((a, b) => (parseFloat(b.cm) || 0) - (parseFloat(a.cm) || 0));
+  body.innerHTML = `<h2 style="margin-top:0">DNA matches</h2>${dnaTabs()}
+    ${!matches.length ? `<p class="muted">No DNA matches yet.</p>` : `<p>Shared matches of <select id="sharedSel">${matches.map(x => `<option value="${esc(x.path)}" ${m && x.path === m.path ? "selected" : ""}>${esc(nameOf(x))} – ${esc(x.props.cM)} cM${g.has(x.path) ? ` (${g.get(x.path).size} shared)` : ""}</option>`).join("")}</select>
+      ${m ? statusHtml(m) : ""} <button class="lnk" id="sharedEdit">Edit the list</button></p>
+      <p class="muted" style="font-size:.85rem">Everyone listed shares DNA with both the tester and ${m ? esc(nameOf(m)) : "this match"}. People who also share with each other are marked <span class="pill dna">triangulates</span> – a good sign they descend from the same couple. Add shared matches in the person panel (one per line: a link to someone in the vault, or a name with cM).</p>
+      ${!rows.length ? `<p class="muted">No shared matches recorded for this match yet.</p>` : `<table class="list"><thead><tr><th>Shared match</th><th>cM</th><th>In the tree?</th><th>Also shares with</th></tr></thead><tbody>${rows.map(r => `<tr${r.note ? ` class="clk" data-open="${esc(r.note.path)}"` : ""}>
+        <td>${esc(r.name)}${r.note && r.note.props.dnaUsername ? `<div class="muted" style="font-size:.78rem">${esc(r.note.props.dnaUsername)}</div>` : ""}</td><td>${esc(r.cm)}</td><td>${statusHtml(r.note)}</td>
+        <td style="font-size:.85rem">${r.also.length ? `<span class="pill dna">triangulates</span> ${esc(r.also.join(", "))}` : "<span class='muted'>–</span>"}</td></tr>`).join("")}</tbody></table>
+        <p class="muted">${plural(rows.length, "shared match")}: ${rows.filter(r => treeStatus(r.note).cls === "in").length} in the tree, ${rows.filter(r => treeStatus(r.note).cls === "loose").length} loose, ${rows.filter(r => !r.note).length} not in the vault.</p>`}`}`;
+  wireDnaTabs(body); wirePage(body);
+  const sel = $("sharedSel"); if (sel) sel.addEventListener("change", () => { state.sharedOf = sel.value; renderShared(); });
+  const ed = $("sharedEdit"); if (ed) ed.addEventListener("click", () => openPerson(m.path, true));
+}
+
+/* ---- AutoClusters: matches in a cM range, grouped by who shares with whom (like MyHeritage's AutoClusters) */
+const AC_COLOURS = ["#e57373", "#64b5f6", "#81c784", "#ffb74d", "#ba68c8", "#4db6ac", "#f06292", "#a1887f", "#90a4ae", "#dce775", "#7986cb", "#ffd54f"];
+function autoClusters(min, max) {
+  return cached(`ac:${min}:${max}`, () => {
+    const { g } = sharedGraph();
+    const nodes = notesOf("person").filter(n => { const v = parseFloat(String(n.props.cM).replace(",", ".")); return isMatch(n) && v >= min && v <= max; })
+      .sort((a, b) => parseFloat(b.props.cM) - parseFloat(a.props.cM));
+    const inSet = new Set(nodes.map(n => n.path)), adj = new Map(nodes.map(n => [n.path, new Set([...(g.get(n.path) || [])].filter(k => inSet.has(k)))]));
+    const done = new Set(), clusters = [];
+    for (const n of nodes) {
+      if (done.has(n.path) || !adj.get(n.path).size) continue;
+      const c = [n.path]; done.add(n.path);
+      for (let grown = true; grown;) {
+        grown = false;
+        const cand = new Set(); for (const p of c) for (const q of adj.get(p)) if (!done.has(q)) cand.add(q);
+        const scored = [...cand].map(q => ({ q, links: c.filter(p => adj.get(q).has(p)).length })).sort((a, b) => b.links - a.links);
+        for (const { q, links } of scored) if (links >= Math.max(1, Math.ceil(c.length / 2))) { c.push(q); done.add(q); grown = true; }
+      }
+      clusters.push(c.map(p => vault.notes.get(p)));
+    }
+    return { clusters: clusters.filter(c => c.length > 1).concat(clusters.filter(c => c.length === 1)), loners: nodes.filter(n => !done.has(n.path)), adj, total: nodes.length };
+  });
+}
+function renderClusters() {
+  const body = $("dnaBody"), min = state.acMin ?? 20, max = state.acMax ?? 400, main = mainPerson();
+  const { clusters, loners, adj, total } = autoClusters(min, max);
+  const order = clusters.flat().slice(0, 120), idx = new Map(); clusters.forEach((c, i) => c.forEach(n => idx.set(n.path, i)));
+  const grid = order.length ? `<div class="acwrap"><table class="acgrid"><tbody>${order.map(a => `<tr><th title="${esc(nameOf(a))}" data-open="${esc(a.path)}">${esc(nameOf(a).slice(0, 22))}</th>${order.map(b => {
+      const same = idx.get(a.path) === idx.get(b.path), link = a === b || adj.get(a.path).has(b.path);
+      const col = !link ? "" : same ? AC_COLOURS[idx.get(a.path) % AC_COLOURS.length] : "#c9c2b6";
+      return `<td style="${col ? `background:${col}` : ""}" title="${esc(nameOf(a))} × ${esc(nameOf(b))}"></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>` : "";
+  const common = c => { const cnt = new Map(); if (main) for (const n of c) if (treeStatus(n).cls === "in") for (const r of relationship(main, n)) { const k = r.anc.map(nameOf).join(" & "); cnt.set(k, (cnt.get(k) || 0) + 1); } return [...cnt].sort((a, b) => b[1] - a[1]).slice(0, 3); };
+  body.innerHTML = `<h2 style="margin-top:0">DNA matches</h2>${dnaTabs()}
+    <p>Matches between <input id="acMin" type="number" value="${min}" style="width:70px"> and <input id="acMax" type="number" value="${max}" style="width:70px"> cM, grouped by who shares with whom. <span class="muted">${total} matches in the range, ${clusters.filter(c => c.length > 1).length} clusters${loners.length ? `, ${loners.length} with no shared matches in the range` : ""}.</span></p>
+    <p class="muted" style="font-size:.85rem">Like MyHeritage's AutoClusters: each coloured block is a group of matches who mostly share with each other – usually descendants of the same ancestral couple. Grey squares are shared matches across groups. Built from the shared matches you have recorded, so the more you record, the better it gets.</p>
+    ${!clusters.length ? `<p class="muted">No clusters yet – record shared matches on your DNA matches (person panel › Shared matches).</p>` : `${grid}${order.length < clusters.flat().length ? `<p class="muted">The grid shows the first 120 matches.</p>` : ""}
+      <div class="cards wide" style="margin-top:14px">${clusters.map((c, i) => `<div class="pcard segcard" style="border-top:5px solid ${AC_COLOURS[i % AC_COLOURS.length]}">
+        <div class="nm">Cluster ${i + 1} <span class="muted" style="font-weight:400">· ${plural(c.length, "match")}</span></div>
+        <ul class="plain" style="margin-top:6px">${c.map(n => `<li><button class="lnk" data-open="${esc(n.path)}">${esc(nameOf(n))}</button> <span class="muted">${esc(n.props.cM)} cM</span> ${statusHtml(n)}</li>`).join("")}</ul>
+        ${common(c).length ? `<div style="font-size:.82rem;margin-top:6px"><b>Common ancestors of the placed members:</b> ${common(c).map(([k, v]) => `${esc(k)} <span class="muted">(${v})</span>`).join("; ")}</div>` : ""}</div>`).join("")}</div>
+      <div class="actions"><button class="btn" id="acSave" title="Write Cluster 1, 2, … into each clustered match's Cluster field">Save the cluster numbers on the matches</button></div>`}`;
+  wireDnaTabs(body); wirePage(body);
+  for (const th of body.querySelectorAll("th[data-open]")) th.addEventListener("click", () => openPerson(th.dataset.open, true));
+  const upd = () => { state.acMin = +$("acMin").value || 0; state.acMax = +$("acMax").value || 4000; renderClusters(); };
+  $("acMin").addEventListener("change", upd); $("acMax").addEventListener("change", upd);
+  const save = $("acSave");
+  if (save) save.addEventListener("click", async () => {
+    const members = clusters.flatMap((c, i) => c.map(n => [n, `AutoCluster ${i + 1}`])).filter(([n, v]) => String(n.props.cluster || "") !== v);
+    if (!save.dataset.sure) { save.dataset.sure = "1"; save.textContent = `Click again to write the cluster on ${plural(members.length, "match")} (it replaces what's in their Cluster field)`; return; }
+    save.disabled = true; let done = 0;
+    try { for (const [n, v] of members) { await saveNote(vault.notes.get(n.path), { cluster: v }); done++; } await addLog("AutoClusters saved", `${done} matches`, `Cluster numbers written for matches between ${min} and ${max} cM.`); setStatus(`Cluster numbers saved on ${plural(done, "match")}.`, "ok"); }
+    catch (e) { setStatus(`Stopped after ${done}: ${esc(e.message)}`, "err"); }
+    render();
+  });
+}
+
+/* ===== about.js ===== */
+/* ---------------------------------------------------------------- About (0.5): how Gen Assist works, the workflow, the roadmap
+   Keep these texts current with every release (CLAUDE.md). The roadmap is copied from docs/roadmap.md by build.py. */
+const ABOUT_HOW = `
+<p>Gen Assist gathers a research case in one place: the family tree, the DNA matches, the loose threads and your notes. It is built for cases like an unknown father of a child born about a hundred years ago.</p>
+<h3>Your data lives in a vault</h3>
+<ul>
+  <li>Each case has its own <b>vault</b>: an ordinary folder of Markdown notes – one note per person, plus the case note, log entries and (later) sources. Obsidian can open the same folder.</li>
+  <li>Person notes are named <i>name + birth year</i>. Family links (father, mother, partners) are links between notes; children, siblings, sides and connectors are worked out by the app.</li>
+  <li>Everything stays in your folder. <b>The app never sends anything anywhere</b> – not to Claude, not to Ancestry, not to MyHeritage. Settings such as view choices and the backup folder are kept in this browser.</li>
+  <li>A backup (a zip of the whole vault) is made before every GEDCOM import, and the app reminds you after two weeks.</li>
+</ul>
+<h3>The pages</h3>
+<ul>
+  <li><b>Home</b> – the case at a glance: counts, open to-dos, the latest log.</li>
+  <li><b>Tree</b> – the Ancestors, Family and Fan views, with pill filters, place colours, Find relationship and the person panel (life story, cM checker, colour groups, shared matches, to-dos).</li>
+  <li><b>People</b> and <b>Explore</b> – everyone and every note, as a list or cards.</li>
+  <li><b>DNA matches</b> – the match list, shared matches (in the tree / loose / not in the vault) and AutoClusters.</li>
+  <li><b>Case</b> – research question, status, the case note and the log.</li>
+  <li><b>Loose segments</b> – groups not (yet) connected to the main person, with where they came from.</li>
+  <li><b>Missing information</b> – gaps for the people who matter most, and the consistency check for impossible dates.</li>
+  <li><b>Not yet on Ancestry</b> – what you added or changed here that still has to be entered on Ancestry by hand.</li>
+</ul>`;
+const ABOUT_WORKFLOW = `
+<p>The research runs in seven steps. <span class="pill">Planned</span> marks parts that aren't built yet.</p>
+<ol class="workflow">
+  <li><b>Set up the case.</b> Open an empty folder – one vault per case. Name the case, write the research question and who it's for.</li>
+  <li><b>Bring in the tree.</b> Export a GEDCOM file from <b>Ancestry</b> or <b>MyHeritage</b> and import it (a backup is made first; you see a preview). Choose the main person – usually the DNA tester, or the person whose unknown parent you're looking for. The 🏠 card is the main person.</li>
+  <li><b>Bring in the DNA matches.</b> From <b>MyHeritage</b> and <b>Ancestry</b>: enter each relevant match's shared cM, estimated relationship, company and username on their person – the cM checker shows which relationships fit. Give matches colour groups (Leeds-style), record their shared matches, and let AutoClusters group them.</li>
+  <li><b>Map the loose threads.</b> Put each match's family into the vault even when it isn't connected – it shows under Loose segments. Research it back through church books, censuses, bygdebøker and Digitalarkivet; mark the thread status, your hunch and to-dos. Find relationship, place colours and the filters help you spot where lines meet.</li>
+  <li><b>Think it through with Claude.</b> Press <b>Start AI session</b> and paste the prompt into a new chat with <b>Claude</b> (ideally your genealogy Claude Project) – Claude then knows the methods, answers in Norwegian and knows where the case stands. Upload screenshots of matches, shared matches or old records; Claude transcribes, compares, finds patterns and suggests what to research next. Today you enter the results by hand. <span class="pill">Planned</span> Claude returns an update file and the app shows each change for you to approve, with an Unsettled list for later; Export for AI sends a case brief the other way.</li>
+  <li><b>Keep Ancestry in step.</b> Ancestry can't take a GEDCOM into an existing tree, so <b>Not yet on Ancestry</b> lists what to enter there by hand – tick each one off when done.</li>
+  <li><b>Pause and pick up again.</b> Before a break, write <i>Where we left off</i> and <i>Next steps</i> in the case note, and make a backup. After the break, start from Home and the next steps, and begin a fresh AI session with Start AI session.</li>
+</ol>
+<h3>Who does what</h3>
+<table class="list"><tbody>
+  <tr><td><b>Gen Assist</b></td><td>Keeps everything in one place, draws the tree, does the arithmetic (relationships, cM ranges, clusters, gaps, date checks) and keeps track of what's done.</td></tr>
+  <tr><td><b>Claude</b></td><td>Reasoning and pattern-finding: reads screenshots and old handwriting, compares loose threads, suggests the next steps. Gets only what you paste or upload.</td></tr>
+  <tr><td><b>Ancestry / MyHeritage</b></td><td>Where the tree is kept and the DNA matches come from. Gen Assist reads their GEDCOM exports; changes go back by hand.</td></tr>
+  <tr><td><b>Obsidian</b></td><td>Optional: opens the same vault for writing longer notes.</td></tr>
+</tbody></table>`;
+function renderAbout() {
+  const tab = state.aboutTab || "how", tpl = $("roadmapTpl");
+  $("aboutBody").innerHTML = `<h2 style="margin-top:0">About Gen Assist <span class="muted" style="font-size:.9rem;font-weight:400">version ${esc(document.body.dataset.version || "")}</span></h2>
+    <div class="seg" style="margin-bottom:14px">${[["how", "How it works"], ["workflow", "The workflow"], ["roadmap", "Roadmap"]].map(([k, l]) => `<button data-about="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
+    <div class="box about">${tab === "how" ? ABOUT_HOW : tab === "workflow" ? ABOUT_WORKFLOW : (tpl ? tpl.innerHTML : "<p class='muted'>The roadmap is missing from this build.</p>")}</div>`;
+  for (const b of document.querySelectorAll("[data-about]")) b.addEventListener("click", () => { state.aboutTab = b.dataset.about; renderAbout(); });
+}
+
 /* ===== app.js ===== */
 /* ---------------------------------------------------------------- app state and start-up */
 const SETTINGS_KEY = "ga-settings";
@@ -1887,7 +2085,7 @@ let busy = false;
 function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ gens: state.gens, depth: state.depth, filterMode: state.filterMode, colourBy: state.colourBy, views: state.views })); } catch {} }
 
 function show(id, on) { $(id).hidden = !on; }
-const PAGES = ["home", "tree", "people", "dna", "explore", "case", "loose", "missing", "ancestry", "settings"];
+const PAGES = ["home", "tree", "people", "dna", "explore", "case", "loose", "missing", "ancestry", "about", "settings"];
 function setPage(p) {
   state.page = p; closeMenus();
   for (const b of document.querySelectorAll("#menu [data-page]")) b.setAttribute("aria-current", b.dataset.page === p ? "page" : "false");
@@ -1993,7 +2191,7 @@ function render() {
   const cnt = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
   cnt("cntAnc", ancestryList().length); cnt("cntLoose", looseSegments().length); cnt("cntMissing", missingList().filter(r => r.gaps.length).length); cnt("cntDna", notesOf("person").filter(isMatch).length);
   renderRecentNav();
-  ({ home: renderHome, tree: renderTreeView, people: renderPeople, dna: renderDna, explore: renderExplore, case: renderCase, loose: renderLoose, missing: renderMissing, ancestry: renderAncestry, settings: renderSettings })[state.page]();
+  ({ home: renderHome, tree: renderTreeView, people: renderPeople, dna: renderDna, explore: renderExplore, case: renderCase, loose: renderLoose, missing: renderMissing, ancestry: renderAncestry, about: renderAbout, settings: renderSettings })[state.page]();
   if (state.page === "tree" && state.sel && !state.dirty) renderPanel();
 }
 function renderTreeView() {
@@ -2282,6 +2480,8 @@ function renderPanel() {
     <form id="pForm">${FIELDS.map(([g, fs]) => `<fieldset><legend>${g}</legend>${fs.map(([k, label, opts]) => `<div class="f"><label for="p_${k}">${esc(label)}</label>${opts
       ? `<select id="p_${k}" name="${k}">${opts.map(o => `<option ${String(n.props[k] || "") === o ? "selected" : ""}>${o}</option>`).join("")}</select>`
       : `<input id="p_${k}" name="${k}" value="${esc(asText(n.props[k]))}">`}</div>${k === "cM" ? `<div id="cmSlot">${cmCheckHtml(n, String(n.props.cM || "").trim())}</div>` : ""}`).join("")}</fieldset>`).join("")}
+      <fieldset><legend>Shared matches</legend><textarea class="wide" name="sharedMatches" id="p_sharedMatches" style="min-height:60px" placeholder="One per line: [[a person in the vault]] or a name with cM, e.g. Kari Nilsen (52 cM)">${esc(asList(n.props.sharedMatches).join("\n"))}</textarea>
+        <div class="actions" style="margin-top:4px"><button class="btn small" type="button" id="pSharedAdd" title="Pick someone already in the vault">＋ Add someone from the vault</button></div></fieldset>
       <fieldset><legend>Family trees online</legend><textarea class="wide" name="treeLinks" id="p_treeLinks" style="min-height:50px" placeholder="One web address per line">${esc(links.join("\n"))}</textarea></fieldset>
       <fieldset><legend>Notes</legend><textarea class="wide" name="body" id="p_body">${esc(n.body)}</textarea></fieldset>
       <div class="actions"><button class="btn primary" type="submit" id="pSave">Save</button><span class="muted" id="pHint" style="font-size:.82rem"></span></div>
@@ -2305,6 +2505,9 @@ function renderPanel() {
   });
   const addTodo = () => { const t = $("pTodoNew").value.trim(); if (!t) return; if (state.dirty) { setStatus("Save your changes to this person first.", "warn"); return; } quickSave(n, {}, bodyWithTodo(n.body, t)); };
   $("pTodoAdd").addEventListener("click", addTodo);
+  $("pSharedAdd").addEventListener("click", () => pickPerson(`A shared match of ${nameOf(n)}`, "Pick the person – usually another DNA match.", p => {
+    const ta = $("p_sharedMatches"); ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + `[[${p.name}]]`; state.dirty = true; $("pHint").textContent = "Not saved yet";
+  }, { exclude: [n] }));
   $("pTodoNew").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addTodo(); } });
   $("pForm").addEventListener("input", e => { state.dirty = true; $("pHint").textContent = "Not saved yet"; if (e.target.id === "p_cM") $("cmSlot").innerHTML = cmCheckHtml(n, e.target.value.trim()); });
   $("pForm").addEventListener("submit", e => { e.preventDefault(); savePerson(n); });
@@ -2319,6 +2522,7 @@ async function savePerson(n) {
   const fd = new FormData($("pForm")), changes = {};
   for (const [, fs] of FIELDS) for (const [k] of fs) changes[k] = String(fd.get(k) ?? "").trim();
   changes.treeLinks = String(fd.get("treeLinks") || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  changes.sharedMatches = String(fd.get("sharedMatches") || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   try {
     let saved = await saveNote(n, changes, String(fd.get("body") || ""));
     /* the file name follows the name and birth year; links follow the file name */
@@ -2410,7 +2614,7 @@ function addParent(child, role) {
     exclude: [child],
     create: async ({ given, patronymic, farm, born }) => {
       const year = yearOf(born), base = personDisplayName({ given, patronymic, farm }) + (year ? " " + year : "");
-      const props = { type: "person", givenName: given, patronymic, farmName: farm, sex: role === "father" ? "M" : "F", born, birthPlace: "", birthFarm: "", birthParish: "", birthCounty: "", baptised: "", died: "", deathPlace: "", father: "", mother: "", partners: [], emigrated: "", treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", groups: [], thread: "", hunch: "", gedcomId: "", gaId: newGaId(), created: todayISO(), aliases: [] };
+      const props = { type: "person", givenName: given, patronymic, farmName: farm, sex: role === "father" ? "M" : "F", born, birthPlace: "", birthFarm: "", birthParish: "", birthCounty: "", baptised: "", died: "", deathPlace: "", father: "", mother: "", partners: [], emigrated: "", treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", groups: [], sharedMatches: [], thread: "", hunch: "", gedcomId: "", gaId: newGaId(), created: todayISO(), aliases: [] };
       try { const p = await createNote("person", base, props, PERSON_KEYS, ""); await link(p); } catch (e) { setStatus(esc(e.message), "err"); }
     },
   });

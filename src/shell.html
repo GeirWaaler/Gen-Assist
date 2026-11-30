@@ -6,7 +6,7 @@
 <title>Gen Assist</title>
 <style>
 :root {
-  --bg: #f5f3ee; --surface: #fff; --text: #2a2620; --muted: #776f63; --border: #e0dad0; --accent: #4f6b3a; --accent-soft: #e6eddf;
+  --bg: #f5f3ee; --surface: #fff; --text: #2a2620; --muted: #776f63; --border: #e0dad0; --accent: #4f6b3a; --accent-soft: #e6eddf; --gold: #b8860b; --gold-soft: #fbefc4;
   --pat: #2f6690; --pat-soft: #e3eef7; --mat: #a1445a; --mat-soft: #f7e6ea; --both: #7b5aa6; --both-soft: #eee7f6;
   --dna: #1f7a5c; --dna-soft: #ddf2ea; --warn: #9a6a00; --warn-soft: #fbf0d6; --err: #a13b2f; --err-soft: #f9e3df; --radius: 8px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text);
@@ -80,9 +80,10 @@ nav#menu .sep { flex: 1; }
 .card.paternal { border-left-color: var(--pat); background: var(--pat-soft); }
 .card.maternal { border-left-color: var(--mat); background: var(--mat-soft); }
 .card.both { border-left-color: var(--both); background: var(--both-soft); }
-.card.is-main { border-left-color: var(--accent); background: var(--accent-soft); }
+.card.is-main { border: 2px solid var(--gold); border-left: 6px solid var(--gold); background: var(--gold-soft); box-shadow: 0 2px 10px rgba(184,134,11,.25); }
+.home-ic { margin-right: 3px; }
 .card.place { border-left: 1px solid var(--border); }
-.card.place.is-main { border: 2px solid var(--accent); }
+.card.place.is-main { border: 3px solid var(--gold); }
 .card .nm { font-weight: 600; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .yrs { font-size: .76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .plc { font-size: .9rem; font-weight: 700; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -95,7 +96,7 @@ nav#menu .sep { flex: 1; }
 .arr:hover { color: var(--accent); border-color: var(--accent); }
 .arr-u { top: -11px; left: 95px; } .arr-d { bottom: -11px; left: 95px; } .arr-s { left: -15px; top: 26px; } .arr-r { right: -11px; top: 26px; }
 .pill { display: inline-block; font-size: .68rem; line-height: 1.5; padding: 0 6px; border-radius: 999px; background: #ece8e0; color: var(--muted); white-space: nowrap; }
-.pill.main { background: var(--accent); color: #fff; }
+.pill.main { background: var(--gold); color: #fff; }
 .pill.pat { background: var(--pat); color: #fff; } .pill.mat { background: var(--mat); color: #fff; } .pill.both { background: var(--both); color: #fff; }
 .pill.dna { background: var(--dna); color: #fff; } .pill.link { background: var(--dna-soft); color: var(--dna); }
 .pill.thread { background: var(--warn-soft); color: var(--warn); } .pill.emig { background: #e4e8ef; color: #44536b; } .pill.dup { background: #efe3c8; color: #7a5a12; }
@@ -156,7 +157,7 @@ nav#menu { padding: 0; gap: 0; }
 #recentNav button:hover { background: var(--bg); }
 .rnm { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ryr { color: var(--muted); font-size: .75rem; }
 .rdot { width: 8px; height: 8px; border-radius: 50%; background: #c9c2b6; flex: none; }
-.rdot.paternal { background: var(--pat); } .rdot.maternal { background: var(--mat); } .rdot.both { background: var(--both); } .rdot.main { background: var(--accent); }
+.rdot.paternal { background: var(--pat); } .rdot.maternal { background: var(--mat); } .rdot.both { background: var(--both); } .rdot.main { background: var(--gold); }
 .pillbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 14px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: .82rem; }
 .pillbar input { padding: 3px 7px; border: 1px solid var(--border); border-radius: 6px; font-size: .82rem; }
 .pillbar .seg button { padding: 3px 9px; font-size: .8rem; }
@@ -164,7 +165,7 @@ nav#menu { padding: 0; gap: 0; }
 .fpill b { font-weight: 700; margin-left: 2px; }
 .fpill:hover { opacity: 1; }
 .fpill.on { opacity: 1; box-shadow: 0 0 0 2px var(--text) inset; }
-.fpill.main { background: var(--accent); color: #fff; } .fpill.pat { background: var(--pat); color: #fff; } .fpill.mat { background: var(--mat); color: #fff; } .fpill.both { background: var(--both); color: #fff; }
+.fpill.main { background: var(--gold); color: #fff; } .fpill.pat { background: var(--pat); color: #fff; } .fpill.mat { background: var(--mat); color: #fff; } .fpill.both { background: var(--both); color: #fff; }
 .fpill.dna { background: var(--dna); color: #fff; } .fpill.link { background: var(--dna-soft); color: var(--dna); } .fpill.thread { background: var(--warn-soft); color: var(--warn); }
 .fpill.emig { background: #e4e8ef; color: #44536b; } .fpill.dup { background: #efe3c8; color: #7a5a12; } .fpill.grp { background: var(--surface); border-color: var(--border); color: var(--text); }
 .gdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 3px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
@@ -189,11 +190,17 @@ ol.life li { padding: 2px 0 2px 10px; position: relative; } ol.life .yr { displa
 ol.life li.ev-birth, ol.life li.ev-death { font-weight: 600; }
 label.todo { display: flex; gap: 6px; align-items: baseline; font-size: .88rem; padding: 2px 0; } label.todo.done { color: var(--muted); text-decoration: line-through; }
 .fanchart g.fan { cursor: pointer; } .fanchart g.fan:hover path { stroke: var(--accent); stroke-width: 2; }
+.tstat { font-size: .78rem; white-space: nowrap; } .tstat.in { color: var(--accent); } .tstat.loose { color: var(--warn); } .tstat.out { color: var(--muted); }
+.acwrap { overflow: auto; max-height: 520px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+table.acgrid { border-collapse: collapse; } table.acgrid td { width: 11px; height: 11px; min-width: 11px; border: 1px solid #f1eee8; padding: 0; }
+table.acgrid th { font-weight: 400; font-size: .72rem; text-align: right; padding: 0 6px; white-space: nowrap; cursor: pointer; position: sticky; left: 0; background: var(--surface); }
+.about { max-width: 900px; line-height: 1.55; } .about h3 { margin-bottom: 4px; } ol.workflow li { margin-bottom: 8px; }
 /* full screen: only the tree */
 body.full header, body.full nav#menu, body.full footer, body.full #status, body.full aside#panel { display: none !important; }
 </style>
 </head>
-<body>
+<body data-version="__VERSION__">
+<template id="roadmapTpl">__ROADMAP__</template>
 <header>
   <div class="brand"><b>🌳 Gen Assist</b><small>v__VERSION__</small></div>
   <div class="grow"></div>
@@ -223,6 +230,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
       <button data-page="loose" title="Groups of people not (yet) connected to the main person"><span class="ic">🧩</span>Loose segments<span class="cnt" id="cntLoose" hidden></span></button>
       <button data-page="missing" title="Gaps for the people who matter most, and the consistency check"><span class="ic">❔</span>Missing information<span class="cnt" id="cntMissing" hidden></span></button>
       <button data-page="ancestry" title="People added or changed here that still have to be entered on Ancestry"><span class="ic">⇪</span>Not yet on Ancestry<span class="cnt" id="cntAnc" hidden></span></button>
+      <button data-page="about" title="How Gen Assist works, the research workflow and the roadmap"><span class="ic">ℹ</span>About</button>
       <button data-page="settings" title="Backups and keyboard shortcuts"><span class="ic">⚙</span>Settings</button>
     </div>
     <div id="recentNav"></div>
@@ -281,6 +289,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <section class="view" id="looseView" hidden><div class="pad" id="looseBody"></div></section>
   <section class="view" id="missingView" hidden><div class="pad" id="missingBody"></div></section>
   <section class="view" id="ancestryView" hidden><div class="pad" id="ancestryBody"></div></section>
+  <section class="view" id="aboutView" hidden><div class="pad" id="aboutBody"></div></section>
   <section class="view" id="settingsView" hidden><div class="pad" id="settingsBody"></div></section>
   <aside id="panel" hidden></aside>
 </main>

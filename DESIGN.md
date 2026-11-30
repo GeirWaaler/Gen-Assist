@@ -163,31 +163,13 @@ A separate Claude Project with standing instructions, so every chat knows how Ge
 
 ## 14. Agreed, waiting to be built
 
-Agreed 30 Nov 2026 ("Wait – collect it"). A first build is parked on the branch `wip-0.5` – not released, not in a pull request:
-1. **Home page** at the top of the menu: counts for the case (people, each side, DNA matches placed/total, connectors, loose segments and threads, emigrants, generations per side, missing information, possible date errors, not yet on Ancestry, open to-dos, last backup), plus open to-dos and the latest log.
-2. **Every tree fills the available space** – fitted on opening, view change, new starting person and window resize.
-3. **⌂ home button** in the tree: straight back to the main person.
-4. **Pill filters with counts at the top of the tree** (Main, Paternal, Maternal, Both sides, DNA match, Connector, Loose thread, Emigrated, Same person), replacing the legend and the Filter menu.
-5. **Recent people in the left-hand menu** (menu ~65 %, recent people below), as in Horizons.
-6. **Card or list view** on People, Loose segments and Not yet on Ancestry.
-7. **Created dates** on person notes; earlier imports show the import date.
-8. **Loose-segment cards**: DNA matches, when added, where from (GEDCOM import = lost connection / added here = under investigation), status (being investigated / not looked at).
-9. **Explore**: browse every note by kind (persons, sources, cases, log entries), cards or list, and read any note.
-10. **Search shows the number of hits first**, with pills on each hit.
-11. **DNA matches page** (Ancestry's match list): cM, segments, relationship, company, cluster, side, placed or not, common ancestors, fit.
-12. **Colour groups** for matches (Leeds-style dots/tags), named in the case note, usable as filters.
-13. **Life story + consistency check**: each person's events in order with ages; a checker for impossible or suspicious dates.
-14. **Fan chart + research to-dos** per person (Obsidian tasks in the note), gathered on Home and in the AI start prompt.
-15. **The main person's card stands out** (30 Nov 2026, not in the parked build): a 🏠 house before the name and its own gold colouring (background and thicker border), in every tree view.
-16. **Shared matches, with an "in the tree?" marker** (30 Nov 2026): each DNA match holds its shared matches (`sharedMatches`: links to vault notes or plain names with cM), entered in the panel or via Claude's update file. A **Shared matches** tab on the DNA matches page shows, for a chosen match, everyone shared, each marked 🌳 in the tree (connected to the main person) / 🧩 loose (in the vault, not connected) / ➕ not in the vault, with the people they share with each other highlighted (triangulation). The same markers on every person on the DNA pages.
-17. **AutoClusters** tab on the DNA matches page (30 Nov 2026), like MyHeritage: matches in a cM range (default 20–400) grouped by shared matches into a coloured grid; each cluster lists members with in-tree markers and their common ancestors where members are placed; one click saves the cluster numbers onto the matches (replaces §13's "later" item).
-18. **About › Roadmap** in the app (30 Nov 2026), as in Horizons: the approved roadmap in plain language, copied from `docs/roadmap.md` when the app is built.
+Nothing at the moment.
 
-Also, only if performance becomes a problem with very large trees:
+Only if performance becomes a problem with very large trees:
 - **Focus setting:** the app works with the relevant people only (the main person's ancestors a chosen number of generations back, their descendants, the DNA matches and the loose segments); everyone else stays in the vault, untouched, but out of the lists and calculations.
 - **Lighter re-read:** a small index file, so the 5-minute check only reads notes that have changed (today a check of 17,000 notes takes about 5 seconds in the background).
 
-Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16.
+Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16. Built in 0.5: see §17.
 
 Decided, not to be built: view settings (generations, view mode and so on) stay in the app/browser, not in a settings note in the vault. Zip files are not imported; unzip and import the .ged file (29 Nov 2026).
 
@@ -210,3 +192,24 @@ Decided, not to be built: view settings (generations, view mode and so on) stay 
 - **Statistics strip** on the Case page; **Recent** drop-down next to the search box; **Picture** (SVG) and **Print/PDF**; **Full screen**; **keyboard shortcuts** (list in Settings).
 - **Backups:** zip of the vault before every GEDCOM import and on request; reminder when the last is more than two weeks old; default folder `Backups` inside the vault, or another folder chosen in Settings (kept in the browser, like all settings).
 - The vault is re-read every **5 minutes** (Gen Assist has one user; Obsidian edits still show up).
+
+## 17. Home, About, DNA tools and a clearer tree (0.5, agreed 30 Nov 2026)
+
+1. **Home page** at the top of the menu: counts for the case (people, each side, DNA matches placed/total, connectors, loose segments and threads, emigrants, generations per side, missing information, possible date errors, not yet on Ancestry, open to-dos, last backup), plus open to-dos and the latest log.
+2. **Every tree fills the available space** – fitted on opening, view change, new starting person and window resize.
+3. **⌂ home button** in the tree: straight back to the main person.
+4. **Pill filters with counts at the top of the tree** (Main, Paternal, Maternal, Both sides, DNA match, Connector, Loose thread, Emigrated, Same person), replacing the legend and the Filter menu.
+5. **Recent people in the left-hand menu** (menu ~65 %, recent people below), as in Horizons.
+6. **Card or list view** on People, Loose segments and Not yet on Ancestry.
+7. **Created dates** on person notes; earlier imports show the import date.
+8. **Loose-segment cards**: DNA matches, when added, where from (GEDCOM import = lost connection / added here = under investigation), status (being investigated / not looked at).
+9. **Explore**: browse every note by kind (persons, sources, cases, log entries), cards or list, and read any note.
+10. **Search shows the number of hits first**, with pills on each hit.
+11. **DNA matches page** (Ancestry's match list): cM, segments, relationship, company, cluster, side, placed or not, common ancestors, fit.
+12. **Colour groups** for matches (Leeds-style dots/tags), named in the case note, usable as filters.
+13. **Life story + consistency check**: each person's events in order with ages; a checker for impossible or suspicious dates.
+14. **Fan chart + research to-dos** per person (Obsidian tasks in the note), gathered on Home and in the AI start prompt.
+15. **The main person's card stands out** (30 Nov 2026): a 🏠 house before the name and its own gold colouring (background and thicker border), in every tree view.
+16. **Shared matches, with an "in the tree?" marker** (30 Nov 2026): each DNA match holds its shared matches (`sharedMatches`: links to vault notes or plain names with cM), entered in the panel or via Claude's update file. A **Shared matches** tab on the DNA matches page shows, for a chosen match, everyone shared, each marked 🌳 in the tree (connected to the main person) / 🧩 loose (in the vault, not connected) / ➕ not in the vault, with the people they share with each other highlighted (triangulation). The same markers on every person on the DNA pages.
+17. **AutoClusters** tab on the DNA matches page (30 Nov 2026), like MyHeritage: matches in a cM range (default 20–400) grouped by shared matches into a coloured grid; each cluster lists members with in-tree markers and their common ancestors where members are placed; one click saves the cluster numbers onto the matches (replaces §13's "later" item).
+18. **About › Roadmap** in the app (30 Nov 2026), as in Horizons: the approved roadmap in plain language, copied from `docs/roadmap.md` when the app is built.

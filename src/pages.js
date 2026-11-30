@@ -167,6 +167,9 @@ function dnaRows() {
   });
 }
 function renderDna() {
+  if (state.dnaTab === "shared") return renderShared();
+  if (state.dnaTab === "clusters") return renderClusters();
+  const { g } = sharedGraph();
   const s = state.dnaSort || { key: "cm", dir: -1 }, q = (state.dnaQ || "").toLowerCase(), groups = state.dnaGroups || new Set();
   let rows = dnaRows().filter(r => (!q || (r.n.name + " " + (r.n.props.dnaUsername || "") + " " + (r.n.props.cluster || "")).toLowerCase().includes(q)) && (!groups.size || groupsOf(r.n).some(g => groups.has(g))));
   const val = r => ({ name: nameOf(r.n), cm: r.cm, seg: r.seg, rel: String(r.n.props.estRelationship || ""), company: String(r.n.props.dnaCompany || ""), cluster: String(r.n.props.cluster || ""), side: r.side, placed: r.placed ? 1 : 0, common: r.common })[s.key];
@@ -175,7 +178,7 @@ function renderDna() {
   const th = (k, l) => `<th class="sort" data-sort="${k}" title="Sort by ${esc(l.toLowerCase())}">${esc(l)}${s.key === k ? (s.dir > 0 ? " ▲" : " ▼") : ""}</th>`;
   const fitMark = r => r.fit === "ok" ? `<span title="The cM fits where the match sits in the tree">✓</span>` : r.fit === "warn" ? `<span title="The cM is outside the expected range for where the match sits">⚠</span>` : "";
   const body = $("dnaBody");
-  body.innerHTML = `${viewToggle("dna")}<h2 style="margin-top:0">DNA matches</h2>
+  body.innerHTML = `${viewToggle("dna")}<h2 style="margin-top:0">DNA matches</h2>${dnaTabs()}
     <p><input id="dnaQ" value="${esc(state.dnaQ || "")}" placeholder="Filter by name, username or cluster…" style="width:300px;padding:6px 9px;border:1px solid var(--border);border-radius:8px">
     ${Object.keys(GROUP_COLOURS).map(g => `<button class="gpill${groups.has(g) ? " on" : ""}" data-dg="${g}" title="${esc(groupTitle(g))}"><span class="gdot" style="background:${GROUP_COLOURS[g]}"></span>${esc(labels[g] || g)} <span class="muted">${counts[g] || 0}</span></button>`).join("")}
     <span class="muted">${rows.length} of ${dnaRows().length} matches</span></p>
@@ -184,9 +187,11 @@ function renderDna() {
       <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${Object.keys(GROUP_COLOURS).map(g => `<label class="f" style="grid-template-columns:22px 1fr"><span class="gdot" style="background:${GROUP_COLOURS[g]};width:14px;height:14px"></span><input data-glabel="${g}" value="${esc(labels[g] || "")}" placeholder="${g}"></label>`).join("")}</div>
       <div class="actions"><button class="btn primary small" id="saveLabels">Save names</button></div></details>
     ${!rows.length ? `<p class="muted">${dnaRows().length ? "No matches with this filter." : "No DNA matches yet – enter shared cM on a person to make them a match."}</p>` : viewOf("dna") === "cards"
-      ? `<div class="cards">${rows.map(r => personCard(r.n, `${esc(r.n.props.estRelationship || "")}${r.n.props.dnaCompany ? " · " + esc(r.n.props.dnaCompany) : ""}${r.placed ? `<br>${esc(r.rel)}${r.common ? ` through ${esc(r.common)}` : ""} ${fitMark(r)}` : "<br><span class='muted'>Not placed in the tree yet</span>"}`)).join("")}</div>`
-      : `<table class="list"><thead><tr>${th("name", "Name")}${th("cm", "cM")}${th("seg", "Segments")}${th("rel", "Est. relationship")}${th("company", "Company")}${th("cluster", "Cluster")}<th>Groups</th>${th("side", "Side")}${th("placed", "Placed")}${th("common", "Common ancestors")}<th>Fit</th></tr></thead><tbody>
-        ${rows.map(r => `<tr class="clk" data-open="${esc(r.n.path)}"><td>${esc(nameOf(r.n))}${r.n.props.dnaUsername ? `<div class="muted" style="font-size:.78rem">${esc(r.n.props.dnaUsername)}</div>` : ""}</td><td>${esc(r.n.props.cM)}</td><td>${esc(r.n.props.segments || "")}</td><td>${esc(r.n.props.estRelationship || "")}</td><td>${esc(r.n.props.dnaCompany || "")}</td><td>${esc(r.n.props.cluster || "")}</td><td>${dotsHtml(r.n)}</td><td>${esc(r.side)}</td><td>${r.placed ? "Yes" : "<span class='muted'>loose</span>"}</td><td style="font-size:.82rem">${r.placed ? `${esc(r.rel)}${r.common ? `<br><span class="muted">${esc(r.common)}</span>` : ""}` : ""}</td><td>${fitMark(r)}</td></tr>`).join("")}</tbody></table>`}`;
+      ? `<div class="cards">${rows.map(r => personCard(r.n, `${esc(r.n.props.estRelationship || "")}${r.n.props.dnaCompany ? " · " + esc(r.n.props.dnaCompany) : ""}<br>${statusHtml(r.n)}${r.placed ? ` ${esc(r.rel)}${r.common ? ` through ${esc(r.common)}` : ""} ${fitMark(r)}` : ""}${g.has(r.n.path) ? `<br><span class="muted">${plural(g.get(r.n.path).size, "shared match")}</span>` : ""}`)).join("")}</div>`
+      : `<table class="list"><thead><tr>${th("name", "Name")}${th("cm", "cM")}${th("seg", "Segments")}${th("rel", "Est. relationship")}${th("company", "Company")}${th("cluster", "Cluster")}<th>Groups</th>${th("side", "Side")}${th("placed", "In the tree?")}<th>Shared</th>${th("common", "Common ancestors")}<th>Fit</th></tr></thead><tbody>
+        ${rows.map(r => `<tr class="clk" data-open="${esc(r.n.path)}"><td>${esc(nameOf(r.n))}${r.n.props.dnaUsername ? `<div class="muted" style="font-size:.78rem">${esc(r.n.props.dnaUsername)}</div>` : ""}</td><td>${esc(r.n.props.cM)}</td><td>${esc(r.n.props.segments || "")}</td><td>${esc(r.n.props.estRelationship || "")}</td><td>${esc(r.n.props.dnaCompany || "")}</td><td>${esc(r.n.props.cluster || "")}</td><td>${dotsHtml(r.n)}</td><td>${esc(r.side)}</td><td>${statusHtml(r.n)}</td><td>${g.has(r.n.path) ? `<button class="lnk" data-shared="${esc(r.n.path)}" title="See the shared matches">${g.get(r.n.path).size}</button>` : ""}</td><td style="font-size:.82rem">${r.placed ? `${esc(r.rel)}${r.common ? `<br><span class="muted">${esc(r.common)}</span>` : ""}` : ""}</td><td>${fitMark(r)}</td></tr>`).join("")}</tbody></table>`}`;
+  wireDnaTabs(body);
+  for (const b of body.querySelectorAll("[data-shared]")) b.addEventListener("click", () => { state.dnaTab = "shared"; state.sharedOf = b.dataset.shared; renderDna(); });
   for (const t of body.querySelectorAll("[data-sort]")) t.addEventListener("click", () => { const k = t.dataset.sort; state.dnaSort = { key: k, dir: s.key === k ? -s.dir : (k === "cm" || k === "seg" ? -1 : 1) }; renderDna(); });
   for (const b of body.querySelectorAll("[data-dg]")) b.addEventListener("click", () => { state.dnaGroups = new Set(groups); toggle(state.dnaGroups, b.dataset.dg); renderDna(); });
   $("saveLabels").addEventListener("click", async () => {

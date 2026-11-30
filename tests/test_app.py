@@ -247,7 +247,7 @@ def main():
 
         # ================================================================ 0.4
         pg.click("#menu [data-page=tree]")
-        check(pg.locator("#menu [data-page]").count() == 10, "the left-hand menu has Home, Tree, People, DNA matches, Explore, Case, Loose segments, Missing information, Not yet on Ancestry and Settings")
+        check(pg.locator("#menu [data-page]").count() == 11, "the left-hand menu has Home, Tree, People, DNA matches, Explore, Case, Loose segments, Missing information, Not yet on Ancestry, About and Settings")
         check(pg.locator(".vaultbox #vaultChip").count() == 1 and pg.locator(".vaultbox #openBtn").count() == 1, "the vault name and Open vault sit together at the top right")
 
         # --- right-click menu: View in tree stays in the Family view
@@ -481,7 +481,7 @@ def main():
         # --- DNA matches page
         pg.click("#menu [data-page=dna]")
         dna = pg.inner_text("#dnaBody")
-        check("Linda Lien" in dna and "Ola Bagøien" in dna and "1st cousin once removed" in dna and "loose" in dna, "DNA matches lists every match with relationship and placement")
+        check("Linda Lien" in dna and "Ola Bagøien" in dna and "1st cousin once removed" in dna and "Loose" in dna, "DNA matches lists every match with relationship and placement")
         rows = pg.locator("#dnaBody tbody tr")
         check(rows.count() == 2 and "Linda" in rows.first.inner_text(), "sorted by cM, highest first")
         pg.click("#dnaBody [data-dg=Blue]")
@@ -522,6 +522,50 @@ def main():
         check(pg.evaluate("state.sel") == "Persons/Marie Hokstad 1928.md" and pg.locator("#panel").is_visible(), "clicking a fan segment opens the person")
         shot(pg, "13-fan")
         pg.click("#modeSeg button[data-mode=pedigree]")
+
+        # --- 15: the main person's card stands out
+        main_card = card(pg, "Per Olav Lien 1952")
+        check("is-main" in main_card.get_attribute("class") and "🏠" in main_card.inner_text(), "the main person's card has a 🏠 and its own colouring")
+
+        # --- 16: shared matches, with an in-the-tree marker
+        pg.evaluate("openPerson('Persons/Linda Lien 1980.md', true)")
+        pg.fill("#p_sharedMatches", "[[Ola Bagøien 1905]]\nKari Nilsen (52 cM)"); pg.click("#pSave")
+        pg.wait_for_function("() => document.getElementById('status').textContent.includes('Saved')")
+        check("Kari Nilsen (52 cM)" in pg.evaluate(READ, "Persons/Linda Lien 1980.md"), "shared matches are saved on the match")
+        pg.evaluate("openPerson('Persons/Ola Bagøien 1905.md', true)")
+        pg.fill("#p_sharedMatches", "Kari Nilsen (52 cM)"); pg.click("#pSave")
+        pg.wait_for_function("() => document.getElementById('status').textContent.includes('Saved')")
+        pg.evaluate("state.dnaGroups = new Set(); state.dnaTab = 'list'")
+        pg.click("#menu [data-page=dna]")
+        dl = pg.inner_text("#dnaBody tbody")
+        check("🌳 In the tree" in dl and "🧩 Loose" in dl, "the match list marks each match in the tree or loose")
+        pg.click("[data-dnatab=shared]")
+        pg.select_option("#sharedSel", "Persons/Linda Lien 1980.md")
+        sh = pg.inner_text("#dnaBody")
+        check("Ola Bagøien" in sh and "Kari Nilsen" in sh and "➕ Not in the vault" in sh and "🧩 Loose" in sh, "Shared matches lists everyone shared, marked in the tree / loose / not in the vault")
+        check("triangulates" in sh, "and marks shared matches who also share with each other")
+        shot(pg, "14-shared")
+
+        # --- 17: AutoClusters
+        pg.click("[data-dnatab=clusters]")
+        pg.fill("#acMax", "500"); pg.press("#acMax", "Enter"); pg.dispatch_event("#acMax", "change")
+        ac = pg.inner_text("#dnaBody")
+        check("Cluster 1" in ac and "Linda Lien" in ac and "Ola Bagøien" in ac and pg.locator("table.acgrid td").count() == 4, "AutoClusters groups the matches who share with each other")
+        shot(pg, "15-autoclusters")
+        pg.click("#acSave"); pg.click("#acSave")
+        pg.wait_for_function("() => document.getElementById('status').textContent.includes('Cluster numbers saved')")
+        check("cluster: AutoCluster 1" in pg.evaluate(READ, "Persons/Linda Lien 1980.md"), "and can save the cluster numbers on the matches")
+
+        # --- 18: About
+        pg.click("#menu [data-page=about]")
+        check("your data lives in a vault" in pg.inner_text("#aboutBody").lower(), "About explains how Gen Assist works")
+        pg.click("[data-about=workflow]")
+        wf = pg.inner_text("#aboutBody")
+        check("Start AI session" in wf and "Not yet on Ancestry" in wf and "Who does what" in wf, "About shows the research workflow and who does what")
+        pg.click("[data-about=roadmap]")
+        check("0.5" in pg.inner_text("#aboutBody") and "Later" in pg.inner_text("#aboutBody"), "About shows the roadmap from the repository")
+        shot(pg, "16-about")
+        pg.click("#menu [data-page=tree]")
 
         # --- Start AI session (0.2)
         pg.click("#aiBtn")

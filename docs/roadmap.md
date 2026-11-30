@@ -13,29 +13,11 @@ Gen Assist gathers a case in one place: the family tree, the DNA matches, the lo
 - **0.3** – Not yet on Ancestry: what to enter by hand on Ancestry.
 - **0.4** – left-hand menu, right-click menu, card arrows, filters, place colours, Find relationship and the cM checker, loose segments, missing information, picture/print, keyboard shortcuts, backups.
 - **0.4.1** – reopens the last vault by itself, counting "Read x of N notes".
+- **0.5** – a Home page; About (how it works, the workflow, this roadmap); every tree fills the space, with a ⌂ button back to the main person, whose card now has a 🏠 and its own gold colour; pill filters with counts on top of the tree; recent people in the left-hand menu; list or card view; dates on new people; loose-segment cards that say where a group came from and whether it's being investigated; Explore; search that counts the hits; a DNA matches page with shared matches (in the tree / loose / not in the vault) and AutoClusters; colour groups; life story and a check for impossible dates; a fan chart; research to-dos.
 
 ### Agreed, waiting to be built
 
-1. A Home page with the case's counts, open to-dos and the latest log.
-2. Every tree fills the available space.
-3. A ⌂ button straight back to the main person.
-4. Pill filters with counts at the top of the tree.
-5. Recent people in the left-hand menu.
-6. Card or list view on People, Loose segments and Not yet on Ancestry.
-7. Created dates on person notes.
-8. Loose-segment cards: DNA matches, when added, where from, whether it's being investigated.
-9. Explore: browse every note by kind and read it.
-10. Search shows how many hits first, with pills.
-11. A DNA matches page, like Ancestry's match list.
-12. Colour groups for matches (Leeds-style).
-13. Life story and a check for impossible dates.
-14. A fan chart, and research to-dos per person.
-15. The main person's card stands out: a 🏠 house and its own gold colouring.
-16. Shared matches for each DNA match, marked in the tree / loose / not in the vault.
-17. AutoClusters: matches grouped by shared matches, like MyHeritage.
-18. About › Roadmap in the app, showing this list.
-
-A first build of items 1–14 is parked on the branch `wip-0.5`.
+Nothing at the moment.
 
 ### Only if the app gets slow with very big trees
 

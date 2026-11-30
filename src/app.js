@@ -13,7 +13,7 @@ let busy = false;
 function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ gens: state.gens, depth: state.depth, filterMode: state.filterMode, colourBy: state.colourBy, views: state.views })); } catch {} }
 
 function show(id, on) { $(id).hidden = !on; }
-const PAGES = ["home", "tree", "people", "dna", "explore", "case", "loose", "missing", "ancestry", "settings"];
+const PAGES = ["home", "tree", "people", "dna", "explore", "case", "loose", "missing", "ancestry", "about", "settings"];
 function setPage(p) {
   state.page = p; closeMenus();
   for (const b of document.querySelectorAll("#menu [data-page]")) b.setAttribute("aria-current", b.dataset.page === p ? "page" : "false");
@@ -119,7 +119,7 @@ function render() {
   const cnt = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
   cnt("cntAnc", ancestryList().length); cnt("cntLoose", looseSegments().length); cnt("cntMissing", missingList().filter(r => r.gaps.length).length); cnt("cntDna", notesOf("person").filter(isMatch).length);
   renderRecentNav();
-  ({ home: renderHome, tree: renderTreeView, people: renderPeople, dna: renderDna, explore: renderExplore, case: renderCase, loose: renderLoose, missing: renderMissing, ancestry: renderAncestry, settings: renderSettings })[state.page]();
+  ({ home: renderHome, tree: renderTreeView, people: renderPeople, dna: renderDna, explore: renderExplore, case: renderCase, loose: renderLoose, missing: renderMissing, ancestry: renderAncestry, about: renderAbout, settings: renderSettings })[state.page]();
   if (state.page === "tree" && state.sel && !state.dirty) renderPanel();
 }
 function renderTreeView() {
@@ -408,6 +408,8 @@ function renderPanel() {
     <form id="pForm">${FIELDS.map(([g, fs]) => `<fieldset><legend>${g}</legend>${fs.map(([k, label, opts]) => `<div class="f"><label for="p_${k}">${esc(label)}</label>${opts
       ? `<select id="p_${k}" name="${k}">${opts.map(o => `<option ${String(n.props[k] || "") === o ? "selected" : ""}>${o}</option>`).join("")}</select>`
       : `<input id="p_${k}" name="${k}" value="${esc(asText(n.props[k]))}">`}</div>${k === "cM" ? `<div id="cmSlot">${cmCheckHtml(n, String(n.props.cM || "").trim())}</div>` : ""}`).join("")}</fieldset>`).join("")}
+      <fieldset><legend>Shared matches</legend><textarea class="wide" name="sharedMatches" id="p_sharedMatches" style="min-height:60px" placeholder="One per line: [[a person in the vault]] or a name with cM, e.g. Kari Nilsen (52 cM)">${esc(asList(n.props.sharedMatches).join("\n"))}</textarea>
+        <div class="actions" style="margin-top:4px"><button class="btn small" type="button" id="pSharedAdd" title="Pick someone already in the vault">＋ Add someone from the vault</button></div></fieldset>
       <fieldset><legend>Family trees online</legend><textarea class="wide" name="treeLinks" id="p_treeLinks" style="min-height:50px" placeholder="One web address per line">${esc(links.join("\n"))}</textarea></fieldset>
       <fieldset><legend>Notes</legend><textarea class="wide" name="body" id="p_body">${esc(n.body)}</textarea></fieldset>
       <div class="actions"><button class="btn primary" type="submit" id="pSave">Save</button><span class="muted" id="pHint" style="font-size:.82rem"></span></div>
@@ -431,6 +433,9 @@ function renderPanel() {
   });
   const addTodo = () => { const t = $("pTodoNew").value.trim(); if (!t) return; if (state.dirty) { setStatus("Save your changes to this person first.", "warn"); return; } quickSave(n, {}, bodyWithTodo(n.body, t)); };
   $("pTodoAdd").addEventListener("click", addTodo);
+  $("pSharedAdd").addEventListener("click", () => pickPerson(`A shared match of ${nameOf(n)}`, "Pick the person – usually another DNA match.", p => {
+    const ta = $("p_sharedMatches"); ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + `[[${p.name}]]`; state.dirty = true; $("pHint").textContent = "Not saved yet";
+  }, { exclude: [n] }));
   $("pTodoNew").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addTodo(); } });
   $("pForm").addEventListener("input", e => { state.dirty = true; $("pHint").textContent = "Not saved yet"; if (e.target.id === "p_cM") $("cmSlot").innerHTML = cmCheckHtml(n, e.target.value.trim()); });
   $("pForm").addEventListener("submit", e => { e.preventDefault(); savePerson(n); });
@@ -445,6 +450,7 @@ async function savePerson(n) {
   const fd = new FormData($("pForm")), changes = {};
   for (const [, fs] of FIELDS) for (const [k] of fs) changes[k] = String(fd.get(k) ?? "").trim();
   changes.treeLinks = String(fd.get("treeLinks") || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  changes.sharedMatches = String(fd.get("sharedMatches") || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   try {
     let saved = await saveNote(n, changes, String(fd.get("body") || ""));
     /* the file name follows the name and birth year; links follow the file name */
@@ -536,7 +542,7 @@ function addParent(child, role) {
     exclude: [child],
     create: async ({ given, patronymic, farm, born }) => {
       const year = yearOf(born), base = personDisplayName({ given, patronymic, farm }) + (year ? " " + year : "");
-      const props = { type: "person", givenName: given, patronymic, farmName: farm, sex: role === "father" ? "M" : "F", born, birthPlace: "", birthFarm: "", birthParish: "", birthCounty: "", baptised: "", died: "", deathPlace: "", father: "", mother: "", partners: [], emigrated: "", treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", groups: [], thread: "", hunch: "", gedcomId: "", gaId: newGaId(), created: todayISO(), aliases: [] };
+      const props = { type: "person", givenName: given, patronymic, farmName: farm, sex: role === "father" ? "M" : "F", born, birthPlace: "", birthFarm: "", birthParish: "", birthCounty: "", baptised: "", died: "", deathPlace: "", father: "", mother: "", partners: [], emigrated: "", treeLinks: [], cM: "", segments: "", estRelationship: "", dnaCompany: "", dnaUsername: "", cluster: "", groups: [], sharedMatches: [], thread: "", hunch: "", gedcomId: "", gaId: newGaId(), created: todayISO(), aliases: [] };
       try { const p = await createNote("person", base, props, PERSON_KEYS, ""); await link(p); } catch (e) { setStatus(esc(e.message), "err"); }
     },
   });

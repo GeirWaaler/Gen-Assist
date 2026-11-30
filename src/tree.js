@@ -220,13 +220,13 @@ function renderFan(root, gens) {
   const pt = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   const arc = (r1, r2, a1, a2) => { const [x1, y1] = pt(r1, a1), [x2, y2] = pt(r2, a1), [x3, y3] = pt(r2, a2), [x4, y4] = pt(r1, a2), big = a2 - a1 > Math.PI ? 1 : 0;
     return `M${x1},${y1} L${x2},${y2} A${r2},${r2} 0 ${big} 1 ${x3},${y3} L${x4},${y4} A${r1},${r1} 0 ${big} 0 ${x1},${y1} Z`; };
-  const fill = n => state.colourBy !== "side" ? (placeColour(placeKey(n)) || "#ffffff") : ({ paternal: "#e3eef7", maternal: "#f7e6ea", both: "#eee7f6" }[fam.side.get(n.path)] || (fam.main === n ? "#e6eddf" : "#ffffff"));
+  const fill = n => state.colourBy !== "side" ? (placeColour(placeKey(n)) || "#ffffff") : ({ paternal: "#e3eef7", maternal: "#f7e6ea", both: "#eee7f6" }[fam.side.get(n.path)] || (fam.main === n ? "#fbefc4" : "#ffffff"));
   const keep = filterKeep(), count = new Map();
   const walk = (n, g, a1, a2) => {
     if (!n || g > G) return;
     count.set(n.path, (count.get(n.path) || 0) + 1);
     const dim = keep && !keep.has(n) ? ' opacity="0.3"' : "", sel = state.sel === n.path ? ' stroke="#4f6b3a" stroke-width="3"' : ' stroke="#d6cfc3"';
-    if (g === 0) parts.push(`<g class="fan" data-path="${esc(n.path)}"${dim}><path d="${arc(0.01, R0 - 6, Math.PI, 2 * Math.PI)}" fill="${fill(n)}"${sel}/><text x="${cx}" y="${cy - 50}" text-anchor="middle" font-size="15" font-weight="700">${esc(nameOf(n).slice(0, 26))}</text><text x="${cx}" y="${cy - 30}" text-anchor="middle" font-size="12" fill="#776f63">${esc(lifeOf(n))}</text></g>`);
+    if (g === 0) parts.push(`<g class="fan" data-path="${esc(n.path)}"${dim}><path d="${arc(0.01, R0 - 6, Math.PI, 2 * Math.PI)}" fill="${fill(n)}"${sel}/><text x="${cx}" y="${cy - 50}" text-anchor="middle" font-size="15" font-weight="700">🏠 ${esc(nameOf(n).slice(0, 24))}</text><text x="${cx}" y="${cy - 30}" text-anchor="middle" font-size="12" fill="#776f63">${esc(lifeOf(n))}</text></g>`);
     else {
       const r1 = R0 + (g - 1) * W, r2 = r1 + W - 4, mid = (a1 + a2) / 2, span = (a2 - a1) * (r1 + W / 2);
       const [tx, ty] = pt(r1 + W / 2, mid), deg = mid * 180 / Math.PI, radial = span < 90, rot = deg + 90;
@@ -263,7 +263,7 @@ function cardHtml(it, keep) {
   if (places) {
     const key = placeKey(n), bg = placeColour(key);
     return `<div class="card place${dim}${state.sel === n.path ? " sel" : ""}${main ? " is-main" : ""}" style="left:${it.x}px;top:${it.y}px;${bg ? `background:${bg}` : ""}" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – born ${esc(n.props.birthPlace || "?")}">
-      <div class="nm">${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}</div><div class="plc">${esc(key || "place unknown")}</div>${it.dup ? `<span class="pill dup dupc" title="Pedigree collapse – drawn ${it.dup} times">↺ ×${it.dup}</span>` : ""}${arrows.join("")}</div>`;
+      <div class="nm">${main ? `<span class="home-ic" title="The main person">🏠</span>` : ""}${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}</div><div class="plc">${esc(key || "place unknown")}</div>${it.dup ? `<span class="pill dup dupc" title="Pedigree collapse – drawn ${it.dup} times">↺ ×${it.dup}</span>` : ""}${arrows.join("")}</div>`;
   }
   const pills = [];
   if (main) pills.push(`<span class="pill main" title="The main person of this case">Main</span>`);
@@ -278,7 +278,7 @@ function cardHtml(it, keep) {
   const dots = dotsHtml(n); if (dots) pills.unshift(`<span class="gdots">${dots}</span>`);
   const place = n.props.birthParish || n.props.birthPlace || "";
   return `<div class="card sex-${esc(String(n.props.sex || "").toLowerCase())} ${side}${main ? " is-main" : ""}${it.partner ? " partner" : ""}${state.sel === n.path ? " sel" : ""}${dim}" style="left:${it.x}px;top:${it.y}px" data-path="${esc(n.path)}" title="${esc(nameOf(n))} – click to see and edit, right-click for more">
-    <div class="nm">${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}${place ? " · " + esc(place) : ""}</div><div class="pills">${pills.join("")}</div>${arrows.join("")}</div>`;
+    <div class="nm">${main ? `<span class="home-ic" title="The main person">🏠</span>` : ""}${esc(nameOf(n))}</div><div class="yrs">${esc(lifeOf(n))}${place ? " · " + esc(place) : ""}</div><div class="pills">${pills.join("")}</div>${arrows.join("")}</div>`;
 }
 function linePath(l) {
   const a = l.from, b = l.to;
@@ -310,15 +310,15 @@ function treeSvg() {
   const fill = n => {
     if (state.colourBy !== "side") return placeColour(placeKey(n)) || "#ffffff";
     const s = fam.main === n ? "main" : fam.side.get(n.path);
-    return { main: "#e6eddf", paternal: "#e3eef7", maternal: "#f7e6ea", both: "#eee7f6" }[s] || "#ffffff";
+    return { main: "#fbefc4", paternal: "#e3eef7", maternal: "#f7e6ea", both: "#eee7f6" }[s] || "#ffffff";
   };
-  const stroke = n => { const s = fam.main === n ? "main" : fam.side.get(n.path); return { main: "#4f6b3a", paternal: "#2f6690", maternal: "#a1445a", both: "#7b5aa6" }[s] || "#c9c2b6"; };
+  const stroke = n => { const s = fam.main === n ? "main" : fam.side.get(n.path); return { main: "#b8860b", paternal: "#2f6690", maternal: "#a1445a", both: "#7b5aa6" }[s] || "#c9c2b6"; };
   const cards = L.items.filter(it => it.p).map(it => {
     const n = it.p, op = keep && !keep.has(n) && state.filterMode === "dim" ? ' opacity="0.3"' : "";
     const sub = state.colourBy !== "side" ? placeKey(n) : [lifeOf(n), n.props.birthParish || n.props.birthPlace].filter(Boolean).join(" · ");
     const extra = [isMatch(n) ? `${n.props.cM} cM${n.props.estRelationship ? " · " + n.props.estRelationship : ""}` : "", n.props.emigrated ? "✈ " + n.props.emigrated : ""].filter(Boolean).join("  ");
     return `<g${op}><rect x="${it.x}" y="${it.y}" width="${CARD_W}" height="${CARD_H}" rx="8" fill="${fill(n)}" stroke="#d6cfc3"/><rect x="${it.x}" y="${it.y}" width="5" height="${CARD_H}" rx="2" fill="${stroke(n)}"/>
-      <text x="${it.x + 12}" y="${it.y + 22}" font-size="13" font-weight="600">${x(nameOf(n).slice(0, 30))}</text><text x="${it.x + 12}" y="${it.y + 40}" font-size="11" fill="#776f63">${x(String(sub).slice(0, 34))}</text>
+      <text x="${it.x + 12}" y="${it.y + 22}" font-size="13" font-weight="600">${fam.main === n ? "🏠 " : ""}${x(nameOf(n).slice(0, 30))}</text><text x="${it.x + 12}" y="${it.y + 40}" font-size="11" fill="#776f63">${x(String(sub).slice(0, 34))}</text>
       ${extra ? `<text x="${it.x + 12}" y="${it.y + 58}" font-size="11" fill="#1f7a5c">${x(extra.slice(0, 34))}</text>` : ""}</g>`;
   }).join("");
   const lines = L.lines.filter(l => l.to.p && l.from.p).map(l => `<path d="${linePath(l)}" fill="none" stroke="#a59d90" stroke-width="1.5"${l.kind === "partner" ? ' stroke-dasharray="4 3"' : ""}/>`).join("");
