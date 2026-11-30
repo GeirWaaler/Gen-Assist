@@ -179,6 +179,9 @@ Agreed 30 Nov 2026 ("Wait – collect it"). A first build is parked on the branc
 13. **Life story + consistency check**: each person's events in order with ages; a checker for impossible or suspicious dates.
 14. **Fan chart + research to-dos** per person (Obsidian tasks in the note), gathered on Home and in the AI start prompt.
 15. **The main person's card stands out** (30 Nov 2026, not in the parked build): a 🏠 house before the name and its own gold colouring (background and thicker border), in every tree view.
+16. **Shared matches, with an "in the tree?" marker** (30 Nov 2026): each DNA match holds its shared matches (`sharedMatches`: links to vault notes or plain names with cM), entered in the panel or via Claude's update file. A **Shared matches** tab on the DNA matches page shows, for a chosen match, everyone shared, each marked 🌳 in the tree (connected to the main person) / 🧩 loose (in the vault, not connected) / ➕ not in the vault, with the people they share with each other highlighted (triangulation). The same markers on every person on the DNA pages.
+17. **AutoClusters** tab on the DNA matches page (30 Nov 2026), like MyHeritage: matches in a cM range (default 20–400) grouped by shared matches into a coloured grid; each cluster lists members with in-tree markers and their common ancestors where members are placed; one click saves the cluster numbers onto the matches (replaces §13's "later" item).
+18. **About › Roadmap** in the app (30 Nov 2026), as in Horizons: the approved roadmap in plain language, copied from `docs/roadmap.md` when the app is built.
 
 Also, only if performance becomes a problem with very large trees:
 - **Focus setting:** the app works with the relevant people only (the main person's ancestors a chosen number of generations back, their descendants, the DNA matches and the loose segments); everyone else stays in the vault, untouched, but out of the lists and calculations.
