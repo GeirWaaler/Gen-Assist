@@ -178,6 +178,7 @@ Agreed 30 Nov 2026 ("Wait – collect it"). A first build is parked on the branc
 12. **Colour groups** for matches (Leeds-style dots/tags), named in the case note, usable as filters.
 13. **Life story + consistency check**: each person's events in order with ages; a checker for impossible or suspicious dates.
 14. **Fan chart + research to-dos** per person (Obsidian tasks in the note), gathered on Home and in the AI start prompt.
+15. **The main person's card stands out** (30 Nov 2026, not in the parked build): a 🏠 house before the name and its own gold colouring (background and thicker border), in every tree view.
 
 Also, only if performance becomes a problem with very large trees:
 - **Focus setting:** the app works with the relevant people only (the main person's ancestors a chosen number of generations back, their descendants, the DNA matches and the loose segments); everyone else stays in the vault, untouched, but out of the lists and calculations.
