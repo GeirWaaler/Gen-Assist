@@ -163,7 +163,23 @@ A separate Claude Project with standing instructions, so every chat knows how Ge
 
 ## 14. Agreed, waiting to be built
 
-Only if performance becomes a problem with very large trees (agreed 29 Nov 2026):
+Agreed 30 Nov 2026 ("Wait – collect it"). A first build is parked on the branch `wip-0.5` – not released, not in a pull request:
+1. **Home page** at the top of the menu: counts for the case (people, each side, DNA matches placed/total, connectors, loose segments and threads, emigrants, generations per side, missing information, possible date errors, not yet on Ancestry, open to-dos, last backup), plus open to-dos and the latest log.
+2. **Every tree fills the available space** – fitted on opening, view change, new starting person and window resize.
+3. **⌂ home button** in the tree: straight back to the main person.
+4. **Pill filters with counts at the top of the tree** (Main, Paternal, Maternal, Both sides, DNA match, Connector, Loose thread, Emigrated, Same person), replacing the legend and the Filter menu.
+5. **Recent people in the left-hand menu** (menu ~65 %, recent people below), as in Horizons.
+6. **Card or list view** on People, Loose segments and Not yet on Ancestry.
+7. **Created dates** on person notes; earlier imports show the import date.
+8. **Loose-segment cards**: DNA matches, when added, where from (GEDCOM import = lost connection / added here = under investigation), status (being investigated / not looked at).
+9. **Explore**: browse every note by kind (persons, sources, cases, log entries), cards or list, and read any note.
+10. **Search shows the number of hits first**, with pills on each hit.
+11. **DNA matches page** (Ancestry's match list): cM, segments, relationship, company, cluster, side, placed or not, common ancestors, fit.
+12. **Colour groups** for matches (Leeds-style dots/tags), named in the case note, usable as filters.
+13. **Life story + consistency check**: each person's events in order with ages; a checker for impossible or suspicious dates.
+14. **Fan chart + research to-dos** per person (Obsidian tasks in the note), gathered on Home and in the AI start prompt.
+
+Also, only if performance becomes a problem with very large trees:
 - **Focus setting:** the app works with the relevant people only (the main person's ancestors a chosen number of generations back, their descendants, the DNA matches and the loose segments); everyone else stays in the vault, untouched, but out of the lists and calculations.
 - **Lighter re-read:** a small index file, so the 5-minute check only reads notes that have changed (today a check of 17,000 notes takes about 5 seconds in the background).
 

@@ -2,7 +2,7 @@
 
 - Owner: Geir Waaler. Purpose: a personal tool for genealogy research, mainly unknown fathers of births about 100 years ago (Norwegian sources: Digitalarkivet, church books, censuses, farm names; DNA on MyHeritage and Ancestry). Users are not developers – explain changes in plain language. UI text in English.
 - **Read `DESIGN.md` first.** It holds everything agreed with Geir. Keep it current when a decision changes.
-- **Ask before building.** When Geir and Claude agree a new feature or a fix, ask "Build it now" or "Wait – collect it" (clickable choices), listing everything on the waiting list. Ask one question at a time.
+- **Ask before building – always.** When Geir and Claude agree a new feature or a fix, ask "Build it now" or "Wait – collect it" (clickable choices), listing everything on the waiting list. Start building only after he has explicitly chosen "Build it now" – an answer with a question or extra ideas is not a yes. Ask one question at a time.
 
 ## How it's built
 
