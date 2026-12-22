@@ -19,7 +19,8 @@ build.py        builds Genesis.html from src/
 tests/          browser tests and a fictional sample GEDCOM
 DESIGN.md       everything agreed about what the app does
 CHANGELOG.md    what changed in each version
-docs/           roadmap.md, copilot-recap.md (overview for Copilot, who prepares the prompts)
+docs/           roadmap.md, patterns.md (what Genesis sees that an Ancestry tree can't),
+                copilot-recap.md (overview for Copilot, who prepares the prompts)
 ```
 
 `python3 build.py && python3 tests/test_app.py --shots`
