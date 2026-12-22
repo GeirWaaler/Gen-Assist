@@ -163,7 +163,10 @@ A separate Claude Project with standing instructions, so every chat knows how Ge
 
 ## 14. Agreed, waiting to be built
 
-Nothing at the moment.
+Both bring DNA matches in without typing, and §23 (matching against an existing person) is part of both. Build order not yet decided.
+
+1. **Paste matches** (22 Dec 2026): a box where a match list copied from MyHeritage or Ancestry is pasted; the rows are parsed into name, cM, estimated relationship and whatever else the text holds, shown as a preview, and written only after Geir accepts – like the GEDCOM import. Needs no AI. Geir to paste a real sample first, so the parser is written against the actual text.
+2. **The round trip with Claude** (§8, agreed in principle from the start; put on the waiting list 22 Dec 2026): case brief out, update file in, with a review screen (every change on its own line with Claude's reason and certainty, accept or reject each), an **Unsettled** list for what is left undecided, and a log entry per import.
 
 Only if performance becomes a problem with very large trees:
 - **Focus setting:** the app works with the relevant people only (the main person's ancestors a chosen number of generations back, their descendants, the DNA matches and the loose segments); everyone else stays in the vault, untouched, but out of the lists and calculations.
@@ -247,3 +250,21 @@ Agreed after an evaluation of the value for the research purpose. The **Born in�
 - Clicking a pill filters exactly like the other pills: OR with the rest, and *Dim the rest* / *Hide the rest* applies. **Clear** clears them too. The chosen places are not remembered between sessions – only the toggle is.
 - The level follows the **Colour** setting: birth parish, or county when Colour is *by birth county*.
 - Limits accepted: places come from free text in the GEDCOM, so odd spellings make their own pill; **No place** makes the gaps visible rather than hiding them; place narrows candidates, the DNA still decides.
+
+## 23. Is this person already in the vault? (agreed 22 Dec 2026, waiting)
+
+Geir often adds people who are already there, so every import of a DNA match checks first. Part of both items in §14, and the first real piece of the duplicates/merging item in §10.
+
+**Finding the person**
+1. Same `dnaCompany` + `dnaUsername` → the same person, no question asked.
+2. Same name + same birth year → preselected, still shown (as the GEDCOM import already treats it).
+3. Same name, no birth year or a different one → shown as a candidate with birth place and parents, for Geir to judge. The common case: most matches come with a display name and no birth year.
+4. Nothing similar → a new person.
+
+*Not the same person* is always available and creates a new one. Once a match is confirmed, the username is written onto that person, so the next time it is case 1.
+
+**Storing the new information on the person chosen**
+- Empty fields fill in (cM, segments, estimated relationship, company, username, cluster).
+- A field that already holds a value is never overwritten silently: *existing → new* is shown and Geir chooses; the default is to keep what is there.
+- `sharedMatches` and `groups` are added to, never replaced – each screenshot shows only part of the list.
+- Every accepted change writes a log entry in the case note.
