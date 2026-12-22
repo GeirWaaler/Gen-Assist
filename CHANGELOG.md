@@ -1,5 +1,18 @@
 # Changelog
 
+### Genesis 0.9 – birth place as filter pills · 2026-12-22
+
+- **📍 Places** in the pill bar gives each of the commonest birth places its own pill, with a count. Click one to filter the tree on it, exactly like the other pills – *Dim the rest* and *Hide the rest* both apply.
+- **The counts follow the other filters.** Click **🧬 DNA match** first and the place pills then count only the matches, so they tell you which parishes your matches' families come from.
+- **No place** is a pill of its own, counting the people with no birth place written down, so it is always clear how much of the picture is missing.
+- The pills follow the **Colour** setting – by parish or by county. Only the ten commonest places get a pill; the **Born in…** box still finds the rest.
+
+**Try:**
+- [ ] In the tree, click **📍 Places** – a pill per birth place, with counts <!-- show: #placesToggle; tab: tree -->
+- [ ] Click a place pill – everyone born elsewhere is dimmed, or hidden if you choose *Hide the rest* <!-- show: #pillBar; tab: tree -->
+- [ ] Click **🧬 DNA match** first, then look at the place pills – those are the parishes your matches come from <!-- show: #pillBar; tab: tree -->
+- [ ] Check the **No place** pill – that many people can't be judged on place at all <!-- show: #pillBar; tab: tree -->
+
 ### Genesis 0.8 – a built-in guide, a tour and test steps · 2026-12-22
 
 - **A ? button in the top right** tells you what the page you're on is for and what you can do there. The **?** key opens it too.

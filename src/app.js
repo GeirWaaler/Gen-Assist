@@ -4,13 +4,13 @@ const saved = (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY
 const state = {
   page: "home", mode: "pedigree", gens: saved.gens || 5, depth: saved.depth || 4, top: "", root: "", sel: "",
   folded: new Set(), foldedUp: new Set(), hideSibs: new Set(), view: { x: 20, y: 20, k: 1 }, dirty: false, bounds: null, layout: null,
-  filters: { main: false, pat: false, mat: false, both: false, dna: false, conn: false, thread: false, emig: false, dup: false, groups: new Set(), place: "" },
-  filterMode: saved.filterMode || "dim", colourBy: saved.colourBy || "side", views: saved.views || {},
+  filters: { main: false, pat: false, mat: false, both: false, dna: false, conn: false, thread: false, emig: false, dup: false, groups: new Set(), places: new Set(), place: "" },
+  filterMode: saved.filterMode || "dim", colourBy: saved.colourBy || "side", showPlaces: !!saved.showPlaces, views: saved.views || {},
   link: null, segment: null, recent: [],
 };
 const RESCAN_MS = 5 * 60 * 1000;     /* the vault is read again every 5 minutes (changes made in Obsidian) */
 let busy = false;
-function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ gens: state.gens, depth: state.depth, filterMode: state.filterMode, colourBy: state.colourBy, views: state.views })); } catch {} }
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ gens: state.gens, depth: state.depth, filterMode: state.filterMode, colourBy: state.colourBy, showPlaces: state.showPlaces, views: state.views })); } catch {} }
 
 function show(id, on) { $(id).hidden = !on; }
 const PAGES = ["home", "tree", "people", "dna", "explore", "case", "loose", "missing", "ancestry", "about", "settings"];
@@ -206,9 +206,23 @@ function renderPillBar() {
   $("pillBar").innerHTML = (state.colourBy !== "side" ? `<span class="muted" style="font-size:.8rem">Colours: same colour = born in the same ${state.colourBy === "county" ? "county" : "parish"} ·</span> ` : "")
     + PILLS.map(([k, label, cls, title]) => `<button class="fpill ${cls}${f[k] ? " on" : ""}" data-pf="${k}" title="${esc(title)} – click to show only these${["pat", "mat", "dna", "conn", "thread"].includes(k) ? `  [${["pat", "mat", "dna", "conn", "thread"].indexOf(k) + 1}]` : ""}" aria-pressed="${!!f[k]}">${k === "dna" ? "🧬 " : k === "emig" ? "✈ " : k === "dup" ? "↺ " : ""}${label} <b>${(c[k] || 0).toLocaleString()}</b></button>`).join("")
     + Object.keys(g).sort().map(x => `<button class="fpill grp${f.groups.has(x) ? " on" : ""}" data-pg="${x}" title="Colour group ${esc(groupTitle(x))}" aria-pressed="${f.groups.has(x)}"><span class="gdot" style="background:${GROUP_COLOURS[x]}"></span>${esc(labels[x] || x)} <b>${g[x]}</b></button>`).join("")
+    + `<button class="fpill plc${state.showPlaces ? " on" : ""}" id="placesToggle" aria-pressed="${state.showPlaces}" title="Show a pill for each of the commonest birth places among the people these filters keep – click one to filter on it">📍 Places</button>`
+    + (state.showPlaces ? placePillsHtml() : "")
     + `<span class="bar-sep"></span><div class="seg" id="filterMode"><button data-fm="dim" aria-pressed="${state.filterMode === "dim"}" title="Others are faded out">Dim the rest</button><button data-fm="hide" aria-pressed="${state.filterMode === "hide"}" title="Others are left out of the tree  [H]">Hide the rest</button></div>
       <input id="filterPlace" value="${esc(f.place)}" placeholder="Born in…" title="Show only people born in a place, parish or county" style="width:120px">
       ${filterKeep() ? `<button class="lnk" id="filterClear">Clear</button>` : ""}`;
+}
+
+/* the birth-place pills (0.9) */
+function placePillsHtml() {
+  const { top, none, total, places } = placeCounts(), f = state.filters;
+  if (!total) return "";
+  const lvl = placeLevel();
+  const pill = (key, label, n, title) => `<button class="fpill plc${f.places.has(key) ? " on" : ""}" data-pp="${esc(key)}" aria-pressed="${f.places.has(key)}" title="${esc(title)}"><span class="gdot" style="background:${key === NO_PLACE ? "#c9c2b6" : placeColour(key)}"></span>${esc(label)} <b>${n.toLocaleString()}</b></button>`;
+  return `<span class="bar-sep"></span><span class="muted" style="font-size:.8rem">Born in (${lvl}):</span>`
+    + top.map(([k, n]) => pill(k, k, n, `${n} of these ${total} people were born in ${k} – click to show only them`)).join("")
+    + (none ? pill(NO_PLACE, "No place", none, `${none} of these ${total} people have no birth ${lvl} written down – the pills can't say anything about them`) : "")
+    + (places > top.length ? `<span class="muted" style="font-size:.8rem" title="Only the ${PLACE_PILLS} commonest are shown – use the Born in… box for the rest">+${places - top.length} more – use Born in…</span>` : "");
 }
 
 /* the "From" list in the family view: the main person's ancestors, nearest first */
@@ -796,8 +810,10 @@ $("pillBar").addEventListener("click", e => {
   const pf = e.target.closest("[data-pf]"), pg = e.target.closest("[data-pg]"), fm = e.target.closest("[data-fm]");
   if (pf) { state.filters[pf.dataset.pf] = !state.filters[pf.dataset.pf]; state.refit = state.filterMode === "hide"; render(); }
   else if (pg) { toggle(state.filters.groups, pg.dataset.pg); state.refit = state.filterMode === "hide"; render(); }
+  else if (e.target.closest("#placesToggle")) { state.showPlaces = !state.showPlaces; if (!state.showPlaces) state.filters.places.clear(); saveSettings(); state.refit = true; render(); }
+  else if (e.target.closest("[data-pp]")) { toggle(state.filters.places, e.target.closest("[data-pp]").dataset.pp); state.refit = state.filterMode === "hide"; render(); }
   else if (fm) { state.filterMode = fm.dataset.fm; saveSettings(); state.refit = true; render(); }
-  else if (e.target.id === "filterClear") { for (const [k] of PILLS) state.filters[k] = false; state.filters.groups.clear(); state.filters.place = ""; state.refit = true; render(); }
+  else if (e.target.id === "filterClear") { for (const [k] of PILLS) state.filters[k] = false; state.filters.groups.clear(); state.filters.places.clear(); state.filters.place = ""; state.refit = true; render(); }
 });
 $("pillBar").addEventListener("input", e => { if (e.target.id !== "filterPlace") return; state.filters.place = e.target.value; clearTimeout(state.placeT); state.placeT = setTimeout(() => { render(); const i = $("filterPlace"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 300); });
 $("homeBtn").addEventListener("click", goHome);

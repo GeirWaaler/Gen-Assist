@@ -184,6 +184,7 @@ nav#menu { padding: 0; gap: 0; }
 .fpill.main { background: var(--gold); color: #fff; } .fpill.pat { background: var(--pat); color: #fff; } .fpill.mat { background: var(--mat); color: #fff; } .fpill.both { background: var(--both); color: #fff; }
 .fpill.dna { background: var(--dna); color: #fff; } .fpill.link { background: var(--dna-soft); color: var(--dna); } .fpill.thread { background: var(--warn-soft); color: var(--warn); }
 .fpill.emig { background: #e4e8ef; color: #44536b; } .fpill.dup { background: #efe3c8; color: #7a5a12; } .fpill.grp { background: var(--surface); border-color: var(--border); color: var(--text); }
+.fpill.plc { background: var(--surface); border-color: var(--border); color: var(--text); }
 .gdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 3px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
 .gdots { display: inline-flex; align-items: center; }
 .gpill { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 2px 9px; font-size: .8rem; cursor: pointer; margin: 2px 2px 2px 0; }
@@ -215,7 +216,7 @@ table.acgrid th { font-weight: 400; font-size: .72rem; text-align: right; paddin
 body.full header, body.full nav#menu, body.full footer, body.full #status, body.full #readWarn, body.full aside#panel { display: none !important; }
 </style>
 </head>
-<body data-version="0.8">
+<body data-version="0.9">
 <template id="roadmapTpl"><p>Genesis gathers a case in one place: the family tree, the DNA matches, the loose threads and the research notes, kept in a folder of Markdown notes that Obsidian can open too. Claude helps with the thinking through files you hand over yourself – the app never sends anything anywhere.</p>
 <h3>Built</h3>
 <ul>
@@ -231,6 +232,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 <li><b>0.7</b> – gender icons on the tree cards: blue for men, rust for women, grey when the sex isn't known.</li>
 <li><b>0.7.1</b> – fixed: a vault is always read in full; notes that can't be read are named, with Try again, and you're warned if far fewer notes turn up than last time.</li>
 <li><b>0.8</b> – a built-in guide: a <b>?</b> on every page, a guided tour of the whole app from Settings, and the release's test steps as a tick list with <i>Show me</i>.</li>
+<li><b>0.9</b> – birth place as filter pills: each of the commonest birth places gets a pill with a count, counted over whatever the other filters keep, with a <i>No place</i> pill for the gaps.</li>
 </ul>
 <h3>Agreed, waiting to be built</h3>
 <p>Nothing at the moment.</p>
@@ -245,7 +247,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 <li>Sources as their own notes, the DNA canvas, the duplicates list and merging, GEDCOM export.</li>
 </ul></template>
 <header>
-  <div class="brand"><span class="logo" title="Genesis"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="1" y="1" width="118" height="118" rx="24" fill="#fbf4e2" stroke="#b8860b" stroke-width="2"/><g transform="translate(0,12)" stroke="#fbf4e2" stroke-width="2"><path d="M14 84A46 46 0 0 1 27.5 51.5L38.8 62.8A30 30 0 0 0 30 84Z" fill="#7ea3cc"/><path d="M27.5 51.5A46 46 0 0 1 60 38L60 54A30 30 0 0 0 38.8 62.8Z" fill="#5a86b8"/><path d="M60 38A46 46 0 0 1 92.5 51.5L81.2 62.8A30 30 0 0 0 60 54Z" fill="#c97d86"/><path d="M92.5 51.5A46 46 0 0 1 106 84L90 84A30 30 0 0 0 81.2 62.8Z" fill="#d99aa2"/><path d="M30 84A30 30 0 0 1 60 54L60 70A14 14 0 0 0 46 84Z" fill="#3d6fa5"/><path d="M60 54A30 30 0 0 1 90 84L74 84A14 14 0 0 0 60 70Z" fill="#b5525c"/><path d="M46 84A14 14 0 0 1 74 84Z" fill="#b8860b"/></g></svg></span><b>Genesis</b><small>v0.8</small></div>
+  <div class="brand"><span class="logo" title="Genesis"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="1" y="1" width="118" height="118" rx="24" fill="#fbf4e2" stroke="#b8860b" stroke-width="2"/><g transform="translate(0,12)" stroke="#fbf4e2" stroke-width="2"><path d="M14 84A46 46 0 0 1 27.5 51.5L38.8 62.8A30 30 0 0 0 30 84Z" fill="#7ea3cc"/><path d="M27.5 51.5A46 46 0 0 1 60 38L60 54A30 30 0 0 0 38.8 62.8Z" fill="#5a86b8"/><path d="M60 38A46 46 0 0 1 92.5 51.5L81.2 62.8A30 30 0 0 0 60 54Z" fill="#c97d86"/><path d="M92.5 51.5A46 46 0 0 1 106 84L90 84A30 30 0 0 0 81.2 62.8Z" fill="#d99aa2"/><path d="M30 84A30 30 0 0 1 60 54L60 70A14 14 0 0 0 46 84Z" fill="#3d6fa5"/><path d="M60 54A30 30 0 0 1 90 84L74 84A14 14 0 0 0 60 70Z" fill="#b5525c"/><path d="M46 84A14 14 0 0 1 74 84Z" fill="#b8860b"/></g></svg></span><b>Genesis</b><small>v0.9</small></div>
   <div class="grow"></div>
   <div class="searchbox" id="searchBox" hidden>
     <input type="search" id="search" placeholder="Find a person…  /" autocomplete="off" title="Find a person by name – shows how many match, press / to jump here">
@@ -338,7 +340,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <section class="view" id="settingsView" hidden><div class="pad" id="settingsBody"></div></section>
   <aside id="panel" hidden></aside>
 </main>
-<footer>Genesis v0.8 · 2026-12-22 · data stays in your vault folder; nothing is sent anywhere.</footer>
+<footer>Genesis v0.9 · 2026-12-22 · data stays in your vault folder; nothing is sent anywhere.</footer>
 <div id="ctxMenu" hidden></div>
 
 <dialog id="setupDlg"><form class="dlg" method="dialog" id="setupForm">
@@ -353,7 +355,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 <dialog id="importDlg"><div class="dlg" id="importBody"></div></dialog>
 <dialog id="pickDlg"><div class="dlg" id="pickBody"></div></dialog>
 
-<script>const TRY_RELEASES = [{"version": "0.8", "title": "a built-in guide, a tour and test steps", "steps": [{"html": "Click the \u003cb>?\u003c/b> in the top right – it explains the page you're on", "show": "#helpBtn", "tab": ""}, {"html": "Open Settings › Guide › \u003ci>Take the tour\u003c/i> and click through a few steps", "show": "#guideBox", "tab": "settings"}, {"html": "In \u003ci>Test this release\u003c/i>, click \u003cb>Show me\u003c/b> on a step – the right page opens and the right thing lights up", "show": "#testBox", "tab": "settings"}, {"html": "Tick a step off, leave Settings and come back – the tick is still there", "show": "#testList", "tab": "settings"}]}, {"version": "0.7.1", "title": "the whole vault is read, even when some notes can't be", "steps": [{"html": "Open your vault – the person count in the top right matches the vault (about 17,000)", "show": "", "tab": ""}, {"html": "If a red \u003ci>couldn't be read\u003c/i> warning shows, follow its advice and click Try again – the warning goes once the notes can be read", "show": "", "tab": ""}]}, {"version": "0.7", "title": "gender icons on the tree cards", "steps": [{"html": "Open the tree – men, women and people with unknown sex can be told apart at a glance", "show": "", "tab": ""}, {"html": "Picture ▾ › Save as picture – the icons are in the saved picture too", "show": "", "tab": ""}]}, {"version": "0.6", "title": "new name and a logo", "steps": [{"html": "Open Genesis.html instead of GenAssist.html – your vault opens as before", "show": "", "tab": ""}, {"html": "Look at the browser tab – it shows the fan-chart icon and the name Genesis", "show": "", "tab": ""}, {"html": "Open the app – it starts on Home with the case's counts", "show": "", "tab": ""}, {"html": "In the tree, click a pill on top (e.g. Maternal) – only that side stays clear; ⌂ brings you back to the 🏠 main person", "show": "", "tab": ""}, {"html": "On a DNA match, add shared matches in the panel, then open DNA matches › Shared matches – each one is marked in the tree, loose or not in the vault", "show": "", "tab": ""}, {"html": "Open DNA matches › AutoClusters – matches that share with each other form coloured blocks", "show": "", "tab": ""}, {"html": "Open About › The workflow – the seven steps of a case", "show": "", "tab": ""}, {"html": "Reload the page – you should see \u003ci>Read x of N notes\u003c/i> counting up, then the tree", "show": "", "tab": ""}, {"html": "When the browser asks for access to the folder, choose \u003cb>Allow on every visit\u003c/b> – the next time it opens with no click at all", "show": "", "tab": ""}, {"html": "Right-click a cousin in the Family view and choose View in tree – the tree is redrawn around them, still in the Family view", "show": "", "tab": ""}, {"html": "Right-click a DNA match and choose Find relationship to the main person, then Show the link – only the line between them is left", "show": "", "tab": ""}, {"html": "Open Filter ▾, tick DNA matches and choose Hide the rest – only the matches and the line to them remain", "show": "", "tab": ""}, {"html": "Choose Colour › by birth parish – people from the same parish share a colour", "show": "", "tab": ""}, {"html": "Open Settings and press Back up now – a zip appears in the vault's Backups folder", "show": "", "tab": ""}, {"html": "Add a missing parent in the tree, then open the Case page – the person is under \u003ci>Not yet on Ancestry\u003c/i> as new, and the child as changed", "show": "", "tab": ""}, {"html": "Enter them on Ancestry, then press ✓ Added to Ancestry – they leave the list", "show": "", "tab": ""}, {"html": "Press \u003cb>Start AI session\u003c/b> and paste into a new Claude chat – Claude should answer in Norwegian and ask where to start", "show": "", "tab": ""}, {"html": "Open an empty folder and press \"Not now\" at the case setup – the folders Persons, Sources and Log are there", "show": "", "tab": ""}, {"html": "In a case vault, delete the Sources folder and open the vault again – the folder is back, and the app says so", "show": "", "tab": ""}, {"html": "Open an empty folder and set up a case – you should see the case created", "show": "", "tab": ""}, {"html": "Import a GEDCOM file exported from Ancestry or MyHeritage – check the preview, then import", "show": "", "tab": ""}, {"html": "Choose the main person – the tree is drawn with paternal (blue) and maternal (red) sides", "show": "", "tab": ""}, {"html": "Switch to Family and pick an ancestor under \"From\" – cousins and their children appear", "show": "", "tab": ""}, {"html": "Click a DNA match, enter shared cM and save – the card shows the cM, and the people between you are marked Connector", "show": "", "tab": ""}]}];</script>
+<script>const TRY_RELEASES = [{"version": "0.9", "title": "birth place as filter pills", "steps": [{"html": "In the tree, click \u003cb>📍 Places\u003c/b> – a pill per birth place, with counts", "show": "#placesToggle", "tab": "tree"}, {"html": "Click a place pill – everyone born elsewhere is dimmed, or hidden if you choose \u003ci>Hide the rest\u003c/i>", "show": "#pillBar", "tab": "tree"}, {"html": "Click \u003cb>🧬 DNA match\u003c/b> first, then look at the place pills – those are the parishes your matches come from", "show": "#pillBar", "tab": "tree"}, {"html": "Check the \u003cb>No place\u003c/b> pill – that many people can't be judged on place at all", "show": "#pillBar", "tab": "tree"}]}, {"version": "0.8", "title": "a built-in guide, a tour and test steps", "steps": [{"html": "Click the \u003cb>?\u003c/b> in the top right – it explains the page you're on", "show": "#helpBtn", "tab": ""}, {"html": "Open Settings › Guide › \u003ci>Take the tour\u003c/i> and click through a few steps", "show": "#guideBox", "tab": "settings"}, {"html": "In \u003ci>Test this release\u003c/i>, click \u003cb>Show me\u003c/b> on a step – the right page opens and the right thing lights up", "show": "#testBox", "tab": "settings"}, {"html": "Tick a step off, leave Settings and come back – the tick is still there", "show": "#testList", "tab": "settings"}]}, {"version": "0.7.1", "title": "the whole vault is read, even when some notes can't be", "steps": [{"html": "Open your vault – the person count in the top right matches the vault (about 17,000)", "show": "", "tab": ""}, {"html": "If a red \u003ci>couldn't be read\u003c/i> warning shows, follow its advice and click Try again – the warning goes once the notes can be read", "show": "", "tab": ""}]}, {"version": "0.7", "title": "gender icons on the tree cards", "steps": [{"html": "Open the tree – men, women and people with unknown sex can be told apart at a glance", "show": "", "tab": ""}, {"html": "Picture ▾ › Save as picture – the icons are in the saved picture too", "show": "", "tab": ""}]}, {"version": "0.6", "title": "new name and a logo", "steps": [{"html": "Open Genesis.html instead of GenAssist.html – your vault opens as before", "show": "", "tab": ""}, {"html": "Look at the browser tab – it shows the fan-chart icon and the name Genesis", "show": "", "tab": ""}, {"html": "Open the app – it starts on Home with the case's counts", "show": "", "tab": ""}, {"html": "In the tree, click a pill on top (e.g. Maternal) – only that side stays clear; ⌂ brings you back to the 🏠 main person", "show": "", "tab": ""}, {"html": "On a DNA match, add shared matches in the panel, then open DNA matches › Shared matches – each one is marked in the tree, loose or not in the vault", "show": "", "tab": ""}, {"html": "Open DNA matches › AutoClusters – matches that share with each other form coloured blocks", "show": "", "tab": ""}, {"html": "Open About › The workflow – the seven steps of a case", "show": "", "tab": ""}, {"html": "Reload the page – you should see \u003ci>Read x of N notes\u003c/i> counting up, then the tree", "show": "", "tab": ""}, {"html": "When the browser asks for access to the folder, choose \u003cb>Allow on every visit\u003c/b> – the next time it opens with no click at all", "show": "", "tab": ""}, {"html": "Right-click a cousin in the Family view and choose View in tree – the tree is redrawn around them, still in the Family view", "show": "", "tab": ""}, {"html": "Right-click a DNA match and choose Find relationship to the main person, then Show the link – only the line between them is left", "show": "", "tab": ""}, {"html": "Open Filter ▾, tick DNA matches and choose Hide the rest – only the matches and the line to them remain", "show": "", "tab": ""}, {"html": "Choose Colour › by birth parish – people from the same parish share a colour", "show": "", "tab": ""}, {"html": "Open Settings and press Back up now – a zip appears in the vault's Backups folder", "show": "", "tab": ""}, {"html": "Add a missing parent in the tree, then open the Case page – the person is under \u003ci>Not yet on Ancestry\u003c/i> as new, and the child as changed", "show": "", "tab": ""}, {"html": "Enter them on Ancestry, then press ✓ Added to Ancestry – they leave the list", "show": "", "tab": ""}, {"html": "Press \u003cb>Start AI session\u003c/b> and paste into a new Claude chat – Claude should answer in Norwegian and ask where to start", "show": "", "tab": ""}, {"html": "Open an empty folder and press \"Not now\" at the case setup – the folders Persons, Sources and Log are there", "show": "", "tab": ""}, {"html": "In a case vault, delete the Sources folder and open the vault again – the folder is back, and the app says so", "show": "", "tab": ""}, {"html": "Open an empty folder and set up a case – you should see the case created", "show": "", "tab": ""}, {"html": "Import a GEDCOM file exported from Ancestry or MyHeritage – check the preview, then import", "show": "", "tab": ""}, {"html": "Choose the main person – the tree is drawn with paternal (blue) and maternal (red) sides", "show": "", "tab": ""}, {"html": "Switch to Family and pick an ancestor under \"From\" – cousins and their children appear", "show": "", "tab": ""}, {"html": "Click a DNA match, enter shared cM and save – the card shows the cM, and the people between you are marked Connector", "show": "", "tab": ""}]}];</script>
 <script>
 /* ===== util.js ===== */
 /* ---------------------------------------------------------------- small helpers */
@@ -984,12 +986,36 @@ function pillCounts() {
     return { c, g };
   });
 }
-function filterKeep() {
+/* Birth place as pills (0.9): the commonest birth places among the people the other filters keep,
+   so "DNA match + Places" shows which parishes the matches' families come from. NO_PLACE is its own
+   pill, so it's always clear how much of the picture is missing. */
+const NO_PLACE = "\u2205";          /* the "no place" pill's key – a printable character, because a NUL is rewritten inside an HTML attribute */
+const PLACE_PILLS = 10;
+function placeLevel() { return state.colourBy === "county" ? "county" : "parish"; }
+function placeOf(n) {
+  return placeLevel() === "county" ? String(n.props.birthCounty || "").trim()
+    : String(n.props.birthParish || n.props.birthPlace || "").trim();
+}
+/* the people the pills are counted over: what the other filters keep, or everyone */
+function placeBase() { return filterKeep(true) || notesOf("person"); }
+function placeCounts() {
+  const f = state.filters;
+  const key = "places|" + placeLevel() + "|" + PILLS.map(([k]) => f[k] ? k : "").join("") + "|" + [...f.groups].sort().join(",") + "|" + f.place.trim().toLowerCase();
+  return cached(key, () => {
+    const c = new Map(); let none = 0, total = 0;
+    for (const p of placeBase()) { total++; const k = placeOf(p); if (!k) { none++; continue; } c.set(k, (c.get(k) || 0) + 1); }
+    const top = [...c].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, PLACE_PILLS);
+    return { top, none, total, places: c.size };
+  });
+}
+function filterKeep(skipPlaces) {
   const f = state.filters, on = PILLS.map(([k]) => k).filter(k => f[k]), q = f.place.trim().toLowerCase();
-  if (!on.length && !f.groups.size && !q) return null;
+  const pl = skipPlaces ? null : f.places;
+  if (!on.length && !f.groups.size && !q && !(pl && pl.size)) return null;
   const keep = new Set(), main = mainPerson();
   for (const p of notesOf("person")) {
     if (on.some(k => pillTest(k, p) || (k === "dna" && fam.connector.has(p.path))) || groupsOf(p).some(g => f.groups.has(g))
+      || (pl && pl.size && pl.has(placeOf(p) || NO_PLACE))
       || (q && `${p.props.birthPlace || ""} ${p.props.birthParish || ""} ${p.props.birthCounty || ""} ${p.props.birthFarm || ""}`.toLowerCase().includes(q))) keep.add(p);
   }
   if (main) keep.add(main);
@@ -1728,6 +1754,7 @@ const HELP = {
     <ul><li>Click a card to open the person; right-click it for more.</li>
     <li>The <b>pills</b> on top filter the tree – click one to pick out a side, the DNA matches or a colour group.</li>
     <li><b>Colour</b> can shade the cards by birth parish or county, to spot lineages from the same area.</li>
+    <li><b>📍 Places</b> adds a pill for each of the commonest birth places among the people the other filters keep – so <b>DNA match</b> plus <b>Places</b> shows which parishes your matches' families come from. <b>No place</b> counts the people with nothing written down, so you can see how much of the picture is missing. Only the ten commonest get a pill; use <b>Born in…</b> for the rest.</li>
     <li><b>⌂</b> goes back to the 🏠 main person; <b>Fit</b> puts the whole tree on screen.</li>
     <li>Drag to pan, Ctrl+scroll to zoom, like an Obsidian canvas.</li>
     <li><b>Picture ▾</b> saves the tree as it looks now, or prints it.</li></ul>`],
@@ -1761,6 +1788,7 @@ const TOUR = [
   ["tree", "#modeSeg", "Three views of the tree", "<b>Ancestors</b> shows direct ancestors fanning out to the right. <b>Family</b> shows a whole family below someone, siblings and children included. <b>Fan</b> draws the ancestors in a half circle."],
   ["tree", "#pillBar", "The pills filter the tree", "Each pill counts the people it covers – a side, the DNA matches, the connectors between them, a loose thread, or one of your colour groups. Click one and the rest is dimmed or hidden."],
   ["tree", "#homeBtn", "Back to the main person", "The main person has a 🏠 on a gold card. Wherever you have wandered, this button (or the Home key) draws the tree around them again."],
+  ["tree", "#placesToggle", "Places as pills", "Turn this on and each of the commonest birth places gets its own pill, with a count. The counts follow the other filters, so clicking <b>🧬 DNA match</b> first and then looking here tells you which parishes your matches come from – a question an Ancestry tree can't answer. <b>No place</b> shows how many people have nothing written down."],
   ["tree", "#colourBy", "Colour by birth place", "People moved very little a hundred years ago, so birth place is nearly as strong a signal as a surname. Shade the cards by parish or county and the same colour turning up in unrelated branches is worth a look."],
   ["tree", "#pictureBtn", "Save or print the tree", "Saves the tree exactly as it looks now, filters and all, as a picture to share, or prints it."],
   ["people", "#peopleBody", "People", "Everyone in the vault, as a list or cards. Click anyone to open them in the tree."],
@@ -2286,13 +2314,13 @@ const saved = (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY
 const state = {
   page: "home", mode: "pedigree", gens: saved.gens || 5, depth: saved.depth || 4, top: "", root: "", sel: "",
   folded: new Set(), foldedUp: new Set(), hideSibs: new Set(), view: { x: 20, y: 20, k: 1 }, dirty: false, bounds: null, layout: null,
-  filters: { main: false, pat: false, mat: false, both: false, dna: false, conn: false, thread: false, emig: false, dup: false, groups: new Set(), place: "" },
-  filterMode: saved.filterMode || "dim", colourBy: saved.colourBy || "side", views: saved.views || {},
+  filters: { main: false, pat: false, mat: false, both: false, dna: false, conn: false, thread: false, emig: false, dup: false, groups: new Set(), places: new Set(), place: "" },
+  filterMode: saved.filterMode || "dim", colourBy: saved.colourBy || "side", showPlaces: !!saved.showPlaces, views: saved.views || {},
   link: null, segment: null, recent: [],
 };
 const RESCAN_MS = 5 * 60 * 1000;     /* the vault is read again every 5 minutes (changes made in Obsidian) */
 let busy = false;
-function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ gens: state.gens, depth: state.depth, filterMode: state.filterMode, colourBy: state.colourBy, views: state.views })); } catch {} }
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ gens: state.gens, depth: state.depth, filterMode: state.filterMode, colourBy: state.colourBy, showPlaces: state.showPlaces, views: state.views })); } catch {} }
 
 function show(id, on) { $(id).hidden = !on; }
 const PAGES = ["home", "tree", "people", "dna", "explore", "case", "loose", "missing", "ancestry", "about", "settings"];
@@ -2488,9 +2516,23 @@ function renderPillBar() {
   $("pillBar").innerHTML = (state.colourBy !== "side" ? `<span class="muted" style="font-size:.8rem">Colours: same colour = born in the same ${state.colourBy === "county" ? "county" : "parish"} ·</span> ` : "")
     + PILLS.map(([k, label, cls, title]) => `<button class="fpill ${cls}${f[k] ? " on" : ""}" data-pf="${k}" title="${esc(title)} – click to show only these${["pat", "mat", "dna", "conn", "thread"].includes(k) ? `  [${["pat", "mat", "dna", "conn", "thread"].indexOf(k) + 1}]` : ""}" aria-pressed="${!!f[k]}">${k === "dna" ? "🧬 " : k === "emig" ? "✈ " : k === "dup" ? "↺ " : ""}${label} <b>${(c[k] || 0).toLocaleString()}</b></button>`).join("")
     + Object.keys(g).sort().map(x => `<button class="fpill grp${f.groups.has(x) ? " on" : ""}" data-pg="${x}" title="Colour group ${esc(groupTitle(x))}" aria-pressed="${f.groups.has(x)}"><span class="gdot" style="background:${GROUP_COLOURS[x]}"></span>${esc(labels[x] || x)} <b>${g[x]}</b></button>`).join("")
+    + `<button class="fpill plc${state.showPlaces ? " on" : ""}" id="placesToggle" aria-pressed="${state.showPlaces}" title="Show a pill for each of the commonest birth places among the people these filters keep – click one to filter on it">📍 Places</button>`
+    + (state.showPlaces ? placePillsHtml() : "")
     + `<span class="bar-sep"></span><div class="seg" id="filterMode"><button data-fm="dim" aria-pressed="${state.filterMode === "dim"}" title="Others are faded out">Dim the rest</button><button data-fm="hide" aria-pressed="${state.filterMode === "hide"}" title="Others are left out of the tree  [H]">Hide the rest</button></div>
       <input id="filterPlace" value="${esc(f.place)}" placeholder="Born in…" title="Show only people born in a place, parish or county" style="width:120px">
       ${filterKeep() ? `<button class="lnk" id="filterClear">Clear</button>` : ""}`;
+}
+
+/* the birth-place pills (0.9) */
+function placePillsHtml() {
+  const { top, none, total, places } = placeCounts(), f = state.filters;
+  if (!total) return "";
+  const lvl = placeLevel();
+  const pill = (key, label, n, title) => `<button class="fpill plc${f.places.has(key) ? " on" : ""}" data-pp="${esc(key)}" aria-pressed="${f.places.has(key)}" title="${esc(title)}"><span class="gdot" style="background:${key === NO_PLACE ? "#c9c2b6" : placeColour(key)}"></span>${esc(label)} <b>${n.toLocaleString()}</b></button>`;
+  return `<span class="bar-sep"></span><span class="muted" style="font-size:.8rem">Born in (${lvl}):</span>`
+    + top.map(([k, n]) => pill(k, k, n, `${n} of these ${total} people were born in ${k} – click to show only them`)).join("")
+    + (none ? pill(NO_PLACE, "No place", none, `${none} of these ${total} people have no birth ${lvl} written down – the pills can't say anything about them`) : "")
+    + (places > top.length ? `<span class="muted" style="font-size:.8rem" title="Only the ${PLACE_PILLS} commonest are shown – use the Born in… box for the rest">+${places - top.length} more – use Born in…</span>` : "");
 }
 
 /* the "From" list in the family view: the main person's ancestors, nearest first */
@@ -3078,8 +3120,10 @@ $("pillBar").addEventListener("click", e => {
   const pf = e.target.closest("[data-pf]"), pg = e.target.closest("[data-pg]"), fm = e.target.closest("[data-fm]");
   if (pf) { state.filters[pf.dataset.pf] = !state.filters[pf.dataset.pf]; state.refit = state.filterMode === "hide"; render(); }
   else if (pg) { toggle(state.filters.groups, pg.dataset.pg); state.refit = state.filterMode === "hide"; render(); }
+  else if (e.target.closest("#placesToggle")) { state.showPlaces = !state.showPlaces; if (!state.showPlaces) state.filters.places.clear(); saveSettings(); state.refit = true; render(); }
+  else if (e.target.closest("[data-pp]")) { toggle(state.filters.places, e.target.closest("[data-pp]").dataset.pp); state.refit = state.filterMode === "hide"; render(); }
   else if (fm) { state.filterMode = fm.dataset.fm; saveSettings(); state.refit = true; render(); }
-  else if (e.target.id === "filterClear") { for (const [k] of PILLS) state.filters[k] = false; state.filters.groups.clear(); state.filters.place = ""; state.refit = true; render(); }
+  else if (e.target.id === "filterClear") { for (const [k] of PILLS) state.filters[k] = false; state.filters.groups.clear(); state.filters.places.clear(); state.filters.place = ""; state.refit = true; render(); }
 });
 $("pillBar").addEventListener("input", e => { if (e.target.id !== "filterPlace") return; state.filters.place = e.target.value; clearTimeout(state.placeT); state.placeT = setTimeout(() => { render(); const i = $("filterPlace"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 300); });
 $("homeBtn").addEventListener("click", goHome);

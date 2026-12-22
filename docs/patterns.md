@@ -1,6 +1,6 @@
 # What Genesis can see that an Ancestry tree can't
 
-*22 December 2026 · Genesis 0.7.1*
+*22 December 2026 · Genesis 0.9*
 
 An Ancestry tree answers one question well: **who descends from whom**. In a case with an unknown father, that is not the question. You are trying to work out **which family a group of DNA matches points to**, with no line on the tree joining them to your main person yet.
 
@@ -23,6 +23,8 @@ On Ancestry, an unconnected person is simply not in the tree, or is parked in so
 ## 2. Where people were born, as a colour
 
 The **places view** strips each card to name, years and birth place, and gives every place its own colour. You can compare at **parish** level or widen it to **county**.
+
+**📍 Places** goes further: each of the commonest birth places gets a pill with a count, and the counts follow whatever else you have filtered on. Click **🧬 DNA match**, then look at the place pills, and you are reading the parishes your matches' families come from. A **No place** pill says how many people have nothing written down, so you know how much of the picture is missing.
 
 A hundred years ago people moved very little, so place is nearly as strong a signal as a surname. A screen full of cards where one colour keeps turning up in otherwise unrelated branches is telling you something a name-by-name reading never would.
 
@@ -97,7 +99,7 @@ The app does the arithmetic. Claude does the reading across.
 |---|---|---|
 | Who descends from whom? | Yes | Yes |
 | Who isn't connected yet, and from where? | No | Loose segments and threads, with origin and date |
-| Which families keep appearing in the same parish? | No | Places view, by parish or county |
+| Which families keep appearing in the same parish? | No | Places view and place pills with counts, by parish or county |
 | Which matches belong together? | Per site, no tree | AutoClusters and shared matches across both sites |
 | Is this match in the tree at all? | No | 🌳 / 🧩 / ➕ on every shared match |
 | Does the DNA fit where I put them? | No | cM check, with a warning |

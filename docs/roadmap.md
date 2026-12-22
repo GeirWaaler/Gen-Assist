@@ -19,6 +19,7 @@ Genesis gathers a case in one place: the family tree, the DNA matches, the loose
 - **0.7** – gender icons on the tree cards: blue for men, rust for women, grey when the sex isn't known.
 - **0.7.1** – fixed: a vault is always read in full; notes that can't be read are named, with Try again, and you're warned if far fewer notes turn up than last time.
 - **0.8** – a built-in guide: a **?** on every page, a guided tour of the whole app from Settings, and the release's test steps as a tick list with *Show me*.
+- **0.9** – birth place as filter pills: each of the commonest birth places gets a pill with a count, counted over whatever the other filters keep, with a *No place* pill for the gaps.
 
 ### Agreed, waiting to be built
 

@@ -16,6 +16,7 @@ const HELP = {
     <ul><li>Click a card to open the person; right-click it for more.</li>
     <li>The <b>pills</b> on top filter the tree – click one to pick out a side, the DNA matches or a colour group.</li>
     <li><b>Colour</b> can shade the cards by birth parish or county, to spot lineages from the same area.</li>
+    <li><b>📍 Places</b> adds a pill for each of the commonest birth places among the people the other filters keep – so <b>DNA match</b> plus <b>Places</b> shows which parishes your matches' families come from. <b>No place</b> counts the people with nothing written down, so you can see how much of the picture is missing. Only the ten commonest get a pill; use <b>Born in…</b> for the rest.</li>
     <li><b>⌂</b> goes back to the 🏠 main person; <b>Fit</b> puts the whole tree on screen.</li>
     <li>Drag to pan, Ctrl+scroll to zoom, like an Obsidian canvas.</li>
     <li><b>Picture ▾</b> saves the tree as it looks now, or prints it.</li></ul>`],
@@ -49,6 +50,7 @@ const TOUR = [
   ["tree", "#modeSeg", "Three views of the tree", "<b>Ancestors</b> shows direct ancestors fanning out to the right. <b>Family</b> shows a whole family below someone, siblings and children included. <b>Fan</b> draws the ancestors in a half circle."],
   ["tree", "#pillBar", "The pills filter the tree", "Each pill counts the people it covers – a side, the DNA matches, the connectors between them, a loose thread, or one of your colour groups. Click one and the rest is dimmed or hidden."],
   ["tree", "#homeBtn", "Back to the main person", "The main person has a 🏠 on a gold card. Wherever you have wandered, this button (or the Home key) draws the tree around them again."],
+  ["tree", "#placesToggle", "Places as pills", "Turn this on and each of the commonest birth places gets its own pill, with a count. The counts follow the other filters, so clicking <b>🧬 DNA match</b> first and then looking here tells you which parishes your matches come from – a question an Ancestry tree can't answer. <b>No place</b> shows how many people have nothing written down."],
   ["tree", "#colourBy", "Colour by birth place", "People moved very little a hundred years ago, so birth place is nearly as strong a signal as a surname. Shade the cards by parish or county and the same colour turning up in unrelated branches is worth a look."],
   ["tree", "#pictureBtn", "Save or print the tree", "Saves the tree exactly as it looks now, filters and all, as a picture to share, or prints it."],
   ["people", "#peopleBody", "People", "Everyone in the vault, as a list or cards. Click anyone to open them in the tree."],

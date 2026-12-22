@@ -8,7 +8,7 @@ import json
 import os
 import re
 
-VERSION = "0.8"
+VERSION = "0.9"
 VERSION_DATE = "2026-12-22"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")

@@ -109,12 +109,36 @@ function pillCounts() {
     return { c, g };
   });
 }
-function filterKeep() {
+/* Birth place as pills (0.9): the commonest birth places among the people the other filters keep,
+   so "DNA match + Places" shows which parishes the matches' families come from. NO_PLACE is its own
+   pill, so it's always clear how much of the picture is missing. */
+const NO_PLACE = "\u2205";          /* the "no place" pill's key – a printable character, because a NUL is rewritten inside an HTML attribute */
+const PLACE_PILLS = 10;
+function placeLevel() { return state.colourBy === "county" ? "county" : "parish"; }
+function placeOf(n) {
+  return placeLevel() === "county" ? String(n.props.birthCounty || "").trim()
+    : String(n.props.birthParish || n.props.birthPlace || "").trim();
+}
+/* the people the pills are counted over: what the other filters keep, or everyone */
+function placeBase() { return filterKeep(true) || notesOf("person"); }
+function placeCounts() {
+  const f = state.filters;
+  const key = "places|" + placeLevel() + "|" + PILLS.map(([k]) => f[k] ? k : "").join("") + "|" + [...f.groups].sort().join(",") + "|" + f.place.trim().toLowerCase();
+  return cached(key, () => {
+    const c = new Map(); let none = 0, total = 0;
+    for (const p of placeBase()) { total++; const k = placeOf(p); if (!k) { none++; continue; } c.set(k, (c.get(k) || 0) + 1); }
+    const top = [...c].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, PLACE_PILLS);
+    return { top, none, total, places: c.size };
+  });
+}
+function filterKeep(skipPlaces) {
   const f = state.filters, on = PILLS.map(([k]) => k).filter(k => f[k]), q = f.place.trim().toLowerCase();
-  if (!on.length && !f.groups.size && !q) return null;
+  const pl = skipPlaces ? null : f.places;
+  if (!on.length && !f.groups.size && !q && !(pl && pl.size)) return null;
   const keep = new Set(), main = mainPerson();
   for (const p of notesOf("person")) {
     if (on.some(k => pillTest(k, p) || (k === "dna" && fam.connector.has(p.path))) || groupsOf(p).some(g => f.groups.has(g))
+      || (pl && pl.size && pl.has(placeOf(p) || NO_PLACE))
       || (q && `${p.props.birthPlace || ""} ${p.props.birthParish || ""} ${p.props.birthCounty || ""} ${p.props.birthFarm || ""}`.toLowerCase().includes(q))) keep.add(p);
   }
   if (main) keep.add(main);

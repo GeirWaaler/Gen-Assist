@@ -169,7 +169,7 @@ Only if performance becomes a problem with very large trees:
 - **Focus setting:** the app works with the relevant people only (the main person's ancestors a chosen number of generations back, their descendants, the DNA matches and the loose segments); everyone else stays in the vault, untouched, but out of the lists and calculations.
 - **Lighter re-read:** a small index file, so the 5-minute check only reads notes that have changed (today a check of 17,000 notes takes about 5 seconds in the background).
 
-Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16. Built in 0.5: see §17. Built in 0.6: see §18. Built in 0.7: see §19. Fixed in 0.7.1: see §20. Built in 0.8: see §21.
+Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16. Built in 0.5: see §17. Built in 0.6: see §18. Built in 0.7: see §19. Fixed in 0.7.1: see §20. Built in 0.8: see §21. Built in 0.9: see §22.
 
 Decided, not to be built: view settings (generations, view mode and so on) stay in the app/browser, not in a settings note in the vault. Zip files are not imported; unzip and import the .ged file (29 Nov 2026).
 
@@ -238,3 +238,12 @@ As in Horizons. All three live in `src/guide.js`.
 3. **Test mode** – `build.py` copies the `**Try:**` list of every version in `CHANGELOG.md` into the app as `TRY_RELEASES`. Each step may carry `<!-- show: #selector; tab: page -->`; *Show me* opens that page and lights that element, and *Walk me through them* runs the whole list as a tour. Ticks are kept in the browser (`ga-try:<version>`).
 
 **Rule from 0.8 on:** every release that changes how something is used updates `HELP`, `TOUR` and the About texts in the same change, and its Try steps carry a `show:` marker. A test walks the whole tour and every marked Try step and fails if a selector no longer matches anything.
+
+## 22. Birth place as filter pills (0.9, agreed 22 Dec 2026)
+
+Agreed after an evaluation of the value for the research purpose. The **Born in…** box (0.4) answers a place you already suspect; the pills *show* you which places are there and how many people each holds, which is the pattern an Ancestry tree can't give.
+- **📍 Places** toggle in the pill bar (remembered in the browser). On: a pill per birth place with a count, plus **No place**, then *+N more – use Born in…* when there are more than ten.
+- **The counts are over the people the other filters keep** (`filterKeep(true)`), not the whole vault, so **DNA match + Places** answers "which parishes do my matches come from?". Cached on the vault version plus the active filters.
+- Clicking a pill filters exactly like the other pills: OR with the rest, and *Dim the rest* / *Hide the rest* applies. **Clear** clears them too. The chosen places are not remembered between sessions – only the toggle is.
+- The level follows the **Colour** setting: birth parish, or county when Colour is *by birth county*.
+- Limits accepted: places come from free text in the GEDCOM, so odd spellings make their own pill; **No place** makes the gaps visible rather than hiding them; place narrows candidates, the DNA still decides.
