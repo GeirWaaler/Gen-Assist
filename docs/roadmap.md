@@ -17,6 +17,7 @@ Genesis gathers a case in one place: the family tree, the DNA matches, the loose
 
 - **0.6** – the new name, Genesis (the file is now Genesis.html), and a logo: a fan chart with the main person in gold, the father's side in blue and the mother's side in red – also the icon in the browser tab.
 - **0.7** – gender icons on the tree cards: blue for men, rust for women, grey when the sex isn't known.
+- **0.7.1** – fixed: a vault is always read in full; notes that can't be read are named, with Try again, and you're warned if far fewer notes turn up than last time.
 
 ### Agreed, waiting to be built
 

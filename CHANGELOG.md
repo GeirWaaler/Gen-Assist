@@ -1,5 +1,16 @@
 # Changelog
 
+### Genesis 0.7.1 – the whole vault is read, even when some notes can't be · 2026-12-22
+
+- **Fixed: a reopened vault showed only some of the people** (e.g. 4,500 of 17,000). If one note couldn't be read – online-only in OneDrive or Dropbox, or in use by another program – the whole read stopped, and the error message disappeared. Now Genesis tries such notes once more, then skips them and reads all the others.
+- **A warning that stays on screen** names the notes that couldn't be read, says the counts may be incomplete, and has a **Try again** button.
+- **Genesis remembers how many notes the vault had** last time it was read in full. If far fewer turn up, you're told (*"17,012 then, 4,500 now"*).
+- Speed with 17,000 people is unchanged: about 8 s to open, also when some notes can't be read.
+
+**Try:**
+- [ ] Open your vault – the person count in the top right matches the vault (about 17,000)
+- [ ] If a red *couldn't be read* warning shows, follow its advice and click Try again – the warning goes once the notes can be read
+
 ### Genesis 0.7 – gender icons on the tree cards · 2026-11-30
 
 - **Every card in the tree has a small picture on the left**: a blue head-and-shoulders figure for men, a rust-coloured one with a bun for women, and a grey one when the sex isn't known. The icons also appear in **Save as picture** and **Print**. The cards are a little wider to make room for them.

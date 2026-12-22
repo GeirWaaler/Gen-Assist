@@ -403,8 +403,8 @@ def main():
         check("today" in pg.inner_text("#bkLast"), "Settings shows when the last backup was made")
         small = os.path.join(SHOTS if os.path.isdir(SHOTS) else ROOT, "_one.ged")
         open(small, "w", encoding="utf-8").write("0 HEAD\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Kristian /Testrud/\n1 BIRT\n2 DATE 1901\n0 TRLR\n")
-        pg.set_input_files("#gedFile", small); os.remove(small)
-        pg.wait_for_selector("#importDlg[open]")
+        pg.set_input_files("#gedFile", small)
+        pg.wait_for_selector("#importDlg[open]"); os.remove(small)    # remove only after the app has read it (removing at once made this step flaky)
         check("backup of the vault is made first" in pg.inner_text("#importBody"), "an import says a backup is made first")
         pg.click("#impGo")
         pg.wait_for_function("() => document.getElementById('status').textContent.includes('Imported')")
@@ -593,6 +593,25 @@ def main():
         check("copied" in pg.inner_text("#pickBody"), "the dialog says it was copied")
         shot(pg, "4-ai-session")
         pg.click("#aiClose")
+
+        # --- 0.7.1: one note that can't be read never stops the read
+        n_all_persons = pg.evaluate("notesOf('person').length")
+        pg.evaluate("""() => { const real = FileSystemFileHandle.prototype.getFile;
+          window.__realGetFile = real;
+          FileSystemFileHandle.prototype.getFile = function () { return /Ola Bagøien|Marit Gravråk/.test(this.name) ? Promise.reject(new DOMException('The file is online-only', 'NotReadableError')) : real.call(this); }; }""")
+        pg.evaluate("() => { for (const n of [...vault.notes.values()]) n.lastModified = -1; }")   # force every note to be read again
+        pg.evaluate("() => refresh(false, true)")
+        pg.wait_for_selector("#readWarn:not([hidden])")
+        warn = pg.inner_text("#readWarn"); shot(pg, "17-read-warn")
+        check("2 notes couldn't be read" in warn and "Ola Bagøien" in warn and "online-only" in warn, "notes that can't be read are named in a warning that stays")
+        check(pg.evaluate("notesOf('person').length") == n_all_persons, "every other note is still read, and the skipped ones keep their earlier copy")
+        pg.evaluate("() => { FileSystemFileHandle.prototype.getFile = window.__realGetFile; }")
+        pg.click("#readAgain")
+        pg.wait_for_selector("#readWarn", state="hidden")
+        check(True, "Try again reads them once they're reachable, and the warning goes")
+        pg.evaluate("() => { localStorage.setItem('ga-count:' + vault.root.name, String(vault.found * 3)); showReadWarn(); }")
+        check("Far fewer notes than last time" in pg.inner_text("#readWarn"), "far fewer notes than last time gives a warning")
+        pg.evaluate("() => { localStorage.setItem('ga-count:' + vault.root.name, String(vault.found)); showReadWarn(); }")
 
         # --- the vault check (0.2): a missing folder is put back
         pg.evaluate("async () => (await (await navigator.storage.getDirectory()).getDirectoryHandle('vault')).removeEntry('Sources', { recursive: true })")

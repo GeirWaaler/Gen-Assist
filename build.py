@@ -7,8 +7,8 @@ import base64
 import os
 import re
 
-VERSION = "0.7"
-VERSION_DATE = "2026-11-30"
+VERSION = "0.7.1"
+VERSION_DATE = "2026-12-22"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 SCRIPTS = ["util.js", "vault.js", "gedcom.js", "tree.js", "rel.js", "sync.js", "backup.js", "ai.js", "life.js", "pages.js", "dna.js", "about.js", "app.js"]   # in this order

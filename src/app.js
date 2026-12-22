@@ -35,7 +35,7 @@ function showLoading(name) {
   show("startView", true); show("startMain", false); show("reconBox", false); show("loadBox", true);
   for (const id of ["menu", "searchBox", "importBtn", "aiBtn", "reconnectBtn"]) show(id, false);
   for (const v of PAGES) show(v + "View", false);
-  $("panel").hidden = true;
+  $("panel").hidden = true; $("readWarn").hidden = true;
   $("loadName").textContent = name; $("loadBar").style.width = "0"; $("loadText").textContent = "Looking for notes…";
   $("vaultChip").innerHTML = `📁 <b>${esc(name)}</b> · opening…`;
 }
@@ -90,6 +90,7 @@ async function refresh(first, manual) {
   try {
     const changed = await scanVault(first ? loadProgress : null);
     if (!first) { const s = await readSync(); if (s && JSON.stringify(s) !== JSON.stringify(vault.sync)) { vault.sync = s; vault.syncVersion = (vault.syncVersion || 0) + 1; } }
+    showReadWarn();
     const bad = [...vault.notes.values()].filter(n => n.error);
     if (first) setStatus(bad.length ? `${plural(bad.length, "note")} couldn't be read: ${bad.slice(0, 5).map(n => `<b>${esc(n.name)}</b> (${esc(n.error)})`).join(", ")}` : "", bad.length ? "warn" : "");
     if ((changed && !state.dirty) || first) render();
@@ -98,6 +99,27 @@ async function refresh(first, manual) {
   finally { busy = false; }
 }
 setInterval(() => { if (vault.root && document.visibilityState === "visible") refresh(false); }, RESCAN_MS);
+
+/* Notes that couldn't be read, and a vault with far fewer notes than last time – a warning that stays
+   on screen until the next full read, with Try again (0.7.1) */
+function showReadWarn() {
+  const box = $("readWarn"); if (!box || !vault.root) return;
+  const sk = vault.skipped || [], name = vault.root.name, before = lastCount(name), now = vault.found || 0;
+  if (!sk.length && now) lastCount(name, now);
+  const fewer = before >= 50 && now < before * 0.9;
+  if (!sk.length && !fewer) { box.hidden = true; box.innerHTML = ""; return; }
+  const parts = [];
+  if (sk.length) {
+    const notes = sk.filter(s => !s.folder), folders = sk.filter(s => s.folder);
+    parts.push(`<b>${[notes.length ? plural(notes.length, "note") : "", folders.length ? plural(folders.length, "folder") : ""].filter(Boolean).join(" and ")} couldn't be read</b> – the counts and lists may be incomplete.
+      <span class="muted">${sk.slice(0, 5).map(s => `${esc(s.path)} (${esc(s.why)})`).join(" · ")}${sk.length > 5 ? ` · and ${sk.length - 5} more` : ""}</span>
+      <br><span class="muted">Often the files are online-only in OneDrive or Dropbox (right-click the vault folder › <i>Always keep on this device</i>), or another program is using them.</span>`);
+  }
+  if (fewer) parts.push(`<b>Far fewer notes than last time:</b> ${before.toLocaleString()} then, ${now.toLocaleString()} now. If nothing was deleted, some of the vault may not be reachable – try again.`);
+  box.innerHTML = `<div>${parts.join("<br>")}</div><button type="button" id="readAgain" title="Read the whole vault again"><kbd>↻</kbd> Try again</button>`;
+  box.hidden = false;
+  $("readAgain").onclick = async () => { $("readAgain").disabled = true; $("readAgain").textContent = "Reading…"; await refresh(false, true); render(); };
+}
 
 async function renderRecentVaults() {
   const list = await recentVaults();

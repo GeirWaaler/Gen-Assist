@@ -43,6 +43,8 @@ header { display: flex; align-items: center; gap: 10px; padding: 8px 16px; backg
 .dropdown button:hover, .dropdown button.on { background: var(--accent-soft); }
 .dropdown .hd { padding: 6px 10px; font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .status { padding: 8px 16px; font-size: .9rem; border-bottom: 1px solid var(--border); background: var(--accent-soft); }
+.readwarn { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.readwarn button { flex: none; }
 .status.warn { background: var(--warn-soft); } .status.err { background: var(--err-soft); } .status.ok { background: var(--accent-soft); }
 main { flex: 1; display: flex; min-height: 0; }
 nav#menu { width: 196px; background: var(--surface); border-right: 1px solid var(--border); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; overflow: auto; }
@@ -203,10 +205,10 @@ table.acgrid { border-collapse: collapse; } table.acgrid td { width: 11px; heigh
 table.acgrid th { font-weight: 400; font-size: .72rem; text-align: right; padding: 0 6px; white-space: nowrap; cursor: pointer; position: sticky; left: 0; background: var(--surface); }
 .about { max-width: 900px; line-height: 1.55; } .about h3 { margin-bottom: 4px; } ol.workflow li { margin-bottom: 8px; }
 /* full screen: only the tree */
-body.full header, body.full nav#menu, body.full footer, body.full #status, body.full aside#panel { display: none !important; }
+body.full header, body.full nav#menu, body.full footer, body.full #status, body.full #readWarn, body.full aside#panel { display: none !important; }
 </style>
 </head>
-<body data-version="0.7">
+<body data-version="0.7.1">
 <template id="roadmapTpl"><p>Genesis gathers a case in one place: the family tree, the DNA matches, the loose threads and the research notes, kept in a folder of Markdown notes that Obsidian can open too. Claude helps with the thinking through files you hand over yourself – the app never sends anything anywhere.</p>
 <h3>Built</h3>
 <ul>
@@ -234,7 +236,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 <li>Sources as their own notes, the DNA canvas, the duplicates list and merging, GEDCOM export.</li>
 </ul></template>
 <header>
-  <div class="brand"><span class="logo" title="Genesis"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="1" y="1" width="118" height="118" rx="24" fill="#fbf4e2" stroke="#b8860b" stroke-width="2"/><g transform="translate(0,12)" stroke="#fbf4e2" stroke-width="2"><path d="M14 84A46 46 0 0 1 27.5 51.5L38.8 62.8A30 30 0 0 0 30 84Z" fill="#7ea3cc"/><path d="M27.5 51.5A46 46 0 0 1 60 38L60 54A30 30 0 0 0 38.8 62.8Z" fill="#5a86b8"/><path d="M60 38A46 46 0 0 1 92.5 51.5L81.2 62.8A30 30 0 0 0 60 54Z" fill="#c97d86"/><path d="M92.5 51.5A46 46 0 0 1 106 84L90 84A30 30 0 0 0 81.2 62.8Z" fill="#d99aa2"/><path d="M30 84A30 30 0 0 1 60 54L60 70A14 14 0 0 0 46 84Z" fill="#3d6fa5"/><path d="M60 54A30 30 0 0 1 90 84L74 84A14 14 0 0 0 60 70Z" fill="#b5525c"/><path d="M46 84A14 14 0 0 1 74 84Z" fill="#b8860b"/></g></svg></span><b>Genesis</b><small>v0.7</small></div>
+  <div class="brand"><span class="logo" title="Genesis"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="1" y="1" width="118" height="118" rx="24" fill="#fbf4e2" stroke="#b8860b" stroke-width="2"/><g transform="translate(0,12)" stroke="#fbf4e2" stroke-width="2"><path d="M14 84A46 46 0 0 1 27.5 51.5L38.8 62.8A30 30 0 0 0 30 84Z" fill="#7ea3cc"/><path d="M27.5 51.5A46 46 0 0 1 60 38L60 54A30 30 0 0 0 38.8 62.8Z" fill="#5a86b8"/><path d="M60 38A46 46 0 0 1 92.5 51.5L81.2 62.8A30 30 0 0 0 60 54Z" fill="#c97d86"/><path d="M92.5 51.5A46 46 0 0 1 106 84L90 84A30 30 0 0 0 81.2 62.8Z" fill="#d99aa2"/><path d="M30 84A30 30 0 0 1 60 54L60 70A14 14 0 0 0 46 84Z" fill="#3d6fa5"/><path d="M60 54A30 30 0 0 1 90 84L74 84A14 14 0 0 0 60 70Z" fill="#b5525c"/><path d="M46 84A14 14 0 0 1 74 84Z" fill="#b8860b"/></g></svg></span><b>Genesis</b><small>v0.7.1</small></div>
   <div class="grow"></div>
   <div class="searchbox" id="searchBox" hidden>
     <input type="search" id="search" placeholder="Find a person…  /" autocomplete="off" title="Find a person by name – shows how many match, press / to jump here">
@@ -250,6 +252,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <input type="file" id="gedFile" accept=".ged,.gedcom,text/plain" hidden>
 </header>
 <div id="status" class="status" hidden></div>
+<div id="readWarn" class="status err readwarn" hidden></div>
 <main>
   <nav id="menu" hidden>
     <div id="menuItems">
@@ -325,7 +328,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <section class="view" id="settingsView" hidden><div class="pad" id="settingsBody"></div></section>
   <aside id="panel" hidden></aside>
 </main>
-<footer>Genesis v0.7 · 2026-11-30 · data stays in your vault folder; nothing is sent anywhere.</footer>
+<footer>Genesis v0.7.1 · 2026-12-22 · data stays in your vault folder; nothing is sent anywhere.</footer>
 <div id="ctxMenu" hidden></div>
 
 <dialog id="setupDlg"><form class="dlg" method="dialog" id="setupForm">
@@ -501,32 +504,56 @@ async function readNoteFile(path, dirPath, dir, fileName, handle) {
   vault.notes.set(path, n);
   return true;
 }
+/* One note that can't be read (online-only in OneDrive, locked by another program) must never stop the
+   whole read – before 0.7.1 it did, and the app went on with only the notes read so far. Try once more,
+   then skip it and keep the copy read earlier, if any. The second try comes after all the
+   other notes, so a few failures don't slow the read down. (0.7.1) */
+async function readNoteSafe(f, failed) {
+  try { return await readNoteFile(...f); }
+  catch (e) { failed.push([f, e]); return false; }
+}
+/* How many notes the vault had the last time it was read in full – kept in the browser, to warn when far fewer turn up. */
+function lastCount(name, n) {
+  const k = "ga-count:" + name;
+  try { if (n === undefined) return +localStorage.getItem(k) || 0; localStorage.setItem(k, String(n)); } catch (e) { return 0; }
+}
 /* Read the vault: first list every note, then read them 16 at a time. onProgress(done, total) lets the
    app show "Read x of N notes" – with 17,000 notes the first read takes a while. (0.4.1) */
 async function scanVault(onProgress) {
   if (!vault.root || vault.scanning) return 0;
   vault.scanning = true;
   const root = vault.root;
-  let changed = 0; const seen = new Set(), files = [];
+  let changed = 0; const seen = new Set(), files = [], skipped = [], failed = [];
   try {
     const walk = async (dir, dirPath) => {
-      for await (const [name, h] of dir.entries()) {
-        if (name.startsWith(".") || (!dirPath && name === "Backups")) continue;      /* .obsidian, .trash, .genassist; the backups */
-        const path = dirPath ? `${dirPath}/${name}` : name;
-        if (h.kind === "directory") await walk(h, path);
-        else if (/\.md$/i.test(name)) { seen.add(path); files.push([path, dirPath, dir, name, h]); if (onProgress && files.length % 500 === 0) onProgress(0, files.length, true); }
+      try {
+        for await (const [name, h] of dir.entries()) {
+          if (name.startsWith(".") || (!dirPath && name === "Backups")) continue;      /* .obsidian, .trash, .genassist; the backups */
+          const path = dirPath ? `${dirPath}/${name}` : name;
+          if (h.kind === "directory") await walk(h, path);
+          else if (/\.md$/i.test(name)) { seen.add(path); files.push([path, dirPath, dir, name, h]); if (onProgress && files.length % 500 === 0) onProgress(0, files.length, true); }
+        }
+      } catch (e) {                                                                  /* a folder that can't be listed: skip it, keep its notes we already have (0.7.1) */
+        skipped.push({ path: dirPath || "(the vault folder)", folder: true, why: e.message || e.name });
+        for (const p of vault.notes.keys()) if (p.startsWith(dirPath + "/")) seen.add(p);
       }
     };
     await walk(root, "");
     if (onProgress) onProgress(0, files.length);
     for (let i = 0; i < files.length; i += 16) {
       if (vault.root !== root) return 0;                                             /* another vault was opened meanwhile */
-      const res = await Promise.all(files.slice(i, i + 16).map(f => readNoteFile(...f)));
+      const res = await Promise.all(files.slice(i, i + 16).map(f => readNoteSafe(f, failed)));
       changed += res.filter(Boolean).length;
       if (onProgress && (i % 400 === 0 || i + 16 >= files.length)) onProgress(Math.min(i + 16, files.length), files.length);
     }
+    if (failed.length) {                                                             /* one more try for the notes that failed */
+      await new Promise(r => setTimeout(r, 400));
+      const again = []; changed += (await Promise.all(failed.map(([f]) => readNoteSafe(f, again)))).filter(Boolean).length;
+      for (const [f, e] of again) skipped.push({ path: f[0], why: e.message || e.name });
+    }
     if (vault.root !== root) return 0;
     for (const p of [...vault.notes.keys()]) if (!seen.has(p)) { vault.notes.delete(p); changed++; }
+    vault.skipped = skipped; vault.found = files.length;
     indexNotes();
   } finally { vault.scanning = false; }
   return changed;
@@ -2134,7 +2161,7 @@ function showLoading(name) {
   show("startView", true); show("startMain", false); show("reconBox", false); show("loadBox", true);
   for (const id of ["menu", "searchBox", "importBtn", "aiBtn", "reconnectBtn"]) show(id, false);
   for (const v of PAGES) show(v + "View", false);
-  $("panel").hidden = true;
+  $("panel").hidden = true; $("readWarn").hidden = true;
   $("loadName").textContent = name; $("loadBar").style.width = "0"; $("loadText").textContent = "Looking for notes…";
   $("vaultChip").innerHTML = `📁 <b>${esc(name)}</b> · opening…`;
 }
@@ -2189,6 +2216,7 @@ async function refresh(first, manual) {
   try {
     const changed = await scanVault(first ? loadProgress : null);
     if (!first) { const s = await readSync(); if (s && JSON.stringify(s) !== JSON.stringify(vault.sync)) { vault.sync = s; vault.syncVersion = (vault.syncVersion || 0) + 1; } }
+    showReadWarn();
     const bad = [...vault.notes.values()].filter(n => n.error);
     if (first) setStatus(bad.length ? `${plural(bad.length, "note")} couldn't be read: ${bad.slice(0, 5).map(n => `<b>${esc(n.name)}</b> (${esc(n.error)})`).join(", ")}` : "", bad.length ? "warn" : "");
     if ((changed && !state.dirty) || first) render();
@@ -2197,6 +2225,27 @@ async function refresh(first, manual) {
   finally { busy = false; }
 }
 setInterval(() => { if (vault.root && document.visibilityState === "visible") refresh(false); }, RESCAN_MS);
+
+/* Notes that couldn't be read, and a vault with far fewer notes than last time – a warning that stays
+   on screen until the next full read, with Try again (0.7.1) */
+function showReadWarn() {
+  const box = $("readWarn"); if (!box || !vault.root) return;
+  const sk = vault.skipped || [], name = vault.root.name, before = lastCount(name), now = vault.found || 0;
+  if (!sk.length && now) lastCount(name, now);
+  const fewer = before >= 50 && now < before * 0.9;
+  if (!sk.length && !fewer) { box.hidden = true; box.innerHTML = ""; return; }
+  const parts = [];
+  if (sk.length) {
+    const notes = sk.filter(s => !s.folder), folders = sk.filter(s => s.folder);
+    parts.push(`<b>${[notes.length ? plural(notes.length, "note") : "", folders.length ? plural(folders.length, "folder") : ""].filter(Boolean).join(" and ")} couldn't be read</b> – the counts and lists may be incomplete.
+      <span class="muted">${sk.slice(0, 5).map(s => `${esc(s.path)} (${esc(s.why)})`).join(" · ")}${sk.length > 5 ? ` · and ${sk.length - 5} more` : ""}</span>
+      <br><span class="muted">Often the files are online-only in OneDrive or Dropbox (right-click the vault folder › <i>Always keep on this device</i>), or another program is using them.</span>`);
+  }
+  if (fewer) parts.push(`<b>Far fewer notes than last time:</b> ${before.toLocaleString()} then, ${now.toLocaleString()} now. If nothing was deleted, some of the vault may not be reachable – try again.`);
+  box.innerHTML = `<div>${parts.join("<br>")}</div><button type="button" id="readAgain" title="Read the whole vault again"><kbd>↻</kbd> Try again</button>`;
+  box.hidden = false;
+  $("readAgain").onclick = async () => { $("readAgain").disabled = true; $("readAgain").textContent = "Reading…"; await refresh(false, true); render(); };
+}
 
 async function renderRecentVaults() {
   const list = await recentVaults();

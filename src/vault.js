@@ -69,32 +69,56 @@ async function readNoteFile(path, dirPath, dir, fileName, handle) {
   vault.notes.set(path, n);
   return true;
 }
+/* One note that can't be read (online-only in OneDrive, locked by another program) must never stop the
+   whole read – before 0.7.1 it did, and the app went on with only the notes read so far. Try once more,
+   then skip it and keep the copy read earlier, if any. The second try comes after all the
+   other notes, so a few failures don't slow the read down. (0.7.1) */
+async function readNoteSafe(f, failed) {
+  try { return await readNoteFile(...f); }
+  catch (e) { failed.push([f, e]); return false; }
+}
+/* How many notes the vault had the last time it was read in full – kept in the browser, to warn when far fewer turn up. */
+function lastCount(name, n) {
+  const k = "ga-count:" + name;
+  try { if (n === undefined) return +localStorage.getItem(k) || 0; localStorage.setItem(k, String(n)); } catch (e) { return 0; }
+}
 /* Read the vault: first list every note, then read them 16 at a time. onProgress(done, total) lets the
    app show "Read x of N notes" – with 17,000 notes the first read takes a while. (0.4.1) */
 async function scanVault(onProgress) {
   if (!vault.root || vault.scanning) return 0;
   vault.scanning = true;
   const root = vault.root;
-  let changed = 0; const seen = new Set(), files = [];
+  let changed = 0; const seen = new Set(), files = [], skipped = [], failed = [];
   try {
     const walk = async (dir, dirPath) => {
-      for await (const [name, h] of dir.entries()) {
-        if (name.startsWith(".") || (!dirPath && name === "Backups")) continue;      /* .obsidian, .trash, .genassist; the backups */
-        const path = dirPath ? `${dirPath}/${name}` : name;
-        if (h.kind === "directory") await walk(h, path);
-        else if (/\.md$/i.test(name)) { seen.add(path); files.push([path, dirPath, dir, name, h]); if (onProgress && files.length % 500 === 0) onProgress(0, files.length, true); }
+      try {
+        for await (const [name, h] of dir.entries()) {
+          if (name.startsWith(".") || (!dirPath && name === "Backups")) continue;      /* .obsidian, .trash, .genassist; the backups */
+          const path = dirPath ? `${dirPath}/${name}` : name;
+          if (h.kind === "directory") await walk(h, path);
+          else if (/\.md$/i.test(name)) { seen.add(path); files.push([path, dirPath, dir, name, h]); if (onProgress && files.length % 500 === 0) onProgress(0, files.length, true); }
+        }
+      } catch (e) {                                                                  /* a folder that can't be listed: skip it, keep its notes we already have (0.7.1) */
+        skipped.push({ path: dirPath || "(the vault folder)", folder: true, why: e.message || e.name });
+        for (const p of vault.notes.keys()) if (p.startsWith(dirPath + "/")) seen.add(p);
       }
     };
     await walk(root, "");
     if (onProgress) onProgress(0, files.length);
     for (let i = 0; i < files.length; i += 16) {
       if (vault.root !== root) return 0;                                             /* another vault was opened meanwhile */
-      const res = await Promise.all(files.slice(i, i + 16).map(f => readNoteFile(...f)));
+      const res = await Promise.all(files.slice(i, i + 16).map(f => readNoteSafe(f, failed)));
       changed += res.filter(Boolean).length;
       if (onProgress && (i % 400 === 0 || i + 16 >= files.length)) onProgress(Math.min(i + 16, files.length), files.length);
     }
+    if (failed.length) {                                                             /* one more try for the notes that failed */
+      await new Promise(r => setTimeout(r, 400));
+      const again = []; changed += (await Promise.all(failed.map(([f]) => readNoteSafe(f, again)))).filter(Boolean).length;
+      for (const [f, e] of again) skipped.push({ path: f[0], why: e.message || e.name });
+    }
     if (vault.root !== root) return 0;
     for (const p of [...vault.notes.keys()]) if (!seen.has(p)) { vault.notes.delete(p); changed++; }
+    vault.skipped = skipped; vault.found = files.length;
     indexNotes();
   } finally { vault.scanning = false; }
   return changed;

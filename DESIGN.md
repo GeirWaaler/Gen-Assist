@@ -169,7 +169,7 @@ Only if performance becomes a problem with very large trees:
 - **Focus setting:** the app works with the relevant people only (the main person's ancestors a chosen number of generations back, their descendants, the DNA matches and the loose segments); everyone else stays in the vault, untouched, but out of the lists and calculations.
 - **Lighter re-read:** a small index file, so the 5-minute check only reads notes that have changed (today a check of 17,000 notes takes about 5 seconds in the background).
 
-Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16. Built in 0.5: see §17. Built in 0.6: see §18. Built in 0.7: see §19.
+Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16. Built in 0.5: see §17. Built in 0.6: see §18. Built in 0.7: see §19. Fixed in 0.7.1: see §20.
 
 Decided, not to be built: view settings (generations, view mode and so on) stay in the app/browser, not in a settings note in the vault. Zip files are not imported; unzip and import the .ged file (29 Nov 2026).
 
@@ -222,3 +222,10 @@ Decided, not to be built: view settings (generations, view mode and so on) stay 
 ## 19. Gender icons on the cards (0.7, agreed 30 Nov 2026)
 
 Every person card in the tree has a 44 px head-and-shoulders silhouette on the left, drawn by the app (`avatarSvg` in `tree.js`) in the style of the examples Geir showed – not copied from Ancestry: men a dark blue figure on light blue, women a rust figure with a bun on peach, unknown/other sex grey on light grey (`sex` M / F / anything else). Also in Save as picture and Print; not in the fan view (no room) and not on the empty *Add father/mother* cards. Cards widened from 210 to 236 px (columns 270 → 292 px) so the names keep their room.
+
+## 20. Reading the whole vault (0.7.1, fix agreed 22 Dec 2026)
+
+Geir reopened his 17,000-person vault and Genesis found only about 4,500. Cause: one note that couldn't be read (online-only in OneDrive/Dropbox, or locked by another program) stopped the whole read, and the error message was overwritten. Agreed fix:
+1. One unreadable note (or folder) never stops the read: each failed note gets one more try after all the others are read, then it is skipped and its earlier copy, if any, is kept.
+2. A red warning under the header stays until the next full read: how many notes couldn't be read, the first five with the reason, advice (OneDrive › *Always keep on this device*), and **Try again**.
+3. The note count of the last full read is kept in the browser (`ga-count:<vault>`); if fewer than 90 % turn up, a warning says so.
