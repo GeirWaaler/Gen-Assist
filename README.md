@@ -20,6 +20,7 @@ tests/          browser tests and a fictional sample GEDCOM
 DESIGN.md       everything agreed about what the app does
 CHANGELOG.md    what changed in each version
 docs/           roadmap.md, patterns.md (what Genesis sees that an Ancestry tree can't),
+                ai-update-session.md (instructions for the screenshots -> update file thread),
                 copilot-recap.md (overview for Copilot, who prepares the prompts)
 ```
 

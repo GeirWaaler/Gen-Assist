@@ -27,6 +27,7 @@ Both of these bring DNA matches into the vault without typing them in, and both 
 
 - **Paste matches.** Copy a match list from MyHeritage or Ancestry and paste it into Genesis. It reads the rows, shows you what it found, and writes the people after you say yes – as the GEDCOM import does.
 - **The round trip with Claude.** You upload screenshots (a match, a church book, a census) to a Claude chat and get back one update file. Genesis shows every change on its own line with Claude's reason and how sure it is; you accept or reject each one, and anything you leave goes on an *Unsettled* list for later. Nothing reaches the vault unapproved, and every import writes a log entry.
+- **One file, many people.** An update file can hold a whole session's screenshots. Genesis works out everything first, then asks you only about the ones it isn't sure of.
 - **Is this person already in the vault?** Part of both. Same company and username means the same person, no question asked; same name and birth year is preselected; a name on its own is shown as a candidate with birth place and parents so you can judge. You can always say *not the same person*. New information is added to the person you pick: empty fields fill in, a field that already has a value is never overwritten without you choosing, and shared matches and colour groups are added to rather than replaced.
 
 ### Only if the app gets slow with very big trees

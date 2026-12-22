@@ -263,8 +263,13 @@ Geir often adds people who are already there, so every import of a DNA match che
 
 *Not the same person* is always available and creates a new one. Once a match is confirmed, the username is written onto that person, so the next time it is case 1.
 
+**One file, many people (22 Dec 2026)**
+An update file holds any number of changes. The app resolves everything *before* asking anything – each person against the vault by the rules above, and entries in the same file that turn out to be the same person. Then one review screen, grouped so the easy parts pass quickly: *New people* (a list to glance over), *Updates to people already in the vault* (existing → new per field) and *Needs your decision* (only the ambiguous ones, with the candidates and *not the same person*). Geir goes through it in one sitting; what he leaves goes to **Unsettled**. Then it writes: a backup first, every write through the usual conflict check, and one log entry per import.
+
 **Storing the new information on the person chosen**
 - Empty fields fill in (cM, segments, estimated relationship, company, username, cluster).
 - A field that already holds a value is never overwritten silently: *existing → new* is shown and Geir chooses; the default is to keep what is there.
 - `sharedMatches` and `groups` are added to, never replaced – each screenshot shows only part of the list.
 - Every accepted change writes a log entry in the case note.
+
+**To fix when the importer is built:** the property list in `AI_INSTRUCTIONS` (`src/ai.js`) stops at `hunch` – it should also name `sharedMatches` and `groups`, which is where a match screenshot's shared matches and colour groups belong. The separate session's instructions (`docs/ai-update-session.md`) already name them.
