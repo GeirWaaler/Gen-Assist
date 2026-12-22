@@ -594,6 +594,58 @@ def main():
         shot(pg, "4-ai-session")
         pg.click("#aiClose")
 
+        # --- 0.8: the guide – help on every page, the tour, and the release's test steps
+        pages = pg.eval_on_selector_all("#menuItems [data-page]", "es => es.map(e => e.dataset.page)")
+        for pname in pages:
+            pg.click(f"#menu [data-page={pname}]")
+            pg.click("#helpBtn")
+            pg.wait_for_selector("#pickDlg[open]")
+            check(len(pg.inner_text("#pickBody")) > 80, f"the ? button explains the {pname} page")
+            pg.click("#helpClose")
+        menu_names = pg.eval_on_selector_all("#menuItems [data-page]", """es => es.map(e => { const c = e.cloneNode(true);
+          for (const x of c.querySelectorAll('.ic, [id^=cnt]')) x.remove(); return [e.dataset.page, c.textContent.trim()]; })""")
+        helps = pg.evaluate("() => Object.fromEntries(Object.entries(HELP).map(([k, v]) => [k, v[0]]))")
+        for pname, label in menu_names:
+            check(helps.get(pname) == label, f"the help for {pname} names the page as the menu does ({label})")
+
+        # the tour: every step must still point at something that exists
+        pg.click("#menu [data-page=settings]")
+        pg.click("#tourStart")
+        pg.wait_for_selector("#tourCard")
+        n_steps = pg.evaluate("() => tour.steps.length")
+        for i in range(n_steps):
+            step = pg.evaluate("() => { const s = tour.steps[tour.i]; return [s.page, s.sel, s.head, !!document.querySelector(s.sel), getComputedStyle(document.getElementById('tourRing')).display]; }")
+            page, sel, head, found, ring = step
+            check(found, f"tour step {i + 1} ({head}) still points at something that exists ({sel})")
+            check(pg.evaluate("() => state.page") == page, f"tour step {i + 1} opens the {page} page")
+            pg.wait_for_timeout(60)
+            step_text = pg.inner_text("#tourCard")
+            check(f"{i + 1} of {n_steps}" in step_text and head in step_text, f"tour step {i + 1} shows its own text, not the step before")
+            if i == 2:
+                pg.wait_for_timeout(300); shot(pg, "18-tour")
+            if i < n_steps - 1:
+                pg.click("#tourNext")
+        pg.click("#tourEnd")
+        check(pg.is_hidden("#tourBox"), "the tour closes")
+
+        # test mode, built from the CHANGELOG Try lists
+        pg.click("#menu [data-page=settings]")
+        rel = pg.evaluate("() => ({ v: TRY_RELEASES[0].version, n: TRY_RELEASES[0].steps.length })")
+        check(rel["v"] == pg.evaluate("() => document.body.dataset.version"), "Test this release opens on the newest release")
+        check(pg.locator("#testList li").count() == rel["n"], "every Try step of the release is listed")
+        marked = pg.evaluate("() => TRY_RELEASES[0].steps.filter(s => s.show)")
+        check(len(marked) == rel["n"], "every step of the newest release carries a show: marker")
+        for i, st in enumerate(marked):
+            pg.click(f"[data-show='{i}']")
+            pg.wait_for_selector("#tourCard")
+            check(pg.evaluate("() => !!document.querySelector(tour.steps[0].sel)"), f"Show me on step {i + 1} lights up {st['show']}")
+            pg.click("#tourEnd")
+        pg.check("[data-try='0']")
+        pg.click("#menu [data-page=home]"); pg.click("#menu [data-page=settings]")
+        check(pg.is_checked("[data-try='0']"), "a ticked step is still ticked after leaving Settings")
+        shot(pg, "19-test-mode")
+        pg.click("#testReset")
+
         # --- 0.7.1: one note that can't be read never stops the read
         n_all_persons = pg.evaluate("notesOf('person').length")
         pg.evaluate("""() => { const real = FileSystemFileHandle.prototype.getFile;

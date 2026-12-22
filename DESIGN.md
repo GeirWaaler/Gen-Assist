@@ -169,7 +169,7 @@ Only if performance becomes a problem with very large trees:
 - **Focus setting:** the app works with the relevant people only (the main person's ancestors a chosen number of generations back, their descendants, the DNA matches and the loose segments); everyone else stays in the vault, untouched, but out of the lists and calculations.
 - **Lighter re-read:** a small index file, so the 5-minute check only reads notes that have changed (today a check of 17,000 notes takes about 5 seconds in the background).
 
-Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16. Built in 0.5: see §17. Built in 0.6: see §18. Built in 0.7: see §19. Fixed in 0.7.1: see §20.
+Built in 0.2: the vault check (§2) and the Start AI session button (§8). Built in 0.3: Not yet on Ancestry (§11). Built in 0.4: see §16. Built in 0.5: see §17. Built in 0.6: see §18. Built in 0.7: see §19. Fixed in 0.7.1: see §20. Built in 0.8: see §21.
 
 Decided, not to be built: view settings (generations, view mode and so on) stay in the app/browser, not in a settings note in the vault. Zip files are not imported; unzip and import the .ged file (29 Nov 2026).
 
@@ -229,3 +229,12 @@ Geir reopened his 17,000-person vault and Genesis found only about 4,500. Cause:
 1. One unreadable note (or folder) never stops the read: each failed note gets one more try after all the others are read, then it is skipped and its earlier copy, if any, is kept.
 2. A red warning under the header stays until the next full read: how many notes couldn't be read, the first five with the reason, advice (OneDrive › *Always keep on this device*), and **Try again**.
 3. The note count of the last full read is kept in the browser (`ga-count:<vault>`); if fewer than 90 % turn up, a warning says so.
+
+## 21. The built-in guide (0.8, agreed 22 Dec 2026)
+
+As in Horizons. All three live in `src/guide.js`.
+1. **Help per page** – `HELP` holds a short text for each page, opened by the **?** button in the header or the **?** key. Pages are named exactly as the menu names them.
+2. **The tour** – `TOUR` is the guided walk: each step names a page, a CSS selector, a heading and the text. It opens the page, lights the element with a ring and shows a card with Back / Next / Close. Started from **Settings › Guide** and from About. It only reads.
+3. **Test mode** – `build.py` copies the `**Try:**` list of every version in `CHANGELOG.md` into the app as `TRY_RELEASES`. Each step may carry `<!-- show: #selector; tab: page -->`; *Show me* opens that page and lights that element, and *Walk me through them* runs the whole list as a tour. Ticks are kept in the browser (`ga-try:<version>`).
+
+**Rule from 0.8 on:** every release that changes how something is used updates `HELP`, `TOUR` and the About texts in the same change, and its Try steps carry a `show:` marker. A test walks the whole tour and every marked Try step and fails if a selector no longer matches anything.

@@ -335,7 +335,14 @@ async function renderSettings() {
       <div class="actions"><button class="btn primary" id="bkNow2">Back up now</button><button class="btn" id="bkChoose" title="For example a USB stick or another synced drive – safer if the vault folder itself is lost">Choose another folder…</button>${h ? `<button class="btn" id="bkReset">Use the vault's ${BACKUP_FOLDER} folder</button>` : ""}</div>
       <p class="muted" style="font-size:.85rem">Settings are kept in this browser. On another PC, choose the backup folder again.</p>
     </div>
+    <div class="box" id="guideBox"><h3 style="margin-top:0">Guide</h3>
+      <p>The <b>?</b> button in the top right tells you what the page you're on is for. The tour walks through the whole app, page by page – it only looks at things, and changes nothing.</p>
+      <div class="actions"><button class="btn primary" id="tourStart">Take the tour</button></div>
+    </div>
+    ${testBoxHtml(state.testVer)}
     <div class="box"><h3 style="margin-top:0">Keyboard shortcuts</h3><table class="list"><tbody>${KEYS.map(([k, d]) => `<tr><td style="width:170px">${k.split(" ").map(x => `<kbd>${esc(x)}</kbd>`).join(" ")}</td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>`;
+  $("tourStart").addEventListener("click", () => startTour());
+  wireTestBox();
   $("bkNow2").addEventListener("click", async () => { await doBackup(); renderSettings(); });
   $("bkChoose").addEventListener("click", async () => {
     try { const d = await window.showDirectoryPicker({ id: "gen-assist-backups", mode: "readwrite" }); await setBackupSetting(d); setStatus(`Backups will go to <b>${esc(d.name)}</b>.`, "ok"); renderSettings(); }
@@ -702,7 +709,7 @@ const KEYS = [
   ["1", "Filter: paternal side"], ["2", "Filter: maternal side"], ["3", "Filter: DNA matches and the line to them"], ["4", "Filter: connectors"], ["5", "Filter: loose threads"],
   ["H", "Filters: switch between dimming and hiding the rest"], ["P", "Colour by side → birth parish → birth county"],
   ["+", "Zoom in"], ["−", "Zoom out"], ["0", "Fit the tree on screen"], ["Shift+F", "Full screen"], ["Home", "Back to the main person"], ["Space+drag", "Pan, even over the cards"],
-  ["/", "Find a person"], ["Esc", "Close a menu or the panel, leave full screen or the link view"],
+  ["?", "What this page is for"], ["/", "Find a person"], ["Esc", "Close a menu or the panel, leave full screen or the link view"],
 ];
 function moveSel(dx, dy) {
   const L = state.layout; if (!L) return false;
@@ -739,6 +746,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     if (!$("ctxMenu").hidden || !$("picturePop").hidden || !$("searchDrop").hidden) { closeMenus(); return; }
     if (document.querySelector("dialog[open]")) return;
+    if (tour.on) { endTour(); return; }
     if (document.body.classList.contains("full")) { setFull(false); return; }
     if (state.link || state.segment !== null) { state.link = null; state.segment = null; state.refit = true; render(); return; }
     if (state.sel && !state.dirty) { closePanel(); return; }
@@ -746,6 +754,7 @@ document.addEventListener("keydown", e => {
   }
   if (typing(e) || document.querySelector("dialog[open]") || !vault.root || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "/") { e.preventDefault(); $("search").focus(); return; }
+  if (e.key === "?") { e.preventDefault(); showHelp(); return; }
   if (state.page !== "tree") return;
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (arrows) { e.preventDefault(); if (e.shiftKey || !state.sel || !moveSel(...arrows)) panBy(-arrows[0] * 120, -arrows[1] * 120); return; }
@@ -796,6 +805,7 @@ let resizeT; window.addEventListener("resize", () => { clearTimeout(resizeT); re
 $("colourBy").addEventListener("change", () => { state.colourBy = $("colourBy").value; saveSettings(); render(); });
 $("saveSvg").addEventListener("click", () => { closeMenus(); saveSvg(); });
 $("printTree").addEventListener("click", () => { closeMenus(); printTree(); });
+$("helpBtn").addEventListener("click", showHelp);
 $("importBtn").addEventListener("click", () => $("gedFile").click());
 $("aiBtn").addEventListener("click", startAiSession);
 $("gedFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) startImport(f); });

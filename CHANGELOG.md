@@ -1,5 +1,18 @@
 # Changelog
 
+### Genesis 0.8 – a built-in guide, a tour and test steps · 2026-12-22
+
+- **A ? button in the top right** tells you what the page you're on is for and what you can do there. The **?** key opens it too.
+- **A guided tour** of the whole app, from **Settings › Guide** or from About. It opens each page in turn and lights up what it's talking about. It only looks at things – nothing in the vault is changed.
+- **Test this release**, in Settings: the Try steps from the release notes as a tick list, with a **Show me** button that opens the right page and lights up the right thing, and **Walk me through them** for one step at a time. The ticks are remembered, and you can pick an earlier release from the list.
+- The steps run in your own vault, so they only look at things or use your real work.
+
+**Try:**
+- [ ] Click the **?** in the top right – it explains the page you're on <!-- show: #helpBtn -->
+- [ ] Open Settings › Guide › *Take the tour* and click through a few steps <!-- show: #guideBox; tab: settings -->
+- [ ] In *Test this release*, click **Show me** on a step – the right page opens and the right thing lights up <!-- show: #testBox; tab: settings -->
+- [ ] Tick a step off, leave Settings and come back – the tick is still there <!-- show: #testList; tab: settings -->
+
 ### Genesis 0.7.1 – the whole vault is read, even when some notes can't be · 2026-12-22
 
 - **Fixed: a reopened vault showed only some of the people** (e.g. 4,500 of 17,000). If one note couldn't be read – online-only in OneDrive or Dropbox, or in use by another program – the whole read stopped, and the error message disappeared. Now Genesis tries such notes once more, then skips them and reads all the others.

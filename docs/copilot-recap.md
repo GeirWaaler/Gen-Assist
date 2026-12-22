@@ -1,6 +1,6 @@
 # Genesis – recap for Copilot
 
-*Status 22 December 2026 · Genesis 0.7.1 · repository GeirWaaler/Gen-Assist*
+*Status 22 December 2026 · Genesis 0.8 · repository GeirWaaler/Gen-Assist*
 
 This file gives Copilot everything it needs to lead the Genesis work with Geir: what the app is, where it stands, how it is built, the rules Geir works by, and how to write a prompt for Claude.
 
@@ -51,6 +51,7 @@ Claude helps find the patterns.
 | 0.5 | 30 Nov | **Home** page; **About** (how it works, the workflow, the roadmap); the tree always fits the screen, with ⌂ back to the 🏠 gold main person; pill filters with counts; fan chart; recent people in the menu; list/card views; Explore; search with hit counts; **DNA matches** page with *Matches*, *Shared matches* (🌳 in the tree / 🧩 loose / ➕ not in the vault) and *AutoClusters*; colour groups; life story; consistency check; research to-dos |
 | 0.6 | 30 Nov | New name **Genesis**, file `Genesis.html`, fan-chart logo (also the browser-tab icon) |
 | 0.7 | 30 Nov | **Gender icons** on the tree cards (blue man, rust woman, grey unknown), also in Save as picture and Print |
+| 0.8 | 22 Dec | **Built-in guide:** a **?** on every page, a guided tour of the whole app from Settings and About, and the release's Try steps as a tick list with *Show me*. Every release from now on updates `HELP`, `TOUR` and About, and its Try steps carry a `show:` marker |
 | 0.7.1 | 22 Dec | **Fix:** a vault is always read in full. Notes that can't be read (online-only in OneDrive, locked) are skipped and named in a warning with **Try again**, and a warning shows if far fewer notes turn up than last time |
 
 Speed with 17,000 people:
@@ -108,6 +109,7 @@ The menu, in order: Home, Tree, People, DNA matches, Explore, Case, Loose segmen
   | `sync.js` | Not yet on Ancestry |
   | `backup.js` | Backups |
   | `ai.js` | Start AI session prompt, in Norwegian |
+| `guide.js` | Page help, the tour, test mode |
   | `life.js` | Dates, colour groups, to-dos, life story, consistency check |
   | `pages.js` | Home, People, Explore, DNA list, loose segments, cards, search |
   | `dna.js` | Shared matches, AutoClusters |

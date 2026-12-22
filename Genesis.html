@@ -43,6 +43,13 @@ header { display: flex; align-items: center; gap: 10px; padding: 8px 16px; backg
 .dropdown button:hover, .dropdown button.on { background: var(--accent-soft); }
 .dropdown .hd { padding: 6px 10px; font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .status { padding: 8px 16px; font-size: .9rem; border-bottom: 1px solid var(--border); background: var(--accent-soft); }
+#testList li { display: flex; align-items: flex-start; gap: 10px; padding: 4px 0; }
+#testList li > label { flex: 1; }
+#testList li > .btn { flex: none; }
+#tourBox[hidden] { display: none; }
+#tourRing { position: fixed; border: 3px solid var(--gold); border-radius: 8px; box-shadow: 0 0 0 4000px rgba(20,18,14,.45); pointer-events: none; z-index: 60; transition: all .15s ease; }
+#tourCard { position: fixed; z-index: 61; width: 380px; max-width: calc(100vw - 24px); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.25); padding: 14px 16px; }
+#tourCard h3 { margin: 4px 0 6px; } #tourCard p { margin: 0 0 10px; }
 .readwarn { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 .readwarn button { flex: none; }
 .status.warn { background: var(--warn-soft); } .status.err { background: var(--err-soft); } .status.ok { background: var(--accent-soft); }
@@ -208,7 +215,7 @@ table.acgrid th { font-weight: 400; font-size: .72rem; text-align: right; paddin
 body.full header, body.full nav#menu, body.full footer, body.full #status, body.full #readWarn, body.full aside#panel { display: none !important; }
 </style>
 </head>
-<body data-version="0.7.1">
+<body data-version="0.8">
 <template id="roadmapTpl"><p>Genesis gathers a case in one place: the family tree, the DNA matches, the loose threads and the research notes, kept in a folder of Markdown notes that Obsidian can open too. Claude helps with the thinking through files you hand over yourself – the app never sends anything anywhere.</p>
 <h3>Built</h3>
 <ul>
@@ -222,6 +229,8 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 <ul>
 <li><b>0.6</b> – the new name, Genesis (the file is now Genesis.html), and a logo: a fan chart with the main person in gold, the father's side in blue and the mother's side in red – also the icon in the browser tab.</li>
 <li><b>0.7</b> – gender icons on the tree cards: blue for men, rust for women, grey when the sex isn't known.</li>
+<li><b>0.7.1</b> – fixed: a vault is always read in full; notes that can't be read are named, with Try again, and you're warned if far fewer notes turn up than last time.</li>
+<li><b>0.8</b> – a built-in guide: a <b>?</b> on every page, a guided tour of the whole app from Settings, and the release's test steps as a tick list with <i>Show me</i>.</li>
 </ul>
 <h3>Agreed, waiting to be built</h3>
 <p>Nothing at the moment.</p>
@@ -236,7 +245,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 <li>Sources as their own notes, the DNA canvas, the duplicates list and merging, GEDCOM export.</li>
 </ul></template>
 <header>
-  <div class="brand"><span class="logo" title="Genesis"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="1" y="1" width="118" height="118" rx="24" fill="#fbf4e2" stroke="#b8860b" stroke-width="2"/><g transform="translate(0,12)" stroke="#fbf4e2" stroke-width="2"><path d="M14 84A46 46 0 0 1 27.5 51.5L38.8 62.8A30 30 0 0 0 30 84Z" fill="#7ea3cc"/><path d="M27.5 51.5A46 46 0 0 1 60 38L60 54A30 30 0 0 0 38.8 62.8Z" fill="#5a86b8"/><path d="M60 38A46 46 0 0 1 92.5 51.5L81.2 62.8A30 30 0 0 0 60 54Z" fill="#c97d86"/><path d="M92.5 51.5A46 46 0 0 1 106 84L90 84A30 30 0 0 0 81.2 62.8Z" fill="#d99aa2"/><path d="M30 84A30 30 0 0 1 60 54L60 70A14 14 0 0 0 46 84Z" fill="#3d6fa5"/><path d="M60 54A30 30 0 0 1 90 84L74 84A14 14 0 0 0 60 70Z" fill="#b5525c"/><path d="M46 84A14 14 0 0 1 74 84Z" fill="#b8860b"/></g></svg></span><b>Genesis</b><small>v0.7.1</small></div>
+  <div class="brand"><span class="logo" title="Genesis"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="1" y="1" width="118" height="118" rx="24" fill="#fbf4e2" stroke="#b8860b" stroke-width="2"/><g transform="translate(0,12)" stroke="#fbf4e2" stroke-width="2"><path d="M14 84A46 46 0 0 1 27.5 51.5L38.8 62.8A30 30 0 0 0 30 84Z" fill="#7ea3cc"/><path d="M27.5 51.5A46 46 0 0 1 60 38L60 54A30 30 0 0 0 38.8 62.8Z" fill="#5a86b8"/><path d="M60 38A46 46 0 0 1 92.5 51.5L81.2 62.8A30 30 0 0 0 60 54Z" fill="#c97d86"/><path d="M92.5 51.5A46 46 0 0 1 106 84L90 84A30 30 0 0 0 81.2 62.8Z" fill="#d99aa2"/><path d="M30 84A30 30 0 0 1 60 54L60 70A14 14 0 0 0 46 84Z" fill="#3d6fa5"/><path d="M60 54A30 30 0 0 1 90 84L74 84A14 14 0 0 0 60 70Z" fill="#b5525c"/><path d="M46 84A14 14 0 0 1 74 84Z" fill="#b8860b"/></g></svg></span><b>Genesis</b><small>v0.8</small></div>
   <div class="grow"></div>
   <div class="searchbox" id="searchBox" hidden>
     <input type="search" id="search" placeholder="Find a person…  /" autocomplete="off" title="Find a person by name – shows how many match, press / to jump here">
@@ -244,6 +253,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   </div>
   <button class="btn" id="aiBtn" hidden title="Copy a start prompt for a new AI chat: the standing instructions plus where this case stands">Start AI session</button>
   <button class="btn" id="importBtn" hidden title="Read a GEDCOM file from Ancestry, MyHeritage or similar into this vault (a backup is made first)">Import GEDCOM</button>
+  <button class="btn small" id="helpBtn" title="What this page is for, and what you can do here  [?]">?</button>
   <div class="vaultbox">
     <div id="vaultChip">No vault open</div>
     <button class="btn" id="reconnectBtn" hidden title="The browser needs your permission again to use the vault folder">Reconnect</button>
@@ -328,7 +338,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
   <section class="view" id="settingsView" hidden><div class="pad" id="settingsBody"></div></section>
   <aside id="panel" hidden></aside>
 </main>
-<footer>Genesis v0.7.1 · 2026-12-22 · data stays in your vault folder; nothing is sent anywhere.</footer>
+<footer>Genesis v0.8 · 2026-12-22 · data stays in your vault folder; nothing is sent anywhere.</footer>
 <div id="ctxMenu" hidden></div>
 
 <dialog id="setupDlg"><form class="dlg" method="dialog" id="setupForm">
@@ -343,6 +353,7 @@ body.full header, body.full nav#menu, body.full footer, body.full #status, body.
 <dialog id="importDlg"><div class="dlg" id="importBody"></div></dialog>
 <dialog id="pickDlg"><div class="dlg" id="pickBody"></div></dialog>
 
+<script>const TRY_RELEASES = [{"version": "0.8", "title": "a built-in guide, a tour and test steps", "steps": [{"html": "Click the \u003cb>?\u003c/b> in the top right – it explains the page you're on", "show": "#helpBtn", "tab": ""}, {"html": "Open Settings › Guide › \u003ci>Take the tour\u003c/i> and click through a few steps", "show": "#guideBox", "tab": "settings"}, {"html": "In \u003ci>Test this release\u003c/i>, click \u003cb>Show me\u003c/b> on a step – the right page opens and the right thing lights up", "show": "#testBox", "tab": "settings"}, {"html": "Tick a step off, leave Settings and come back – the tick is still there", "show": "#testList", "tab": "settings"}]}, {"version": "0.7.1", "title": "the whole vault is read, even when some notes can't be", "steps": [{"html": "Open your vault – the person count in the top right matches the vault (about 17,000)", "show": "", "tab": ""}, {"html": "If a red \u003ci>couldn't be read\u003c/i> warning shows, follow its advice and click Try again – the warning goes once the notes can be read", "show": "", "tab": ""}]}, {"version": "0.7", "title": "gender icons on the tree cards", "steps": [{"html": "Open the tree – men, women and people with unknown sex can be told apart at a glance", "show": "", "tab": ""}, {"html": "Picture ▾ › Save as picture – the icons are in the saved picture too", "show": "", "tab": ""}]}, {"version": "0.6", "title": "new name and a logo", "steps": [{"html": "Open Genesis.html instead of GenAssist.html – your vault opens as before", "show": "", "tab": ""}, {"html": "Look at the browser tab – it shows the fan-chart icon and the name Genesis", "show": "", "tab": ""}, {"html": "Open the app – it starts on Home with the case's counts", "show": "", "tab": ""}, {"html": "In the tree, click a pill on top (e.g. Maternal) – only that side stays clear; ⌂ brings you back to the 🏠 main person", "show": "", "tab": ""}, {"html": "On a DNA match, add shared matches in the panel, then open DNA matches › Shared matches – each one is marked in the tree, loose or not in the vault", "show": "", "tab": ""}, {"html": "Open DNA matches › AutoClusters – matches that share with each other form coloured blocks", "show": "", "tab": ""}, {"html": "Open About › The workflow – the seven steps of a case", "show": "", "tab": ""}, {"html": "Reload the page – you should see \u003ci>Read x of N notes\u003c/i> counting up, then the tree", "show": "", "tab": ""}, {"html": "When the browser asks for access to the folder, choose \u003cb>Allow on every visit\u003c/b> – the next time it opens with no click at all", "show": "", "tab": ""}, {"html": "Right-click a cousin in the Family view and choose View in tree – the tree is redrawn around them, still in the Family view", "show": "", "tab": ""}, {"html": "Right-click a DNA match and choose Find relationship to the main person, then Show the link – only the line between them is left", "show": "", "tab": ""}, {"html": "Open Filter ▾, tick DNA matches and choose Hide the rest – only the matches and the line to them remain", "show": "", "tab": ""}, {"html": "Choose Colour › by birth parish – people from the same parish share a colour", "show": "", "tab": ""}, {"html": "Open Settings and press Back up now – a zip appears in the vault's Backups folder", "show": "", "tab": ""}, {"html": "Add a missing parent in the tree, then open the Case page – the person is under \u003ci>Not yet on Ancestry\u003c/i> as new, and the child as changed", "show": "", "tab": ""}, {"html": "Enter them on Ancestry, then press ✓ Added to Ancestry – they leave the list", "show": "", "tab": ""}, {"html": "Press \u003cb>Start AI session\u003c/b> and paste into a new Claude chat – Claude should answer in Norwegian and ask where to start", "show": "", "tab": ""}, {"html": "Open an empty folder and press \"Not now\" at the case setup – the folders Persons, Sources and Log are there", "show": "", "tab": ""}, {"html": "In a case vault, delete the Sources folder and open the vault again – the folder is back, and the app says so", "show": "", "tab": ""}, {"html": "Open an empty folder and set up a case – you should see the case created", "show": "", "tab": ""}, {"html": "Import a GEDCOM file exported from Ancestry or MyHeritage – check the preview, then import", "show": "", "tab": ""}, {"html": "Choose the main person – the tree is drawn with paternal (blue) and maternal (red) sides", "show": "", "tab": ""}, {"html": "Switch to Family and pick an ancestor under \"From\" – cousins and their children appear", "show": "", "tab": ""}, {"html": "Click a DNA match, enter shared cM and save – the card shows the cM, and the people between you are marked Connector", "show": "", "tab": ""}]}];</script>
 <script>
 /* ===== util.js ===== */
 /* ---------------------------------------------------------------- small helpers */
@@ -1698,6 +1709,150 @@ function issuesOf(n) {
 }
 function consistencyList() { return cached("issues", () => notesOf("person").map(n => ({ n, issues: issuesOf(n) })).filter(r => r.issues.length).sort((a, b) => byBirth(a.n, b.n))); }
 
+/* ===== guide.js ===== */
+/* ---------------------------------------------------------------- the built-in guide (0.8)
+   Three things, as in Horizons:
+   1. HELP – a short help panel for the page you're on (the ? button in the header).
+   2. TOUR – a guided walk through the whole app, from Settings or About.
+   3. Test mode – the Try steps of each release (from CHANGELOG.md, copied in by build.py),
+      with a Show me button that opens the right page and lights up the right thing.
+   Every page is named exactly as the menu names it. A test checks that each step still
+   points at something that exists. */
+
+const HELP = {
+  home: ["Home", `<p>The case at a glance, and where to start again after a break.</p>
+    <ul><li>The counts: people, each side, DNA matches, loose segments, gaps and open to-dos. Click one to go there.</li>
+    <li><b>Open to-dos</b> gathers the research to-dos you wrote on people's notes.</li>
+    <li><b>Latest log</b> is what you and Claude did last.</li></ul>`],
+  tree: ["Tree", `<p>The family tree, in three views: <b>Ancestors</b> (direct ancestors, fanning out to the right), <b>Family</b> (the whole family below someone, with siblings and children) and <b>Fan</b> (ancestors in a half circle).</p>
+    <ul><li>Click a card to open the person; right-click it for more.</li>
+    <li>The <b>pills</b> on top filter the tree – click one to pick out a side, the DNA matches or a colour group.</li>
+    <li><b>Colour</b> can shade the cards by birth parish or county, to spot lineages from the same area.</li>
+    <li><b>⌂</b> goes back to the 🏠 main person; <b>Fit</b> puts the whole tree on screen.</li>
+    <li>Drag to pan, Ctrl+scroll to zoom, like an Obsidian canvas.</li>
+    <li><b>Picture ▾</b> saves the tree as it looks now, or prints it.</li></ul>`],
+  people: ["People", `<p>Everyone in the vault, as a list or cards. Type in the box to narrow it down, and click a person to open them in the tree.</p>`],
+  dna: ["DNA matches", `<p>Every DNA match in the vault, from MyHeritage and Ancestry together. Three tabs:</p>
+    <ul><li><b>Matches</b> – cM, segments, relationship, company, cluster, colour groups, side, and whether the person is <b>🌳 in the tree</b> or <b>🧩 in a loose segment</b>.</li>
+    <li><b>Shared matches</b> – for one match, everyone you share with them, each marked 🌳, 🧩 or <b>➕ not in the vault</b>. Those marked <i>triangulates</i> also share with each other, which is a much stronger signal.</li>
+    <li><b>AutoClusters</b> – matches in a cM range grouped by who they share with, as coloured blocks. The cluster numbers can be saved onto the matches.</li></ul>`],
+  explore: ["Explore", `<p>Browse every note in the vault by kind – persons, sources, cases and log entries – and read any of them as it is written.</p>`],
+  case: ["Case", `<p>The case note: the research question, who it is for, the known side, and the log of everything done so far.</p>`],
+  loose: ["Loose segments", `<p>Groups of people with no path to the main person – usually a DNA match and the family you built out from them.</p>
+    <ul><li><b>From the GEDCOM import</b> means a connection was lost on the way; <b>Added here</b> means you are working on it.</li>
+    <li>Click a group to draw it on its own in the tree.</li></ul>`],
+  missing: ["Missing information", `<p>Two tabs. <b>Missing</b> lists gaps for the people who matter – three generations from the main person, plus the DNA matches and connectors. <b>Consistency check</b> goes through the whole vault for impossible or suspicious dates.</p>`],
+  ancestry: ["Not yet on Ancestry", `<p>Ancestry can't take a GEDCOM into an existing tree, so everything you add or change here has to be entered there by hand. This is the list of what's left, with the date each person was added.</p>`],
+  about: ["About", `<p>How Genesis works, the workflow with Claude and the big platforms, and the roadmap of what's coming.</p>`],
+  settings: ["Settings", `<p>Backups, the guided tour, the test steps for this release, and the keyboard shortcuts.</p>`],
+};
+function showHelp() {
+  const [title, body] = HELP[state.page] || ["Genesis", "<p>No help for this page yet.</p>"];
+  $("pickBody").innerHTML = `<h2 style="margin-top:0">${esc(title)}</h2>${body}
+    <div class="actions"><button class="btn primary" id="helpClose">Close</button><button class="btn" id="helpTour" title="A guided walk through the whole app">Take the tour</button></div>`;
+  $("pickDlg").showModal();
+  $("helpClose").addEventListener("click", () => $("pickDlg").close());
+  $("helpTour").addEventListener("click", () => { $("pickDlg").close(); startTour(); });
+}
+
+/* ---------------------------------------------------------------- the tour */
+const TOUR = [
+  ["home", "#homeBody", "Home", "This is where Genesis opens: the case in numbers, your open to-dos and the latest log. After a break of a month or two, start here."],
+  ["tree", "#modeSeg", "Three views of the tree", "<b>Ancestors</b> shows direct ancestors fanning out to the right. <b>Family</b> shows a whole family below someone, siblings and children included. <b>Fan</b> draws the ancestors in a half circle."],
+  ["tree", "#pillBar", "The pills filter the tree", "Each pill counts the people it covers – a side, the DNA matches, the connectors between them, a loose thread, or one of your colour groups. Click one and the rest is dimmed or hidden."],
+  ["tree", "#homeBtn", "Back to the main person", "The main person has a 🏠 on a gold card. Wherever you have wandered, this button (or the Home key) draws the tree around them again."],
+  ["tree", "#colourBy", "Colour by birth place", "People moved very little a hundred years ago, so birth place is nearly as strong a signal as a surname. Shade the cards by parish or county and the same colour turning up in unrelated branches is worth a look."],
+  ["tree", "#pictureBtn", "Save or print the tree", "Saves the tree exactly as it looks now, filters and all, as a picture to share, or prints it."],
+  ["people", "#peopleBody", "People", "Everyone in the vault, as a list or cards. Click anyone to open them in the tree."],
+  ["dna", "#dnaBody", "DNA matches", "All your matches from both companies in one place. The tabs along the top take you to <b>Shared matches</b> for one person, and to <b>AutoClusters</b>, which groups matches by who they share with."],
+  ["loose", "#looseBody", "Loose segments", "The groups with no path to the main person yet. This is where most of the work happens: tracing each group back until something overlaps."],
+  ["missing", "#missingBody", "Missing information", "Gaps for the people who matter, and a check of the whole vault for impossible dates – a child born before a parent, a death before a birth."],
+  ["ancestry", "#ancestryBody", "Not yet on Ancestry", "Everything you worked out here that still has to be typed into Ancestry by hand."],
+  ["case", "#caseBody", "The case", "The research question, who the case is for, and the log of everything done."],
+  ["explore", "#exploreBody", "Explore", "Every note in the vault, by kind, exactly as it is written. The same notes open in Obsidian."],
+  ["home", "#aiBtn", "Start AI session", "Copies a start prompt to the clipboard: the standing instructions plus where this case stands. Paste it into a new chat with Claude and carry on from there. The app itself never sends anything anywhere."],
+  ["home", "#searchBox", "Find a person", "Type a name – the number of hits is shown first, with a pill on each one. The / key puts the cursor here."],
+  ["settings", "#backupBox", "Backups", "A backup is a zip of the whole vault, made before every import. You can keep them in the vault or on a USB stick."],
+  ["about", "#aboutBody", "About", "How it works, the workflow with Claude and the big platforms, and the roadmap."],
+];
+const tour = { on: false, i: 0, run: 0, steps: [] };
+function tourBox() {
+  let b = $("tourBox");
+  if (!b) {
+    b = document.createElement("div"); b.id = "tourBox"; b.innerHTML = `<div id="tourRing"></div><div id="tourCard"></div>`;
+    document.body.appendChild(b);
+  }
+  return b;
+}
+async function startTour(steps, title) {
+  tour.steps = steps || TOUR.map(([page, sel, head, text]) => ({ page, sel, head, text }));
+  tour.title = title || "Getting started";
+  tour.on = true; tour.i = 0; tourBox().hidden = false;
+  await tourStep(0);
+}
+function endTour() { tour.on = false; const b = $("tourBox"); if (b) b.hidden = true; }
+async function tourStep(i) {
+  if (!tour.on) return;
+  tour.i = Math.max(0, Math.min(tour.steps.length - 1, i));
+  const s = tour.steps[tour.i], run = ++tour.run;
+  const ring = $("tourRing"), card = $("tourCard");
+  /* the text first, so the card never shows the step before while a page opens */
+  card.innerHTML = `<div class="muted" style="font-size:.8rem">${esc(tour.title)} · ${tour.i + 1} of ${tour.steps.length}</div>
+    <h3>${esc(s.head)}</h3><p>${s.text}</p>
+    <div class="actions"><button class="btn" id="tourBack"${tour.i ? "" : " disabled"}>Back</button>
+      <button class="btn primary" id="tourNext">${tour.i === tour.steps.length - 1 ? "Done" : "Next"}</button>
+      <button class="btn" id="tourEnd">Close</button></div>`;
+  $("tourBack").addEventListener("click", () => tourStep(tour.i - 1));
+  $("tourNext").addEventListener("click", () => tour.i === tour.steps.length - 1 ? endTour() : tourStep(tour.i + 1));
+  $("tourEnd").addEventListener("click", endTour);
+  if (s.page && state.page !== s.page) { setPage(s.page); await new Promise(r => setTimeout(r, 120)); }
+  if (run !== tour.run || !tour.on) return;                                          /* Next was clicked while the page opened – that step draws itself */
+  const el = s.sel ? document.querySelector(s.sel) : null;
+  if (el && el.scrollIntoView) el.scrollIntoView({ block: "center", behavior: "instant" });
+  if (el) {
+    const r = el.getBoundingClientRect(), pad = 6;
+    ring.hidden = false;
+    Object.assign(ring.style, { left: `${Math.max(2, r.left - pad)}px`, top: `${Math.max(2, r.top - pad)}px`,
+      width: `${Math.min(innerWidth - 8, r.width + pad * 2)}px`, height: `${Math.min(innerHeight - 8, r.height + pad * 2)}px` });
+    const below = r.bottom + 190 < innerHeight;
+    Object.assign(card.style, { transform: "", left: `${Math.min(Math.max(12, r.left), innerWidth - 400)}px`,
+      top: below ? `${r.bottom + 14}px` : "", bottom: below ? "" : `${innerHeight - r.top + 14}px` });
+  } else {
+    ring.hidden = true;
+    Object.assign(card.style, { left: "50%", top: "50%", bottom: "", transform: "translate(-50%,-50%)" });
+  }
+}
+
+/* ---------------------------------------------------------------- test mode: the Try steps of each release */
+function tryDone(v) { try { return new Set(JSON.parse(localStorage.getItem("ga-try:" + v) || "[]")); } catch (e) { return new Set(); } }
+function tryMark(v, i, on) {
+  const s = tryDone(v); on ? s.add(i) : s.delete(i);
+  try { localStorage.setItem("ga-try:" + v, JSON.stringify([...s])); } catch (e) { }
+}
+function releaseOf(v) { return (typeof TRY_RELEASES !== "undefined" ? TRY_RELEASES : []).find(r => r.version === v) || (TRY_RELEASES || [])[0]; }
+function testBoxHtml(v) {
+  const rel = releaseOf(v); if (!rel) return "";
+  const done = tryDone(rel.version), all = (typeof TRY_RELEASES !== "undefined" ? TRY_RELEASES : []);
+  return `<div class="box" id="testBox"><h3 style="margin-top:0">Test this release</h3>
+    <p>The steps from the release notes, to try in your own vault. They only look at things or use your real work – nothing is created just to test.</p>
+    <div class="f"><label for="testVer">Release</label><select id="testVer">${all.map(r => `<option value="${esc(r.version)}"${r.version === rel.version ? " selected" : ""}>${esc(r.version)} – ${esc(r.title)}</option>`).join("")}</select></div>
+    <ul class="plain" id="testList">${rel.steps.map((s, i) => `<li><label class="todo"><input type="checkbox" data-try="${i}"${done.has(i) ? " checked" : ""}> <span>${s.html}</span></label>${s.show ? ` <button class="btn small" data-show="${i}" title="Open the page and light up what the step is about">Show me</button>` : ""}</li>`).join("")}</ul>
+    <div class="actions"><button class="btn" id="testWalk" title="Go through the steps one at a time, with each one lit up">Walk me through them</button><button class="btn" id="testReset">Clear the ticks</button></div></div>`;
+}
+function wireTestBox() {
+  const sel = $("testVer"); if (!sel) return;
+  const rel = releaseOf(sel.value);
+  sel.addEventListener("change", () => { state.testVer = sel.value; renderSettings(); });
+  for (const b of document.querySelectorAll("[data-try]")) b.addEventListener("change", () => tryMark(rel.version, +b.dataset.try, b.checked));
+  for (const b of document.querySelectorAll("[data-show]")) b.addEventListener("click", () => showTryStep(rel, +b.dataset.show));
+  $("testWalk").addEventListener("click", () => startTour(rel.steps.map((s, i) => ({ page: s.tab, sel: s.show, head: `Step ${i + 1}`, text: s.html })), `Testing ${rel.version}`));
+  $("testReset").addEventListener("click", () => { try { localStorage.removeItem("ga-try:" + rel.version); } catch (e) { } renderSettings(); });
+}
+function showTryStep(rel, i) {
+  const s = rel.steps[i];
+  startTour([{ page: s.tab, sel: s.show, head: `${rel.version} · step ${i + 1}`, text: s.html }], `Testing ${rel.version}`);
+}
+
 /* ===== pages.js ===== */
 /* ---------------------------------------------------------------- 0.5: Home, Explore, DNA matches, card views, recent people in the menu */
 
@@ -2119,7 +2274,8 @@ function renderAbout() {
   const tab = state.aboutTab || "how", tpl = $("roadmapTpl");
   $("aboutBody").innerHTML = `<h2 style="margin-top:0">About Genesis <span class="muted" style="font-size:.9rem;font-weight:400">version ${esc(document.body.dataset.version || "")}</span></h2>
     <div class="seg" style="margin-bottom:14px">${[["how", "How it works"], ["workflow", "The workflow"], ["roadmap", "Roadmap"]].map(([k, l]) => `<button data-about="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
-    <div class="box about">${tab === "how" ? ABOUT_HOW : tab === "workflow" ? ABOUT_WORKFLOW : (tpl ? tpl.innerHTML : "<p class='muted'>The roadmap is missing from this build.</p>")}</div>`;
+    <div class="box about">${tab === "how" ? ABOUT_HOW : tab === "workflow" ? ABOUT_WORKFLOW : (tpl ? tpl.innerHTML : "<p class='muted'>The roadmap is missing from this build.</p>")}<button class="btn small" id="aboutTour" style="margin-left:10px" title="A guided walk through the whole app">Take the tour</button></div>`;
+  $("aboutTour").addEventListener("click", () => startTour());
   for (const b of document.querySelectorAll("[data-about]")) b.addEventListener("click", () => { state.aboutTab = b.dataset.about; renderAbout(); });
 }
 
@@ -2461,7 +2617,14 @@ async function renderSettings() {
       <div class="actions"><button class="btn primary" id="bkNow2">Back up now</button><button class="btn" id="bkChoose" title="For example a USB stick or another synced drive – safer if the vault folder itself is lost">Choose another folder…</button>${h ? `<button class="btn" id="bkReset">Use the vault's ${BACKUP_FOLDER} folder</button>` : ""}</div>
       <p class="muted" style="font-size:.85rem">Settings are kept in this browser. On another PC, choose the backup folder again.</p>
     </div>
+    <div class="box" id="guideBox"><h3 style="margin-top:0">Guide</h3>
+      <p>The <b>?</b> button in the top right tells you what the page you're on is for. The tour walks through the whole app, page by page – it only looks at things, and changes nothing.</p>
+      <div class="actions"><button class="btn primary" id="tourStart">Take the tour</button></div>
+    </div>
+    ${testBoxHtml(state.testVer)}
     <div class="box"><h3 style="margin-top:0">Keyboard shortcuts</h3><table class="list"><tbody>${KEYS.map(([k, d]) => `<tr><td style="width:170px">${k.split(" ").map(x => `<kbd>${esc(x)}</kbd>`).join(" ")}</td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>`;
+  $("tourStart").addEventListener("click", () => startTour());
+  wireTestBox();
   $("bkNow2").addEventListener("click", async () => { await doBackup(); renderSettings(); });
   $("bkChoose").addEventListener("click", async () => {
     try { const d = await window.showDirectoryPicker({ id: "gen-assist-backups", mode: "readwrite" }); await setBackupSetting(d); setStatus(`Backups will go to <b>${esc(d.name)}</b>.`, "ok"); renderSettings(); }
@@ -2828,7 +2991,7 @@ const KEYS = [
   ["1", "Filter: paternal side"], ["2", "Filter: maternal side"], ["3", "Filter: DNA matches and the line to them"], ["4", "Filter: connectors"], ["5", "Filter: loose threads"],
   ["H", "Filters: switch between dimming and hiding the rest"], ["P", "Colour by side → birth parish → birth county"],
   ["+", "Zoom in"], ["−", "Zoom out"], ["0", "Fit the tree on screen"], ["Shift+F", "Full screen"], ["Home", "Back to the main person"], ["Space+drag", "Pan, even over the cards"],
-  ["/", "Find a person"], ["Esc", "Close a menu or the panel, leave full screen or the link view"],
+  ["?", "What this page is for"], ["/", "Find a person"], ["Esc", "Close a menu or the panel, leave full screen or the link view"],
 ];
 function moveSel(dx, dy) {
   const L = state.layout; if (!L) return false;
@@ -2865,6 +3028,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     if (!$("ctxMenu").hidden || !$("picturePop").hidden || !$("searchDrop").hidden) { closeMenus(); return; }
     if (document.querySelector("dialog[open]")) return;
+    if (tour.on) { endTour(); return; }
     if (document.body.classList.contains("full")) { setFull(false); return; }
     if (state.link || state.segment !== null) { state.link = null; state.segment = null; state.refit = true; render(); return; }
     if (state.sel && !state.dirty) { closePanel(); return; }
@@ -2872,6 +3036,7 @@ document.addEventListener("keydown", e => {
   }
   if (typing(e) || document.querySelector("dialog[open]") || !vault.root || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "/") { e.preventDefault(); $("search").focus(); return; }
+  if (e.key === "?") { e.preventDefault(); showHelp(); return; }
   if (state.page !== "tree") return;
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (arrows) { e.preventDefault(); if (e.shiftKey || !state.sel || !moveSel(...arrows)) panBy(-arrows[0] * 120, -arrows[1] * 120); return; }
@@ -2922,6 +3087,7 @@ let resizeT; window.addEventListener("resize", () => { clearTimeout(resizeT); re
 $("colourBy").addEventListener("change", () => { state.colourBy = $("colourBy").value; saveSettings(); render(); });
 $("saveSvg").addEventListener("click", () => { closeMenus(); saveSvg(); });
 $("printTree").addEventListener("click", () => { closeMenus(); printTree(); });
+$("helpBtn").addEventListener("click", showHelp);
 $("importBtn").addEventListener("click", () => $("gedFile").click());
 $("aiBtn").addEventListener("click", startAiSession);
 $("gedFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) startImport(f); });

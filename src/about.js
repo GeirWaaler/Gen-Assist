@@ -42,6 +42,7 @@ function renderAbout() {
   const tab = state.aboutTab || "how", tpl = $("roadmapTpl");
   $("aboutBody").innerHTML = `<h2 style="margin-top:0">About Genesis <span class="muted" style="font-size:.9rem;font-weight:400">version ${esc(document.body.dataset.version || "")}</span></h2>
     <div class="seg" style="margin-bottom:14px">${[["how", "How it works"], ["workflow", "The workflow"], ["roadmap", "Roadmap"]].map(([k, l]) => `<button data-about="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
-    <div class="box about">${tab === "how" ? ABOUT_HOW : tab === "workflow" ? ABOUT_WORKFLOW : (tpl ? tpl.innerHTML : "<p class='muted'>The roadmap is missing from this build.</p>")}</div>`;
+    <div class="box about">${tab === "how" ? ABOUT_HOW : tab === "workflow" ? ABOUT_WORKFLOW : (tpl ? tpl.innerHTML : "<p class='muted'>The roadmap is missing from this build.</p>")}<button class="btn small" id="aboutTour" style="margin-left:10px" title="A guided walk through the whole app">Take the tour</button></div>`;
+  $("aboutTour").addEventListener("click", () => startTour());
   for (const b of document.querySelectorAll("[data-about]")) b.addEventListener("click", () => { state.aboutTab = b.dataset.about; renderAbout(); });
 }
