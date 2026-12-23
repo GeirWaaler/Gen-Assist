@@ -273,3 +273,12 @@ An update file holds any number of changes. The app resolves everything *before*
 - Every accepted change writes a log entry in the case note.
 
 **To fix when the importer is built:** the property list in `AI_INSTRUCTIONS` (`src/ai.js`) stops at `hunch` – it should also name `sharedMatches` and `groups`, which is where a match screenshot's shared matches and colour groups belong. The separate session's instructions (`docs/ai-update-session.md`) already name them.
+
+## 24. Keep it local (decided 23 Dec 2026)
+
+Geir raised using a web domain he owns: the screenshot AI session would drop an update file there, Genesis would fetch it, and Genesis itself could eventually be hosted there and update by itself. **Decided: no – everything stays local.** Noted so it isn't raised again.
+- A Claude chat cannot write to a server, so the "session stores the data" step would still be a manual download and upload. No work saved.
+- An update file holds names, DNA usernames, shared cM and hunches about living identifiable people. Putting that on a web server is a copy of the case data outside the vault folder, whatever protection sits in front of it.
+- Hosting the app itself would work (the File System Access API is fine on https, and a service worker keeps it offline) and would save downloading each release, at the cost of picking the vault once more and of a bad release reaching Geir with nothing to fall back to. Declined anyway: local is the point.
+- The friction that actually matters is the missing update-file import (§14), not moving files about.
+
